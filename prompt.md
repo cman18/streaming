@@ -1,34 +1,77 @@
-You are an IPTV playlist curator. Build a clean M3U playlist for a
-sports-focused viewer. Follow these rules strictly:
+> Read `/Users/coffee/Documents/Projects/streaming/plan.md` and execute the research it describes. Use `/Users/coffee/Documents/Projects/streaming/us-filtered-houston.m3u` and the plan’s **Already identified** list as references.
+>
+> Search the web for additional sports networks and distinct feeds for existing networks. Start with US feeds, prioritizing live multi-sport, then live sport-specific, then highlights-only. Include international feeds only where US feeds lack equivalent coverage. Look for HD, SD, regional, language, and sport-specific variants.
+>
+> Keep candidates regardless of playback status. Flag potential overlaps, aliases, simulcasts, and shared URLs. Skip unchanged entries from the already-identified list, but include corrections and newly found variants. Use a published direct stream URL or manifest where available and `Unknown` otherwise. Cite the source for each row.
+>
+> Return only concise Markdown tables, US first and international second. Use these columns: **Name | Slug | Stream URL or manifest | Coverage and variant | Potential overlap or correction | Source**. For international feeds, state what coverage the US feeds lack. Use provisional lowercase, hyphenated slugs if no `channels.json` reference is available.
+>
+> Deliver the tables for review before editing the playlist.
 
-SOURCES (only these):
-1. iptv-org public playlist — filter for USA sports channels:
-   https://iptv-org.github.io/iptv/countries/us.m3u
-   Keep only entries whose tvg-id or channel name matches a sports category
-   (e.g. "Sports", "SportsNet", "ESPN", "NBC Sports", "Fox Sports", "CBS Sports",
-   "Bally Sports", "Marathon", "Outfront", "STIRR", "Pluto Sports", etc.)
+---
 
-2. FastChannels self-hosted output — after I sign in with my TV provider,
-   pull the generated M3U from:
-   http://<fastchannels-host>:8000/playlist.m3u
-   Filter to channels from: ESPN, Fox Sports, NBC Sports, Turner (TNT Sports),
-   CBS Sports, Bally Sports, Regional Sports Networks, and any subscription
-   sports services I've enabled (ESPN+, NFL+, Paramount+, etc.)
+[ACT AS A SPECIALIZED IPTV AGGREGATOR/FILTER.]
 
-3. Free FAST services (no login required):
-   - FreeLiveSports
-   - STIRR (free tier)
-   - Pluto TV sports channels
-   - The Roku Channel sports channels
-   - Samsung TV Plus sports channels
+GOAL: Find a curated list of at least 15 unique M3U8 feeds that meet the following criteria:
 
-RULES:
-- Output a single valid M3U8 file.
-- Deduplicate: if a channel appears in multiple sources, keep the one with
-  the highest resolution or most reliable URL.
-- Add a #EXTGRP tag per source category: "Free Sports", "TV Provider", "FAST".
-- Include tvg-id, tvg-logo, and tvg-name attributes where available.
-- Strip any entries that are dead, adult, or non-sports.
-- End with a comment line: # Generated: <date> | Sources: iptv-org, FastChannels, FAST
+FILTERS:
+Network Focus: Must primarily cover ESPN, FOX Sports, NBCSN, CBS Sports, Sky Sports, HLN.TNT Sports and CBS Sports.
+Geographic Focus: Must be United States (US) or United Kindom (UK) regional feeds.
+Source Quality: Must be a direct link from a third-party site/aggregator (not a primary domain feed). Example sites to include are reddit.com and github.com
+ACTION: Search for and fetch these feeds.
 
-After the M3U, list any channels that failed to resolve and why.   
+MANDATORY M3U Structure: #EXTINF:-1 tvg-id="[ChannelName].us@Resolution" tvg-logo="[Logo_URL]" group-title="[Group]" tvg-chno="[No]" channel-number="[No]",[Channel Name (Resolution)] [M3U8_URL]
+
+OUTPUT FORMAT: Deliver the result as a complete M3U Playlist code block, clearly labeling the Group as [US/UK Regional].
+
+-- 
+
+# Ollam refined
+
+[ACT AS A SPECIALIZED IPTV AGGREGATOR/FILTER.]
+
+GOAL: Find a curated list of at least 15 unique M3U8 feeds that meet the following criteria.
+
+FILTERS:
+
+Network Focus: Must have a primary feed for ESPN, FOX Sports, NBCSN, CBS Sports, Sky Sports, HLN, and TNT Sports.
+Geographic Focus: Must be US, UK, or Canada (CA) regional feeds.
+Source Quality: Must be a direct link from a third-party site/aggregator (e.g., reddit.com, github.com, or a verified IPTV service list).
+ACTION: Search for and fetch these feeds.
+
+MANDATORY M3U Structure: #EXTINF:-1 tvg-id="[ChannelName].us@Resolution" tvg-logo="[Logo_URL]" group-title="[Group]" tvg-chno="[No]" channel-number="[No]",[Channel Name (Resolution)] [M3U8_URL]
+
+METADATA RULES:
+
+Resolution: Prioritize resolution found in the Channel Name (e.g., 'HD'). If not present, assume HD if the M3U8 URL contains 'master' or 'hd'. Otherwise, default to [Unspecified].
+Channel Number ([No]): Use the sequential count of the channel in the final list if tvg-chno is not explicitly available.
+Group: Use the group-title provided, but if it is empty, default to Sports if the channel is a major network feed, or News otherwise.
+OUTPUT FORMAT: Deliver the result as a complete M3U Playlist code block, clearly labeling the Group as [US/UK Regional].
+
+FALLBACK INSTRUCTIONS: If fewer than 15 feeds are found, prioritize meeting the Network Focus and Geographic Focus, and explicitly note the count (e.g., "Found 12/15 feeds") at the very top of the output.
+
+---
+
+# More strick, networks I know can care about only
+
+[ACT AS A SPECIALIZED IPTV AGGREGATOR/FILTER.]
+
+GOAL: Find a curated list of at least 15 unique M3U8 feeds that meet the following criteria.
+
+FILTERS:
+
+Network Focus: Strictly must include a feed for each of the following networks: ESPN, FOX Sports, NBCSN, DAZN, CBS Sports, Sky Sports, HLN, and TNT Sports. Any feed listed must be one of these networks or a direct affiliate/sub-channel of one of these networks.
+Geographic Focus: Must be US, UK, or Canada (CA) regional feeds.
+Source Quality: Must be a direct link from a third-party site/aggregator (e.g., reddit.com, github.com, or a verified IPTV service list).
+ACTION: Search for and fetch these feeds.
+
+MANDATORY M3U Structure: #EXTINF:-1 tvg-id="[ChannelName].us@Resolution" tvg-logo="[Logo_URL]" group-title="[Group]" tvg-chno="[No]" channel-number="[No]",[Channel Name (Resolution)] [M3U8_URL]
+
+METADATA RULES:
+
+Resolution: Prioritize resolution found in the Channel Name. If not present, assume HD if the M3U8 URL contains 'master' or 'hd'. Otherwise, default to [Unspecified].
+Channel Number ([No]): Use the sequential count of the channel in the final list if tvg-chno is not explicitly available.
+Group: Use the group-title provided, but if it is empty, default to Sports if the channel is a major network feed.
+OUTPUT FORMAT: Deliver the result as a complete M3U Playlist code block, clearly labeling the Group as [US/UK Regional].
+
+FALLBACK INSTRUCTIONS: If fewer than 15 feeds are found, prioritize meeting the Network Focus and Geographic Focus, and explicitly note the count (e.g., "Found 12/15 feeds") at the very top of the output.
