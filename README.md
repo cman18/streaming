@@ -1,0 +1,62 @@
+# Houston Streaming Playlist
+
+A curated extended M3U playlist centered on Houston-area local television, U.S. sports, and supporting news, weather, business, culture, and free ad-supported streaming channels.
+
+The main playlist is [`us-filtered-houston.m3u`](./us-filtered-houston.m3u). It can be opened by IPTV applications and media players that support extended M3U playlists and HLS streams.
+
+## Use the playlist
+
+Add this URL to your compatible player:
+
+```text
+https://raw.githubusercontent.com/cman18/streaming/main/us-filtered-houston.m3u
+```
+
+You can also download the file and open it locally. The playlist references a Texas XMLTV guide in its header, so players with EPG support may use the included `tvg-id` values to match schedule data.
+
+## Playlist format
+
+The file uses the extended M3U format. A typical entry contains a metadata line followed by its stream URL:
+
+```m3u
+#EXTINF:-1 tvg-id="KUHT-DT.us_locals1" group-title="Houston Locals" tvg-chno="49" channel-number="49",PBS 8 Houston KUHT (1080p)
+https://example.com/live/playlist.m3u8
+```
+
+Entries may include:
+
+- `tvg-id` for EPG matching
+- `tvg-logo` for channel artwork
+- `group-title` for player categories
+- `tvg-chno` and `channel-number` for ordering
+- Resolution, trial, or geographic availability notes in the display name
+
+## Repository contents
+
+| File | Purpose |
+| --- | --- |
+| `us-filtered-houston.m3u` | Primary channel playlist |
+| `USA-FEED-TRACKING.md` | Permanent numbering and status history for USA Network candidates |
+| `usa-feed-watchlist.md` | Removed or unreliable USA Network feeds retained for later testing |
+| `prompt.md`–`prompt4.md` | Research and curation notes used while looking for candidate streams |
+
+## Reliability notes
+
+The playlist points to streams operated by third parties. Availability can change without notice, and some entries may be offline, geo-blocked, rate-limited, or restricted to certain networks or regions. Labels such as resolution and availability are descriptive and are not guarantees.
+
+Some sources use unencrypted HTTP. Use the playlist only in environments where that is acceptable, and expect HTTPS-only players or networks to reject those entries.
+
+## Contributing
+
+When proposing a playlist change:
+
+1. Confirm that the URL is a direct, playable stream and that you are permitted to access it.
+2. Preserve the two-line `#EXTINF` plus stream URL structure.
+3. Include accurate `tvg-id`, logo, group, channel number, and resolution metadata when known.
+4. Avoid duplicate channels unless the entry is intentionally an alternate feed.
+5. Do not reuse an existing USA Network feed number for a different URL; update the tracking or watchlist document when appropriate.
+6. Clearly label feeds that are experimental, geo-blocked, or unreliable.
+
+## Disclaimer
+
+This repository is a playlist index and does not host or retransmit the referenced video streams. Stream availability, ownership, licensing, and permitted use are controlled by their respective providers. Users are responsible for complying with applicable laws, provider terms, and content restrictions.
