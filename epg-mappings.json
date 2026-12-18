@@ -1,0 +1,866 @@
+{
+  "24HourFreeMovies.us@SD": {
+    "target": "plex.tv.24.Hour.Free.Movies.plex",
+    "names": [
+      "24 Hour Free Movies (720p)"
+    ],
+    "aliases": [
+      "24 Hour Free Movies"
+    ]
+  },
+  "48Hours.us@US": {
+    "target": "plex.tv.48.Hours.plex",
+    "names": [
+      "48 Hours (1080p)"
+    ],
+    "aliases": [
+      "48 Hours"
+    ]
+  },
+  "ACCDigitalNetwork.us@SD": {
+    "target": "ACC.Digital.Network.us2",
+    "names": [
+      "ACCDN (1080p)"
+    ],
+    "aliases": [
+      "ACC Digital Network"
+    ]
+  },
+  "ALLBLKGems.us@SD": {
+    "target": "plex.tv.ALLBLK.Gems.plex",
+    "names": [
+      "ALLBLK Gems (720p)"
+    ],
+    "aliases": [
+      "ALLBLK Gems"
+    ]
+  },
+  "AccuWeatherNOW.us@SD": {
+    "target": "plex.tv.AccuWeather.NOW.plex",
+    "names": [
+      "AccuWeather Now (1080p)"
+    ],
+    "aliases": [
+      "AccuWeather NOW"
+    ]
+  },
+  "AfroLandTV.us@SD": {
+    "target": "plex.tv.AfroLandTV.plex",
+    "names": [
+      "AfroLandTV (1080p)"
+    ],
+    "aliases": [
+      "AfroLandTV"
+    ]
+  },
+  "AllWeddingsWEtv.us@SD": {
+    "target": "plex.tv.All.Weddings.We.TV.plex",
+    "names": [
+      "All Weddings We TV (720p) [Geo-blocked]"
+    ],
+    "aliases": [
+      "All Weddings We TV"
+    ]
+  },
+  "AmericasTestKitchen.us@SD": {
+    "target": "America’s.Test.Kitchen.us2",
+    "names": [
+      "America's Test Kitchen (1080p) [Geo-blocked]"
+    ],
+    "aliases": [
+      "America’s Test Kitchen"
+    ]
+  },
+  "AnimexHIDIVE.us@SD": {
+    "target": "plex.tv.ANIME.x.HIDIVE.plex",
+    "names": [
+      "ANIME x HIDIVE (720p) [Geo-blocked]"
+    ],
+    "aliases": [
+      "ANIME x HIDIVE"
+    ]
+  },
+  "AreWeThereYet.us@SD": {
+    "target": "plex.tv.Are.We.There.Yet?.plex",
+    "names": [
+      "Are We There Yet? (1080p)"
+    ],
+    "aliases": [
+      "Are We There Yet?"
+    ]
+  },
+  "AsianCrush.us@SD": {
+    "target": "plex.tv.AsianCrush.plex",
+    "names": [
+      "AsianCrush (1080p)"
+    ],
+    "aliases": [
+      "AsianCrush"
+    ]
+  },
+  "AtHomewithFamilyHandyman.us@SD": {
+    "target": "plex.tv.At.Home.with.Family.Handyman.plex",
+    "names": [
+      "At Home with Family Handyman (720p)"
+    ],
+    "aliases": [
+      "At Home with Family Handyman"
+    ]
+  },
+  "BBCFood.us@SD": {
+    "target": "plex.tv.BBC.Food.plex",
+    "names": [
+      "BBC Food (1080p)"
+    ],
+    "aliases": [
+      "BBC Food"
+    ]
+  },
+  "BBCHomeGarden.us@SD": {
+    "target": "plex.tv.BBC.Home.&.Garden.plex",
+    "names": [
+      "BBC Home & Garden (1080p)"
+    ],
+    "aliases": [
+      "BBC Home & Garden"
+    ]
+  },
+  "BounceXL.us@SD": {
+    "target": "plex.tv.Bounce.XL.plex",
+    "names": [
+      "Bounce XL (1080p)"
+    ],
+    "aliases": [
+      "Bounce XL"
+    ]
+  },
+  "CBS-News-24-7.us": {
+    "target": "plex.tv.CBS.News.24/7.plex",
+    "names": [
+      "CBS News 24/7 (720p)"
+    ],
+    "aliases": [
+      "CBS News 24/7"
+    ]
+  },
+  "CBS-Sports-Golazo.us": {
+    "target": "CBS.Sports.Golazo.Network.us2",
+    "names": [
+      "CBS Sports Golazo Network (720p)"
+    ],
+    "aliases": [
+      "CBS Sports Golazo Network"
+    ]
+  },
+  "CINEVAULT.Westerns.us2": {
+    "target": "plex.tv.CINEVAULT:.Westerns.plex",
+    "names": [
+      "Cinevault Westerns (540p) [Geo-blocked]"
+    ],
+    "aliases": [
+      "CINEVAULT: Westerns"
+    ]
+  },
+  "CelebrityNameGame.us@SD": {
+    "target": "plex.tv.Celebrity.Name.Game.plex",
+    "names": [
+      "Celebrity Name Game (1080p) [Geo-blocked]"
+    ],
+    "aliases": [
+      "Celebrity Name Game"
+    ]
+  },
+  "ComercioTV.us@SD": {
+    "target": "plex.tv.Comercio.TV.plex",
+    "names": [
+      "Comercio TV (1080p)"
+    ],
+    "aliases": [
+      "Comercio TV"
+    ]
+  },
+  "Comet.us@SD": {
+    "target": "Comet.us2",
+    "names": [
+      "Comet (1080p)"
+    ],
+    "aliases": [
+      "Comet"
+    ]
+  },
+  "DarkMatterTV.us@SD": {
+    "target": "plex.tv.Dark.Matter.TV.plex",
+    "names": [
+      "Dark Matter TV (720p)"
+    ],
+    "aliases": [
+      "Dark Matter TV"
+    ]
+  },
+  "DealorNoDeal.us@SD": {
+    "target": "plex.tv.Deal.Or.No.Deal.plex",
+    "names": [
+      "Deal or No Deal (1080p)"
+    ],
+    "aliases": [
+      "Deal Or No Deal"
+    ]
+  },
+  "DesignatedSurvivor.us@SD": {
+    "target": "plex.tv.Designated.Survivor.plex",
+    "names": [
+      "Designated Survivor (1080p) [Geo-blocked]"
+    ],
+    "aliases": [
+      "Designated Survivor"
+    ]
+  },
+  "ESPN-2-HD.us": {
+    "target": "ESPN2.HD.us2",
+    "names": [
+      "ESPN 2 HD (720p)"
+    ],
+    "aliases": [
+      "ESPN2 HD"
+    ]
+  },
+  "ESPN-HD.us": {
+    "target": "ESPN.HD.us2",
+    "names": [
+      "ESPN HD (720p)"
+    ],
+    "aliases": [
+      "ESPN HD"
+    ]
+  },
+  "ElectricNow.us@SD": {
+    "target": "plex.tv.Electric.Now.plex",
+    "names": [
+      "ElectricNOW (1080p) [Geo-blocked]"
+    ],
+    "aliases": [
+      "Electric Now"
+    ]
+  },
+  "FTFSports.us@SD": {
+    "target": "plex.tv.FTF.Sports.plex",
+    "names": [
+      "FTF Sports (720p)"
+    ],
+    "aliases": [
+      "FTF Sports"
+    ]
+  },
+  "FearFactor.us@US": {
+    "target": "plex.tv.Fear.Factor.plex",
+    "names": [
+      "Fear Factor (1080p)"
+    ],
+    "aliases": [
+      "Fear Factor"
+    ]
+  },
+  "FilmRiseAnime.us@SD": {
+    "target": "plex.tv.FilmRise.Anime.plex",
+    "names": [
+      "FilmRise Anime (720p)"
+    ],
+    "aliases": [
+      "FilmRise Anime"
+    ]
+  },
+  "FilmRiseClassicTV.us@SD": {
+    "target": "plex.tv.FilmRise.Classic.TV.plex",
+    "names": [
+      "FilmRise Classic TV (720p)"
+    ],
+    "aliases": [
+      "FilmRise Classic TV"
+    ]
+  },
+  "FoxWeather.us@SD": {
+    "target": "plex.tv.FOX.Weather.plex",
+    "names": [
+      "FOX Weather (1080p) [Geo-blocked]"
+    ],
+    "aliases": [
+      "FOX Weather"
+    ]
+  },
+  "FrightFlix.us@SD": {
+    "target": "plex.tv.FrightFlix.plex",
+    "names": [
+      "FrightFlix (720p)"
+    ],
+    "aliases": [
+      "FrightFlix"
+    ]
+  },
+  "FuboSportsNetwork.us@SD": {
+    "target": "plex.tv.Fubo.Sports.Network.plex",
+    "names": [
+      "fubo Sports Network (1080p)"
+    ],
+    "aliases": [
+      "Fubo Sports Network"
+    ]
+  },
+  "GoTraveler.us@SD": {
+    "target": "plex.tv.GoTraveler.plex",
+    "names": [
+      "GoTraveler (720p) [Geo-blocked]"
+    ],
+    "aliases": [
+      "GoTraveler"
+    ]
+  },
+  "GravitasMovies.us@SD": {
+    "target": "plex.tv.Gravitas.Movies.plex",
+    "names": [
+      "Gravitas Movies (1080p)"
+    ],
+    "aliases": [
+      "Gravitas Movies"
+    ]
+  },
+  "GritXtra.us@SD": {
+    "target": "plex.tv.Grit.Xtra.plex",
+    "names": [
+      "Grit Xtra (1080p)"
+    ],
+    "aliases": [
+      "Grit Xtra"
+    ]
+  },
+  "HLN.us": {
+    "target": "HLN.HD.us2",
+    "names": [
+      "HLN (1080p)"
+    ],
+    "aliases": [
+      "HLN HD"
+    ]
+  },
+  "HallmarkMoviesMore.us@SD": {
+    "target": "plex.tv.Hallmark.Movies.&.More.plex",
+    "names": [
+      "Hallmark Movies & More (1080p)"
+    ],
+    "aliases": [
+      "Hallmark Movies & More"
+    ]
+  },
+  "ImpossibleQuizShow.us@SD": {
+    "target": "plex.tv.Impossible.-.Quiz.Show.plex",
+    "names": [
+      "Impossible Quiz Show (1080p)"
+    ],
+    "aliases": [
+      "Impossible - Quiz Show"
+    ]
+  },
+  "JudgeNosey.us@US": {
+    "target": "plex.tv.Judge.Nosey.plex",
+    "names": [
+      "Judge Nosey (1080p)"
+    ],
+    "aliases": [
+      "Judge Nosey"
+    ]
+  },
+  "JustforLaughsGags.us@SD": {
+    "target": "plex.tv.Just.For.Laughs.Gags.plex",
+    "names": [
+      "Just for Laughs Gags (1080p)"
+    ],
+    "aliases": [
+      "Just For Laughs Gags"
+    ]
+  },
+  "LATV.us@SD": {
+    "target": "plex.tv.LATV.plex",
+    "names": [
+      "LATV (1080p) [Geo-blocked]"
+    ],
+    "aliases": [
+      "LATV"
+    ]
+  },
+  "LoneStar.us@SD": {
+    "target": "plex.tv.Lone.Star.plex",
+    "names": [
+      "Lone Star (1080p)"
+    ],
+    "aliases": [
+      "Lone Star"
+    ]
+  },
+  "MST3K.us@US": {
+    "target": "plex.tv.MST3K.plex",
+    "names": [
+      "MST3K (1080p)"
+    ],
+    "aliases": [
+      "MST3K"
+    ]
+  },
+  "MTVLive.us@SD": {
+    "target": "MTVLIVE.us2",
+    "names": [
+      "MTV Live (720p)"
+    ],
+    "aliases": [
+      "MTVLIVE"
+    ]
+  },
+  "MadeInHollywood.us@SD": {
+    "target": "plex.tv.Made.In.Hollywood.plex",
+    "names": [
+      "Made in Hollywood"
+    ],
+    "aliases": [
+      "Made In Hollywood"
+    ]
+  },
+  "MaverickBlackCinema.us@SD": {
+    "target": "plex.tv.Maverick.Black.Cinema.plex",
+    "names": [
+      "Maverick Black Cinema (1080p)"
+    ],
+    "aliases": [
+      "Maverick Black Cinema"
+    ]
+  },
+  "MediasetItalia.it@USA": {
+    "target": "Mediaset.Italia.us2",
+    "names": [
+      "Mediaset Italia USA (1080p)"
+    ],
+    "aliases": [
+      "Mediaset Italia"
+    ]
+  },
+  "MidnightPulp.us@SD": {
+    "target": "plex.tv.Midnight.Pulp.plex",
+    "names": [
+      "Midnight Pulp (1080p)"
+    ],
+    "aliases": [
+      "Midnight Pulp"
+    ]
+  },
+  "MidsomerMurders.us@SD": {
+    "target": "plex.tv.Midsomer.Murders.plex",
+    "names": [
+      "Midsomer Murders (1080p)"
+    ],
+    "aliases": [
+      "Midsomer Murders"
+    ]
+  },
+  "MovieSphere.us@US": {
+    "target": "plex.tv.MOVIESPHERE.plex",
+    "names": [
+      "MovieSphere (1080p)"
+    ],
+    "aliases": [
+      "MOVIESPHERE"
+    ]
+  },
+  "NBC-News-NOW.us": {
+    "target": "plex.tv.NBC.News.NOW.plex",
+    "names": [
+      "NBC News NOW (1080p)"
+    ],
+    "aliases": [
+      "NBC News NOW"
+    ]
+  },
+  "NBCNewsNOW.us@SD": {
+    "target": "plex.tv.NBC.News.NOW.plex",
+    "names": [
+      "NBC News NOW (1080p)"
+    ],
+    "aliases": [
+      "NBC News NOW"
+    ]
+  },
+  "NEWKMOVIES.us@SD": {
+    "target": "plex.tv.NEW.K.MOVIES.plex",
+    "names": [
+      "NEW KMOVIES (1080p)"
+    ],
+    "aliases": [
+      "NEW K.MOVIES"
+    ]
+  },
+  "NEWKPOP.us@SD": {
+    "target": "plex.tv.NEW.K-POP.plex",
+    "names": [
+      "NEW KPOP (1080p)"
+    ],
+    "aliases": [
+      "NEW K-POP"
+    ]
+  },
+  "NHRATV.us@SD": {
+    "target": "plex.tv.NHRA.TV.plex",
+    "names": [
+      "NHRA TV (1080p)"
+    ],
+    "aliases": [
+      "NHRA TV"
+    ]
+  },
+  "Newsmax-TV.us@HD": {
+    "target": "Newsmax.TV.HD.us2",
+    "names": [
+      "Newsmax TV (HD)"
+    ],
+    "aliases": [
+      "Newsmax TV HD"
+    ]
+  },
+  "Newsmax2.us@SD": {
+    "target": "plex.tv.Newsmax2.plex",
+    "names": [
+      "Newsmax 2 (1080p)"
+    ],
+    "aliases": [
+      "Newsmax2"
+    ]
+  },
+  "PBSNature.us@SD": {
+    "target": "plex.tv.PBS.Nature.plex",
+    "names": [
+      "PBS Nature (1080p)"
+    ],
+    "aliases": [
+      "PBS Nature"
+    ]
+  },
+  "PBSTravel.us@SD": {
+    "target": "plex.tv.PBS.Travel.plex",
+    "names": [
+      "PBS Travel (1080p)"
+    ],
+    "aliases": [
+      "PBS Travel"
+    ]
+  },
+  "PGATour.us@SD": {
+    "target": "plex.tv.PGA.TOUR.plex",
+    "names": [
+      "PGA Tour (1080p)"
+    ],
+    "aliases": [
+      "PGA TOUR"
+    ]
+  },
+  "Pac12Insider.us@SD": {
+    "target": "plex.tv.Pac-12.Insider.plex",
+    "names": [
+      "Pac 12 Insider (1080p)"
+    ],
+    "aliases": [
+      "Pac-12 Insider"
+    ]
+  },
+  "PeopleAreAwesome.us@SD": {
+    "target": "plex.tv.People.are.Awesome.plex",
+    "names": [
+      "People Are Awesome (720p)"
+    ],
+    "aliases": [
+      "People are Awesome"
+    ]
+  },
+  "Portlandia.us@SD": {
+    "target": "plex.tv.Portlandia.plex",
+    "names": [
+      "Portlandia (720p)"
+    ],
+    "aliases": [
+      "Portlandia"
+    ]
+  },
+  "PursuitUP.us@SD": {
+    "target": "plex.tv.PursuitUP.plex",
+    "names": [
+      "Pursuit UP (1080p)"
+    ],
+    "aliases": [
+      "PursuitUP"
+    ]
+  },
+  "RetroCrush.us@SD": {
+    "target": "plex.tv.RetroCrush.plex",
+    "names": [
+      "RetroCrush (1080p)"
+    ],
+    "aliases": [
+      "RetroCrush"
+    ]
+  },
+  "RightNowTV.us@SD": {
+    "target": "Right.Now.TV.us2",
+    "names": [
+      "RightNow TV (720p)"
+    ],
+    "aliases": [
+      "Right Now TV"
+    ]
+  },
+  "SNLVault.us@SD": {
+    "target": "plex.tv.SNL.Vault.plex",
+    "names": [
+      "SNL Vault (1080p)"
+    ],
+    "aliases": [
+      "SNL Vault"
+    ]
+  },
+  "SonicTV.us@SD": {
+    "target": "plex.tv.Sonic.TV.plex",
+    "names": [
+      "Sonic TV (720p)"
+    ],
+    "aliases": [
+      "Sonic TV"
+    ]
+  },
+  "Stadium.us@SD": {
+    "target": "plex.tv.Stadium.plex",
+    "names": [
+      "Stadium (720p)"
+    ],
+    "aliases": [
+      "Stadium"
+    ]
+  },
+  "TODAYAllDay.us@SD": {
+    "target": "plex.tv.TODAY.All.Day.plex",
+    "names": [
+      "TODAY All Day (1080p)"
+    ],
+    "aliases": [
+      "TODAY All Day"
+    ]
+  },
+  "TheArchive.us@SD": {
+    "target": "The.Archive.us2",
+    "names": [
+      "The Archive (1080p)"
+    ],
+    "aliases": [
+      "The Archive"
+    ]
+  },
+  "TheAsylum.us@US": {
+    "target": "plex.tv.The.Asylum.plex",
+    "names": [
+      "The Asylum (1080p)"
+    ],
+    "aliases": [
+      "The Asylum"
+    ]
+  },
+  "TheConners.us@SD": {
+    "target": "plex.tv.The.Conners.plex",
+    "names": [
+      "The Conners (1080p) [Geo-blocked]"
+    ],
+    "aliases": [
+      "The Conners"
+    ]
+  },
+  "TheDesignNetwork.us@SD": {
+    "target": "plex.tv.The.Design.Network.plex",
+    "names": [
+      "The Design Network (1080p)"
+    ],
+    "aliases": [
+      "The Design Network"
+    ]
+  },
+  "TheJamieOliverChannel.us@SD": {
+    "target": "plex.tv.The.Jamie.Oliver.Channel.plex",
+    "names": [
+      "The Jamie Oliver Channel (1080p)"
+    ],
+    "aliases": [
+      "The Jamie Oliver Channel"
+    ]
+  },
+  "ThePetCollective.us@US": {
+    "target": "plex.tv.The.Pet.Collective.plex",
+    "names": [
+      "The Pet Collective (1080p) [Geo-blocked]"
+    ],
+    "aliases": [
+      "The Pet Collective"
+    ]
+  },
+  "ThisOldHouse.us@SD": {
+    "target": "plex.tv.This.Old.House.plex",
+    "names": [
+      "This Old House (1080p)"
+    ],
+    "aliases": [
+      "This Old House"
+    ]
+  },
+  "TribecaChannel.us@SD": {
+    "target": "plex.tv.Tribeca.Channel.plex",
+    "names": [
+      "Tribeca Channel (1080p) [Geo-blocked]"
+    ],
+    "aliases": [
+      "Tribeca Channel"
+    ]
+  },
+  "TrueCrimeNow.us@SD": {
+    "target": "plex.tv.True.Crime.Now.plex",
+    "names": [
+      "True Crime Now (1080p)"
+    ],
+    "aliases": [
+      "True Crime Now"
+    ]
+  },
+  "TrueHistory.us@SD": {
+    "target": "plex.tv.True.History.plex",
+    "names": [
+      "True History (720p)"
+    ],
+    "aliases": [
+      "True History"
+    ]
+  },
+  "USATODAY.us@SD": {
+    "target": "plex.tv.USA.TODAY.plex",
+    "names": [
+      "USA Today (1080p)"
+    ],
+    "aliases": [
+      "USA TODAY"
+    ]
+  },
+  "Unidentified.us@SD": {
+    "target": "plex.tv.Unidentified.plex",
+    "names": [
+      "Unidentified (1080p)"
+    ],
+    "aliases": [
+      "Unidentified"
+    ]
+  },
+  "UnsolvedMysteries.us@US": {
+    "target": "plex.tv.Unsolved.Mysteries.plex",
+    "names": [
+      "Unsolved Mysteries (720p)"
+    ],
+    "aliases": [
+      "Unsolved Mysteries"
+    ]
+  },
+  "WatchitScream.us@SD": {
+    "target": "plex.tv.Watch.it.SCREAM.plex",
+    "names": [
+      "Watch it Scream! (720p)"
+    ],
+    "aliases": [
+      "Watch it SCREAM"
+    ]
+  },
+  "WaypointTV.us@SD": {
+    "target": "plex.tv.Waypoint.TV.plex",
+    "names": [
+      "Waypoint TV (1080p)"
+    ],
+    "aliases": [
+      "Waypoint TV"
+    ]
+  },
+  "WeatherSpy.us@SD": {
+    "target": "plex.tv.WeatherSpy.plex",
+    "names": [
+      "WeatherSpy (720p)"
+    ],
+    "aliases": [
+      "WeatherSpy"
+    ]
+  },
+  "WillowSports.us@SD": {
+    "target": "plex.tv.Willow.Sports.plex",
+    "names": [
+      "Willow Sports (1080p)"
+    ],
+    "aliases": [
+      "Willow Sports"
+    ]
+  },
+  "WipeoutXtra.us@SD": {
+    "target": "plex.tv.WipeoutXtra.plex",
+    "names": [
+      "Wipeout Xtra (1080p)"
+    ],
+    "aliases": [
+      "WipeoutXtra"
+    ]
+  },
+  "WomensSportsNetwork.us@SD": {
+    "target": "plex.tv.Women`s.Sports.Network.plex",
+    "names": [
+      "Women's Sports Network (1080p)"
+    ],
+    "aliases": [
+      "Women`s Sports Network"
+    ]
+  },
+  "WuTangCollection.us@SD": {
+    "target": "plex.tv.Wu.Tang.Collection.plex",
+    "names": [
+      "Wu Tang Collection (720p)"
+    ],
+    "aliases": [
+      "Wu Tang Collection"
+    ]
+  },
+  "XploreTV.us@SD": {
+    "target": "Xplore.us2",
+    "names": [
+      "Xplore (1080p)"
+    ],
+    "aliases": [
+      "Xplore"
+    ]
+  },
+  "YahooFinance.us@SD": {
+    "target": "plex.tv.Yahoo.Finance.plex",
+    "names": [
+      "Yahoo! Finance (1080p)"
+    ],
+    "aliases": [
+      "Yahoo Finance"
+    ]
+  },
+  "YuGiOh.us@SD": {
+    "target": "plex.tv.Yu-Gi-Oh!.plex",
+    "names": [
+      "Yu-Gi-Oh! (1080p)"
+    ],
+    "aliases": [
+      "Yu-Gi-Oh!"
+    ]
+  },
+  "beINSPORTSXTRA.us@SD": {
+    "target": "plex.tv.beIN.SPORTS.XTRA.plex",
+    "names": [
+      "beIN SPORTS XTRA (1080p)"
+    ],
+    "aliases": [
+      "beIN SPORTS XTRA"
+    ]
+  }
+}

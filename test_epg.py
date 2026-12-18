@@ -1,0 +1,83 @@
+import io
+import unittest
+from epg import Guide, evaluate, identity, scan, key, resolve
+
+
+class Coverage(unittest.TestCase):
+    def test_names(self):
+        self.assertEqual(key("Foo, TV (1080p) [US]"), key("FOO.TV HD"))
+        for suffix in (" +1", " West", " Alt", " 2", " +", " Houston"):
+            self.assertNotEqual(key("Foo"+suffix), key("Foo"))
+
+    def test_normalization(self):
+        # Accents, punctuation and plus-sign spelling must not invent new channels.
+        self.assertEqual(key("AMC en Español (720p)"), key("AMC en Espanol"))
+        self.assertEqual(key("FIFA+"), key("FIFA Plus"))
+        self.assertEqual(key("Shout! TV"), key("Shout TV"))
+        self.assertEqual(identity("plex.tv.ACCDN.plex"), "accdn")
+        self.assertEqual(identity("ESPN-BR.br"), identity("ESPN.HD.us2"))
+        # Feed editions are not silently dropped.
+        self.assertNotEqual(identity("Bravo.us@East"), identity("Bravo.HD.us2"))
+
+    def test_id_evidence_precedes_name_evidence(self):
+        guide = scan(io.BytesIO(b"""<tv><channel id="plex.tv.FIFA+.plex">
+        <display-name>FIFA+</display-name></channel><channel id="plex.tv.ACCDN.plex">
+        <display-name>ACCDN</display-name></channel><channel id="plex.tv.Powernation.plex">
+        <display-name>PowerNation</display-name></channel></tv>"""), "20261218")
+        row = resolve("FIFAPlus.uk@UnitedStates", {"FIFA Plus"}, guide)
+        self.assertEqual(row["method"], "normalized")
+        self.assertEqual(row["target"], "plex.tv.FIFA+.plex")
+        # One name match is a decision, not a collision.
+        row = resolve("PowerNationTV.us@SD", {"PowerNation"}, guide)
+        self.assertEqual(row["method"], "display")
+        self.assertEqual(row["target"], "plex.tv.Powernation.plex")
+        # A name that shares no prefix with the tvg-id stays a judgement call.
+        row = resolve("ACCDigitalNetwork.us@SD", {"ACCDN"}, guide)
+        self.assertEqual(row["method"], "review")
+        self.assertEqual(row["candidates"], ["plex.tv.ACCDN.plex"])
+        self.assertNotIn("target", row)
+
+    def test_alias_and_collision(self):
+        guide = scan(io.BytesIO(b"""<tv><channel id="a"><display-name>First</display-name>
+        <display-name>Other Name</display-name></channel><channel id="b">
+        <display-name>First</display-name></channel><programme channel="a"
+        start="20261218010000 +0000"><title>News</title></programme></tv>"""), "20261218")
+        def match(tid, name):
+            return resolve(tid, {name}, guide)
+        self.assertEqual(match("unknown", "Other Name")["method"], "display")
+        self.assertEqual(match("unknown", "First")["method"], "ambiguous")
+        self.assertFalse(match("b", "First")["listed"])
+        self.assertEqual(match("unknown@West", "Other Name")["method"], "review")
+
+    def test_mapping_revalidation(self):
+        guide = Guide()
+        guide.add("Foo.TV.us2", ["Foo TV"])
+        source = "FooTV.us@SD"
+        saved = {source: dict(target="Foo.TV.us2", names=["Foo TV"], aliases=["Foo TV"])}
+
+        def check(name="Foo TV"):
+            return evaluate({source: {name}}, {"feed": guide}, saved)[source]
+
+        self.assertFalse(check()["approved"])
+        guide.listed["Foo.TV.us2"] = 1
+        self.assertTrue(check()["approved"])
+        self.assertFalse(check("Foo TV East")["approved"])
+        guide.add("Foo.TV.us2", ["Different"])
+        self.assertFalse(check()["approved"])
+        guide.add("FooTV.us", ["Foo TV"])
+        self.assertEqual(check()["method"], "ambiguous")
+        self.assertFalse(check()["approved"])
+
+    def test_prefix_and_fallback(self):
+        primary, alt = Guide(), Guide()
+        primary.add("Cinema.us", ["Cinema"])
+        primary.listed["Cinema.us"] = 1
+        channels = {"CinemaWesterns.us": {"Cinema Westerns"}}
+        row, = evaluate(channels, {"primary": primary}, {}).values()
+        self.assertEqual(row["method"], "prefix")
+        self.assertFalse(row["listed"])
+        alt.add("123", ["Cinema Westerns"])
+        alt.listed["123"] = 1
+        row, = evaluate(channels, {"primary": primary, "alt": alt}, {}).values()
+        self.assertTrue(row["alternative"])
+        self.assertEqual(row["target"], "123")

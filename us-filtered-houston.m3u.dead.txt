@@ -1,0 +1,3 @@
+Asian Culture TV (1080p)	https://cdn.vegasplus.us/vegas/actv/playlist.m3u8	HTTPError: HTTP Error 404: Not Found
+Channel 10 (720p)	https://cdn3.wowza.com/5/cFh0V0QwUVc4SDl2/santa-paula/G0930_002/playlist.m3u8	HTTPError: HTTP Error 404: Not Found
+Payam Javan TV (720p) [Not 24/7]	https://uni01rtmp.tulix.tv/kensecure/pjtv.stream/playlist.m3u8	HTTPError: HTTP Error 404: Not Found
