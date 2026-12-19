@@ -2,6 +2,12 @@
 
 Newest first. One entry per piece of work: what changed, why, and the commit ids. Details belong in the linked topic documents.
 
+## 2026-12-19 · Reusable search prompt: channel selections + hard budget
+
+- Rewrote `search/prompt.md` from three stacked prompt variants into one concise prompt. It points at a channel selection file (default `search/channels/channel01.md`, created with **USA Network**), carries a single editable time budget (15 minutes) plus a hard 20-fetch stop, and keeps the source-ledger and EPG rules. Searches no longer run forever: the budget is checked between search batches and the fetch cap forces delivery.
+- Added `search/run.sh`: `./search/run.sh [channel0X]` bundles the prompt with the chosen channel file and copies the combined prompt to the clipboard (prints instead when `pbcopy` is unavailable). Swappable channel files mean the same prompt runs against different network sets without editing it.
+- Commit ids: `e504419` (mechanism), this docs close-out follows in the next commit.
+
 ## 2026-12-19 · README overview and documentation index
 
 - `README.md` gained "How this project works" (live-from-`main`, manual workflow, production files) and a "Documentation" table linking `AGENTS.md`, `docs/`, `epg/EPG-REVIEW.md` and `USA-FEED-TRACKING.md`, so a reader of the README alone finds the rules and project docs. Removed "scheduled" from the EPG section, which contradicted the manual workflow. Commit `1b49c2c`.
