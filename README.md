@@ -57,8 +57,7 @@ Entries may include:
 | `m3u8.m3u` | A separate 424-entry playlist uploaded through GitHub |
 | `m3u8_check.py` | Earlier version of `checker.py` under its former name, without EPG support |
 | `USA-FEED-TRACKING.md` | Permanent numbering and status history for USA Network candidates |
-| `usa-feed-watchlist.md` | Removed or unreliable USA Network feeds retained for later testing |
-| `prompt.md`–`prompt4.md` | Research and curation notes used while looking for candidate streams |
+| `search/` | Stream research: plans, prompts, harvest results, the searched-sources ledger and the USA Network watchlist |
 
 ## Reliability notes
 

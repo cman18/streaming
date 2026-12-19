@@ -16,15 +16,19 @@ Every file and folder, what it is for, and where its details live. Keep this cur
 | `README.md` | active | Public description, player URL and contribution rules. | — |
 | `AGENTS.md`, `CLAUDE.md` | active | Instructions for AI agents. `CLAUDE.md` only imports `AGENTS.md`. | — |
 | `USA-FEED-TRACKING.md` | active | Permanent numbering and status history of USA Network feed candidates. Numbers are never reused. | itself |
-| `usa-feed-watchlist.md` | reference | USA Network feeds removed as unreliable, kept for retesting. | itself |
-| `plan.md` | reference | Brief for the sports channel and feed discovery research. | itself |
-| `prompt.md` | reference | Prompt that runs the `plan.md` research. | itself |
-| `prompt-remote-upload.md` | reference | Variant of `prompt.md` uploaded separately through GitHub, kept when the two were merged. | [HISTORY](HISTORY.md), 19 Dec 2026 |
-| `prompt2.md`–`prompt4.md` | reference | Earlier sports-feed search prompts. | — |
-| `analysis_summary.md` | reference | Summary of a sports-feed research pass. | itself |
-| `feed-review-tables.md` | reference | Results of the 29 Aug 2026 feed harvest and probing. | itself |
 
-**Pending move:** another agent is moving `analysis_summary.md`, `feed-review-tables.md`, `plan.md`, `prompt.md` and `usa-feed-watchlist.md` into `search/`, and adding `search/searched-sources.md`. Until that work is committed, these files are at the root on `main`. Update this table when it lands.
+## `search/`: stream research
+
+| Path | Status | Purpose |
+|---|---|---|
+| `searched-sources.md` | active | Ledger of sources already searched. Research prompts read it first, skip what is listed, and append new sources. |
+| `plan.md` | active | Brief for the sports channel and feed discovery research. |
+| `prompt.md` | active | Prompt that runs the `plan.md` research, with a time budget and the ledger rule. |
+| `prompt-remote-upload.md` | reference | Variant of `prompt.md` uploaded separately through GitHub, kept when the two were merged. |
+| `prompt2.md`–`prompt4.md` | reference | Earlier sports-feed search prompts. |
+| `feed-review-tables.md` | reference | Results of the 29 Aug 2026 feed harvest and probing. |
+| `analysis_summary.md` | reference | Summary of a sports-feed research pass. |
+| `usa-feed-watchlist.md` | reference | USA Network feeds removed as unreliable, kept for retesting. See also [USA-FEED-TRACKING.md](../USA-FEED-TRACKING.md). |
 
 ## `epg/`: programme guide matching
 

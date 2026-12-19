@@ -45,7 +45,7 @@ Housekeeping done in the same pass:
 - `m3u8.m3u`, both `.bak`/`.dead.txt` side files and the pre-check playlist snapshot now
   live in `archive/` (`archive/m3u8.m3u.merged-in.m3u`, `us-filtered-houston.m3u.precheck.bak`).
 - All stale `m3u8_check.py` references (the checker's former name) rewritten to `checker.py`
-  in `checker.py`, `USA-FEED-TRACKING.md` and `feed-review-tables.md`.
+  in `checker.py`, `USA-FEED-TRACKING.md` and `search/feed-review-tables.md`.
 - `checker.py` `parse()` fixed: entries are now anchored on their `#EXTINF` line, so the
   file-level comment block and any orphaned `#EXTVLCOPT` are no longer glued onto the first
   entry.
@@ -54,7 +54,7 @@ Housekeeping done in the same pass:
 
 # Family coverage decisions — 2026-08-29
 
-Recorded so the next session does not re-derive them. Full tables in `feed-review-tables.md`.
+Recorded so the next session does not re-derive them. Full tables in `search/feed-review-tables.md`.
 
 | Family | Decision | Rationale |
 |---|---|---|

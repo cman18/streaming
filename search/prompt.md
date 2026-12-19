@@ -1,4 +1,4 @@
-> Read `/Users/coffee/Documents/Projects/streaming/plan.md` and execute the research it describes. Use `/Users/coffee/Documents/Projects/streaming/us-filtered-houston.m3u` and the plan’s **Already identified** list as references.
+> Read `/Users/coffee/Documents/Projects/streaming/search/plan.md` and execute the research it describes. Use `/Users/coffee/Documents/Projects/streaming/us-filtered-houston.m3u` and the plan’s **Already identified** list as references.
 >
 > Search the web for additional sports networks and distinct feeds for existing networks. Start with US feeds, prioritizing live multi-sport, then live sport-specific, then highlights-only. Include international feeds only where US feeds lack equivalent coverage. Look for HD, SD, regional, language, and sport-specific variants.
 >
@@ -19,6 +19,8 @@ Network Focus: Must primarily cover ESPN, FOX Sports, NBCSN, CBS Sports, Sky Spo
 Geographic Focus: Must be United States (US) or United Kindom (UK) regional feeds.
 Source Quality: Must be a direct link from a third-party site/aggregator (not a primary domain feed). Example sites to include are reddit.com and github.com
 ACTION: Search for and fetch these feeds.
+TIME BUDGET: Complete all searching and fetching within **15 minutes** (change this number to adjust the limit). If time runs out first, deliver what you have using the fallback count note.
+SOURCE LEDGER: Read `search/searched-sources.md` first and skip any source listed there. Append every new source consulted to that file before finishing.
 
 MANDATORY M3U Structure: #EXTINF:-1 tvg-id="[Verified XMLTV ID or original source ID]" tvg-logo="[Logo_URL]" group-title="[Group]" tvg-chno="[No]" channel-number="[No]",[Channel Name (Resolution)] [M3U8_URL]
 
@@ -38,6 +40,8 @@ Network Focus: Must have a primary feed for ESPN, FOX Sports, NBCSN, CBS Sports,
 Geographic Focus: Must be US, UK, or Canada (CA) regional feeds.
 Source Quality: Must be a direct link from a third-party site/aggregator (e.g., reddit.com, github.com, or a verified IPTV service list).
 ACTION: Search for and fetch these feeds.
+TIME BUDGET: Complete all searching and fetching within **15 minutes** (change this number to adjust the limit). If time runs out first, deliver what you have using the fallback count note.
+SOURCE LEDGER: Read `search/searched-sources.md` first and skip any source listed there. Append every new source consulted to that file before finishing.
 
 MANDATORY M3U Structure: #EXTINF:-1 tvg-id="[Verified XMLTV ID or original source ID]" tvg-logo="[Logo_URL]" group-title="[Group]" tvg-chno="[No]" channel-number="[No]",[Channel Name (Resolution)] [M3U8_URL]
 
@@ -64,6 +68,8 @@ Network Focus: Strictly must include a feed for each of the following networks: 
 Geographic Focus: Must be US, UK, or Canada (CA) regional feeds.
 Source Quality: Must be a direct link from a third-party site/aggregator (e.g., reddit.com, github.com, or a verified IPTV service list).
 ACTION: Search for and fetch these feeds.
+TIME BUDGET: Complete all searching and fetching within **15 minutes** (change this number to adjust the limit). If time runs out first, deliver what you have using the fallback count note.
+SOURCE LEDGER: Read `search/searched-sources.md` first and skip any source listed there. Append every new source consulted to that file before finishing.
 
 MANDATORY M3U Structure: #EXTINF:-1 tvg-id="[Verified XMLTV ID or original source ID]" tvg-logo="[Logo_URL]" group-title="[Group]" tvg-chno="[No]" channel-number="[No]",[Channel Name (Resolution)] [M3U8_URL]
 
@@ -79,4 +85,4 @@ FALLBACK INSTRUCTIONS: If fewer than 15 feeds are found, prioritize meeting the 
 
 Use the verified XMLTV ID whenever available. Carry forward corrected IDs for the same stream and edition. Keep original source IDs for unresolved channels and leave missing IDs unset. Never construct an ID from a label or video resolution. Keep working streams regardless of guide coverage.
 
-Generate a staging file and follow [the EPG workflow](EPG-REVIEW.md). Revalidate repository mappings against the intended guides on each generation. Review conflicts, stale mappings, changes to existing IDs and candidate additions before replacing any production file.
+Generate a staging file and follow [the EPG workflow](../epg/EPG-REVIEW.md). Revalidate repository mappings against the intended guides on each generation. Review conflicts, stale mappings, changes to existing IDs and candidate additions before replacing any production file.

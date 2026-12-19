@@ -2,6 +2,13 @@
 
 Newest first. One entry per piece of work: what changed, why, and the commit ids. Details belong in the linked topic documents.
 
+## 2026-12-19 · Research files to `search/` and round-2 sports feeds (`fb8603d`, merged into `main`)
+
+- Work by the feed-research agent, committed on its behalf once it finished. It moved the research notes into `search/`, added the `search/searched-sources.md` ledger, and gave the research prompts a 15-minute budget and a skip-what-was-searched rule.
+- Added 24 sports channels (channels 570 to 593) to the end of the playlist, which now has 494 entries. The first 470 entries are unchanged.
+- On merging into `main`, also moved `prompt-remote-upload.md` and `prompt2.md` to `prompt4.md` into `search/`, and fixed the `prompt.md` link to `epg/EPG-REVIEW.md`.
+- EPG pass on the new channels: Fox Deportes matches `Fox.Deportes.HD.us2` (proposed, not applied). Golf Channel (.cz) and Cricket Gold (.au) are flagged for review. The others have no guide match, and 9 have no tvg-id. No ids changed.
+
 ## 2026-12-19 · EPG reorganization and AI docs (branch `epg-reorg`, merged into `main`)
 
 - Moved all EPG code, data, tests and documentation into `epg/`. `checker.py` and the playlist stay at the root. Removed the unused Part 1 diagnostic snapshot `epg-review-20261218.json`. (`08fe3d0`)

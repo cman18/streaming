@@ -1,4 +1,4 @@
-> Read `/Users/coffee/Documents/Projects/streaming/plan.md` and execute the research it describes. Use `/Users/coffee/Documents/Projects/streaming/us-filtered-houston.m3u` and the plan’s **Already identified** list as references.
+> Read `/Users/coffee/Documents/Projects/streaming/search/plan.md` and execute the research it describes. Use `/Users/coffee/Documents/Projects/streaming/us-filtered-houston.m3u` and the plan’s **Already identified** list as references.
 >
 > Search the web for additional sports networks and distinct feeds for existing networks. Start with US feeds, prioritizing live multi-sport, then live sport-specific, then highlights-only. Include international feeds only where US feeds lack equivalent coverage. Look for HD, SD, regional, language, and sport-specific variants.
 >

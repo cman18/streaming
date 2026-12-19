@@ -4,11 +4,11 @@ Outstanding work and known limitations. Remove an item when it is done and recor
 
 | Issue | Status | Notes |
 |---|---|---|
-| 24 new sports channels in the playlist | in progress (another agent, uncommitted) | Once committed, they need an EPG pass with `python3 epg/epg_refresh.py`; 9 have no tvg-id. |
-| Broken link in `prompt.md` | waiting on the other agent | After the move to `epg/`, the link should be `epg/EPG-REVIEW.md`, or `../epg/EPG-REVIEW.md` once the file is in `search/`. The other agent's uncommitted change edits that line. |
+| Fox Deportes mapping proposal | waiting for review | `FoxDeportes.us` to `Fox.Deportes.HD.us2` (TX, normalized id). Approve or reject in `epg/epg-mapping-decisions.json`. |
+| Guide coverage for the 24 round-2 sports channels | known gap | Only Fox Deportes matches. 9 have no tvg-id. Golf Channel (.cz) and Cricket Gold (.au) need regional evidence before any mapping. |
 | Player compatibility | not tested | Run the player test steps in [epg/EPG-REVIEW.md](../epg/EPG-REVIEW.md) and record the results. Some players may read only the first guide URL. |
 | Single merged guide | proposal | 1.1 MB instead of 51.6 MB of source guides. Hosting it needs approval and regular refreshes. |
 | Low playback verification | known limitation | 5 of 179 available ids are Confirmed. Add checks to `epg/epg-validation.json` over time. |
 | Samsung TV Plus guide | experimental | 22 mappings deferred. Promote only after repeated healthy runs and more Confirmed checks. |
 | NBC News NOW duplicate id | known limitation | Two entries share one target, so a deployed playlist shows 464 distinct ids instead of 465. |
-| `epg-validation` branch | stale | Behind `main`. The other agent's checkout uses it. Delete it after their work lands. |
+| Old branches | cleanup | `epg-validation`, `epg-reorg` and `search-sports-round2` are fully merged into `main` and can be deleted. |
