@@ -2,6 +2,14 @@
 
 Newest first. One entry per piece of work: what changed, why, and the commit ids. Details belong in the linked topic documents.
 
+## 2026-12-19 · Playlist audit, round-2 sports EPG proposals, tvg-id backfill, and tooling fixes
+
+- Audited the deployed playlist: **494 entries**, every one carrying a strictly ascending, unique `tvg-chno`; no duplicate URLs; 484 non-empty `tvg-id` values covering **480 distinct ids** (four ids are each shared by two entries: `AWE.Plus.us2`, `Newsmax.TV.HD.us2`, `plex.tv.FIFA+.plex`, `plex.tv.NBC.News.NOW.plex`); 10 empty tvg-ids; one non-m3u8 URL (`http://181.78.79.131:8000/play/a0q9`, which answers as a raw MPEG-TS segment).
+- Recorded EPG mapping proposals for four round-2 sports channels in `epg/epg-mapping-decisions.json`: UFC → `MMA-UFC.us`, Yahoo! Sports Network → `plex.tv.Yahoo!.Sports.Network.plex`, DAZN Ringside → `plex.tv.DAZN.Ringside.plex` (all approved); Cricket Gold deferred pending regional evidence (its tvg-id is `CricketGold.au`). The three approved tvg-ids were backfilled into the playlist and the decisions re-keyed by tvg-id, so `epg_refresh.py` picks them up automatically; only Cricket Gold remains keyed by channel number/name (the file's `about` string documents the exception).
+- `checker.py` gained `is_mpegts()`: raw (gzip-aware) MPEG-TS responses are now classified as `MPEG-TS segment` instead of being decoded as text and reported as `not an m3u8`.
+- Added `epg/tests/test_playlist.py`: asserts the `#EXTM3U` header, 494 entries, ascending unique `tvg-chno`, unique URLs, and the `is_mpegts()` classification.
+- Refreshed stale entry counts in `README.md`, `epg/EPG-REVIEW.md` and `docs/OPEN-ISSUES.md` (470/478/481/464/465 → 494/484/480) and documented the sports block (chno 570–593) plus the current playlist state in `README.md` and `USA-FEED-TRACKING.md`.
+
 ## 2026-12-19 · Research files to `search/` and round-2 sports feeds (`fb8603d`, merged into `main`)
 
 - Work by the feed-research agent, committed on its behalf once it finished. It moved the research notes into `search/`, added the `search/searched-sources.md` ledger, and gave the research prompts a 15-minute budget and a skip-what-was-searched rule.

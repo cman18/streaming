@@ -5,10 +5,10 @@ Outstanding work and known limitations. Remove an item when it is done and recor
 | Issue | Status | Notes |
 |---|---|---|
 | Fox Deportes mapping proposal | waiting for review | `FoxDeportes.us` to `Fox.Deportes.HD.us2` (TX, normalized id). Approve or reject in `epg/epg-mapping-decisions.json`. |
-| Guide coverage for the 24 round-2 sports channels | known gap | Only Fox Deportes matches. 9 have no tvg-id. Golf Channel (.cz) and Cricket Gold (.au) need regional evidence before any mapping. |
+| Guide coverage for the 24 round-2 sports channels | known gap | Only Fox Deportes matched on the 2026-12-19 EPG pass. Proposals recorded in `epg/epg-mapping-decisions.json`: UFC, Yahoo! Sports Network and DAZN Ringside approved and their tvg-ids backfilled into the playlist (so `epg_refresh.py` applies them); Cricket Gold (`CricketGold.au`) and Golf Channel (`.cz`) deferred pending regional evidence. Cricket Gold is the only decision still keyed by channel number/name. 10 entries still have an empty tvg-id (chno 537, 539, 540, 571, 574, 577, 578, 582, 588, 589). |
 | Player compatibility | not tested | Run the player test steps in [epg/EPG-REVIEW.md](../epg/EPG-REVIEW.md) and record the results. Some players may read only the first guide URL. |
 | Single merged guide | proposal | 1.1 MB instead of 51.6 MB of source guides. Hosting it needs approval and regular refreshes. |
 | Low playback verification | known limitation | 5 of 179 available ids are Confirmed. Add checks to `epg/epg-validation.json` over time. |
 | Samsung TV Plus guide | experimental | 22 mappings deferred. Promote only after repeated healthy runs and more Confirmed checks. |
-| NBC News NOW duplicate id | known limitation | Two entries share one target, so a deployed playlist shows 464 distinct ids instead of 465. |
+| Duplicate tvg-ids | known limitation | Four ids each serve two entries (`AWE.Plus.us2`, `Newsmax.TV.HD.us2`, `plex.tv.FIFA+.plex`, `plex.tv.NBC.News.NOW.plex`), so the deployed playlist shows 480 distinct ids over 484 non-empty tvg-id entries. `epg/tests/test_playlist.py` asserts URLs and channel numbers are unique, but ids deliberately are not. |
 | Old branches | cleanup | `epg-validation`, `epg-reorg` and `search-sports-round2` are fully merged into `main` and can be deleted. |

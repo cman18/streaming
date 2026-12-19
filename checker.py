@@ -28,6 +28,7 @@ sys.path.insert(0, str(EPG_DIR))
 import epg
 from collections import Counter, defaultdict
 from datetime import datetime, timezone
+import gzip
 import json
 import re
 import shutil
@@ -57,6 +58,22 @@ def fetch(url, timeout, max_bytes=None):
         if r.status != 200:
             raise RuntimeError(f"HTTP {r.status}")
         return (r.read(max_bytes) if max_bytes else r.read()), r.geturl()
+
+
+def is_mpegts(data):
+    """True when *data* is a raw (possibly gzip-wrapped) MPEG-TS segment.
+
+    A few IPTV hosts answer playlist URLs directly with 188-byte TS packets.
+    Decoding those bytes as text yields mojibake and a false "not an m3u8"
+    verdict, so callers classify them instead. The gzip probe mirrors
+    epg/epg.py; the two-packet check tolerates the truncated read cap.
+    """
+    if data[:2] == b"\x1f\x8b":
+        try:
+            data = gzip.decompress(data)
+        except (OSError, EOFError):
+            return False
+    return data[:1] == b"\x47" and data[188:189] == b"\x47"
 
 
 def first_uri(text, base):
@@ -90,6 +107,8 @@ def _check_once(url, timeout, shallow):
     """Single-attempt check. Return (ok, reason)."""
     try:
         text, base = fetch(url, timeout, 1_000_000)
+        if is_mpegts(text):
+            return True, "MPEG-TS segment (direct TS endpoint, not a playlist)"
         text = text.decode("utf-8", "replace")
         if not text.lstrip().startswith("#EXTM3U"):
             return False, "not an m3u8 (no #EXTM3U)"
@@ -102,6 +121,8 @@ def _check_once(url, timeout, shallow):
             if not base:
                 return False, "master playlist has no variants"
             text, base = fetch(base, timeout, 1_000_000)
+            if is_mpegts(text):
+                return True, "MPEG-TS media (direct TS endpoint, not a playlist)"
             text = text.decode("utf-8", "replace")
             if not text.lstrip().startswith("#EXTM3U"):
                 return False, "variant is not an m3u8"

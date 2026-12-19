@@ -968,9 +968,9 @@ https://ttc-tennischannelus-firetv.amagi.tv/playlist.m3u8
 https://dzz957bqk62e8.cloudfront.net/NASCAR.m3u8
 #EXTINF:-1 tvg-id="GolfChannel.cz" group-title="Sports" tvg-chno="579" channel-number="579",Golf Channel
 https://dash4.antik.sk/live/test_golf_channel/playlist.m3u8
-#EXTINF:-1 tvg-id="" group-title="Sports" tvg-chno="580" channel-number="580",Yahoo! Sports Network (1080p)
+#EXTINF:-1 tvg-id="plex.tv.Yahoo!.Sports.Network.plex" group-title="Sports" tvg-chno="580" channel-number="580",Yahoo! Sports Network (1080p)
 https://d7vulbd7rxo7j.cloudfront.net/Yahoo_Sports_Network.m3u8
-#EXTINF:-1 tvg-id="" group-title="Sports" tvg-chno="581" channel-number="581",DAZN Ringside (684p)
+#EXTINF:-1 tvg-id="plex.tv.DAZN.Ringside.plex" group-title="Sports" tvg-chno="581" channel-number="581",DAZN Ringside (684p)
 https://jmp2.uk/plu-65b14aae0cb1a100087a216e.m3u8
 #EXTINF:-1 tvg-id="" group-title="Sports" tvg-chno="582" channel-number="582",DAZN TV (720p)
 https://jmp2.uk/plu-647f07e74cfc2c0008a2e557.m3u8
@@ -988,7 +988,7 @@ http://edge01.cdn.omxx.net/live/it/it/unit/sky-sport-moto-gp/index.m3u8
 https://jmp2.uk/plu-65493029ab052400089e9d2f.m3u8
 #EXTINF:-1 tvg-id="" group-title="Sports" tvg-chno="589" channel-number="589",The NBA Channel (720p)
 https://jmp2.uk/plu-6792c30abc03978b9b8bb832.m3u8
-#EXTINF:-1 tvg-id="" group-title="Sports" tvg-chno="590" channel-number="590",UFC
+#EXTINF:-1 tvg-id="MMA-UFC.us" group-title="Sports" tvg-chno="590" channel-number="590",UFC
 https://jmp2.uk/plu-69a20556814d27f4ae630a92.m3u8
 #EXTINF:-1 tvg-id="beINSportsXtra1.qa" group-title="Sports" tvg-chno="591" channel-number="591",beIN Sports Xtra 1 (1080p)
 http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_xtra_1_hd/index.m3u8

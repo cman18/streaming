@@ -111,7 +111,9 @@ Current per-entry coverage, 470 `#EXTINF` entries against TX + PLEX1 for 2026-12
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
 | Entries | 245 | 108 | 69 | 17 | 23 | 5 | 0 | 3 |
 
-The old "376 unresolved" figure counted input IDs against the original checker, before the PLEX1 guide and before `identity()`/`fold()` existed. It is not comparable to the table above: 470 entries now include the 880-feed canonical set trimmed to the playlist. `us-filtered-houston.m3u` carries 470 entries; the 880 figure is the count of live streams tracked in `search/feed-review-tables.md`, not the playlist size.
+The old "376 unresolved" figure counted input IDs against the original checker, before the PLEX1 guide and before `identity()`/`fold()` existed. It is not comparable to the table above: 470 entries now include the 880-feed canonical set trimmed to the playlist. `us-filtered-houston.m3u` carried 470 entries at review time; the 880 figure is the count of live streams tracked in `search/feed-review-tables.md`, not the playlist size.
+
+Update 2026-12-19: the playlist now carries **494 entries** after the round-2 sports block (chno 570–593) was appended — 484 non-empty `tvg-id` values covering **480 distinct ids**. The table above still describes the 470-entry state at review time. Four sports candidates have proposals in `epg-mapping-decisions.json`: UFC, Yahoo! Sports Network and DAZN Ringside approved and backfilled into the playlist (their tvg-ids are now on the entries, keyed by tvg-id); Cricket Gold deferred pending regional evidence and the only decision still keyed by channel number/name.
 
 Channels deliberately left without a `tvg-id`: TVRI Sport, World of Freesports and Trace Sport Stars. No guide defines them — TRACE only exists as `plex.tv.TRACE.Brazuca.plex`, `plex.tv.TRACE.Latina.plex` and `plex.tv.TRACE.Urban.plex`, and neither guide carries TVRI or Freesports names. A wrong id would schedule the wrong listings, so a blank tvg-id is the honest state.
 
@@ -167,7 +169,7 @@ In earlier research, WHALETVPLUS1 (0 of 139 channels listed) and TBNPLUS1 (1 of 
 
 ### Before and after
 
-Same guide files (TX and PLEX1 fetched 2026-12-19 15:26 UTC, Samsung US 15:27 UTC), listings for 2026-12-19, 465 distinct ids:
+Same guide files (TX and PLEX1 fetched 2026-12-19 15:26 UTC, Samsung US 15:27 UTC), listings for 2026-12-19, 465 distinct ids (the playlist now carries 494 entries with 480 distinct ids over 484 non-empty tvg-ids):
 
 | Run | Available | Ambiguous | Placeholder flagged | Confirmed | Approved mappings |
 |---|---:|---:|---:|---:|---:|

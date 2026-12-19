@@ -141,3 +141,29 @@ The four Pluto entries on `jmp2.uk` (`CBS News 24/7`, `DAZN Combat`, `DAZN Darts
 python3 checker.py us-filtered-houston.m3u -w 20 -t 20 -r 2 --keep-numbers
 ```
 
+---
+
+# Current playlist state — 2026-12-19
+
+The numbers in the sections above are historical run snapshots (e.g. the 880-entry list
+and the "470 alive, 5 dead" check predate the round-2 sports append). Current state of
+`us-filtered-houston.m3u`:
+
+- **494 entries**: the 470-entry consolidated list plus 24 round-2 sports channels at
+  `tvg-chno` **570–593** (added 2026-12-19, commit `fb8603d`).
+- Every entry carries `tvg-chno` (and `channel-number`), strictly ascending with no
+  duplicates.
+- 484 entries have a non-empty `tvg-id`, covering **480 distinct ids**: four ids each
+  serve two entries (`AWE.Plus.us2`, `Newsmax.TV.HD.us2`, `plex.tv.FIFA+.plex`,
+  `plex.tv.NBC.News.NOW.plex`); 10 entries have an empty `tvg-id` (chno 537, 539, 540,
+  571, 574, 577, 578, 582, 588, 589).
+- All URLs are unique. The only non-m3u8 URL is `http://181.78.79.131:8000/play/a0q9`,
+  which answers as a raw MPEG-TS segment (`checker.py` classifies it as such).
+- `epg/tests/test_playlist.py` pins the structural invariants: `#EXTM3U` header, 494
+  entries, ascending unique `tvg-chno`, unique URLs.
+- EPG proposals for four sports candidates live in `epg/epg-mapping-decisions.json`:
+  UFC, Yahoo! Sports Network and DAZN Ringside approved **and their tvg-ids backfilled
+  into the playlist** on 2026-12-19, keyed by tvg-id, so `epg_refresh.py` revalidates
+  and applies them automatically. Cricket Gold is deferred pending regional evidence
+  and remains the only decision keyed by channel number/name.
+

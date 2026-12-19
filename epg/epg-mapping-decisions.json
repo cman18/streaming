@@ -1,5 +1,5 @@
 {
-  "about": "Reviewed decisions on proposed EPG mappings. Not production: epg_refresh.py applies 'approve' entries to review/review.m3u after the same revalidation as epg-mappings.json, so they take effect in production only when copied into epg-mappings.json at deployment. 'reject' entries are never proposed again while the target is unchanged; 'defer' entries wait for a stated condition.",
+  "about": "Reviewed decisions on proposed EPG mappings. Not production: epg_refresh.py applies 'approve' entries to review/review.m3u after the same revalidation as epg-mappings.json, so they take effect in production only when copied into epg-mappings.json at deployment. 'reject' entries are never proposed again while the target is unchanged; 'defer' entries wait for a stated condition. All entries are keyed by tvg-id, EXCEPT Cricket Gold (592), which is keyed by channel number and name because its playlist tvg-id is the regional CricketGold.au while the guide carries plex.tv.Cricket.Gold.plex; epg_refresh.py will not pick that one up automatically.",
   "reviewed": "2026-12-19",
   "criteria": "Approve only with channel-identity evidence (normalized id, or exact display name plus id prefix, with name differences no more than cosmetic) and regional compatibility (no non-US playout origin, or Confirmed playback for that target).",
   "approve": {
@@ -132,6 +132,36 @@
         "Wired2Fish"
       ],
       "reason": "Exact display-name match with id prefix agreement; no non-US origin."
+    },
+    "MMA-UFC.us": {
+      "target": "MMA-UFC.us",
+      "names": [
+        "UFC"
+      ],
+      "aliases": [
+        "UFC"
+      ],
+      "reason": "Exact name match on the TX guide channel MMA-UFC.us; US playout host. tvg-id backfilled from empty on 2026-12-19, so the decision is now tvg-id-keyed and epg_refresh.py can apply it."
+    },
+    "plex.tv.Yahoo!.Sports.Network.plex": {
+      "target": "plex.tv.Yahoo!.Sports.Network.plex",
+      "names": [
+        "Yahoo! Sports Network (1080p)"
+      ],
+      "aliases": [
+        "Yahoo! Sports Network"
+      ],
+      "reason": "Exact display-name match on the PLEX1 guide (display names carry a lang attribute, so matching is name-based, not id-based). tvg-id backfilled from empty on 2026-12-19, so the decision is now tvg-id-keyed and epg_refresh.py can apply it."
+    },
+    "plex.tv.DAZN.Ringside.plex": {
+      "target": "plex.tv.DAZN.Ringside.plex",
+      "names": [
+        "DAZN Ringside (684p)"
+      ],
+      "aliases": [
+        "DAZN Ringside"
+      ],
+      "reason": "Exact display-name match on the PLEX1 guide; no non-US origin. tvg-id backfilled from empty on 2026-12-19, so the decision is now tvg-id-keyed and epg_refresh.py can apply it."
     }
   },
   "reject": {
@@ -228,6 +258,10 @@
     "WorldPokerTour.us@US": {
       "target": "USBD1700009P5",
       "reason": "Target is in the experimental Samsung TV Plus US guide and the match is name-only. Revisit if Samsung becomes a default source."
+    },
+    "592 Cricket Gold": {
+      "target": "plex.tv.Cricket.Gold.plex",
+      "reason": "PLEX1 carries Cricket Gold, but the playlist tvg-id is the regional CricketGold.au; waiting for regional evidence before mapping (docs/OPEN-ISSUES.md). Keyed by channel number/name (recorded 2026-12-19)."
     }
   }
 }
