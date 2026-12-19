@@ -2,7 +2,7 @@
 
 Newest first. One entry per piece of work: what changed, why, and the commit ids. Details belong in the linked topic documents.
 
-## 2026-12-19 · EPG reorganization and AI docs (branch `epg-reorg`, not yet merged)
+## 2026-12-19 · EPG reorganization and AI docs (branch `epg-reorg`, merged into `main`)
 
 - Moved all EPG code, data, tests and documentation into `epg/`. `checker.py` and the playlist stay at the root. Removed the unused Part 1 diagnostic snapshot `epg-review-20261218.json`. (`08fe3d0`)
 - Added a lock so two refreshes cannot run at once. A launchd schedule was built and then dropped, because the project is run by hand. (`08fe3d0`, `b55316b`)
