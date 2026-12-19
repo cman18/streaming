@@ -302,12 +302,20 @@ Steps:
 6. Commit, then publish the playlist the usual way.
 7. Re-run `epg_refresh.py --offline`. `review/review.m3u` and `review/epg-mappings.json` must be byte-identical to the deployed files.
 
-**Rollback**, either method restores the pre-deployment checksums (rehearsed):
+**Rollback.** The deployment is commit `64c7281`, tagged beforehand as `epg-predeploy-20261219`. Merge `8b09fe5` then brought in the GitHub commits, which removed the logo from one NBC News NOW entry (`tvg-chno="551"`), the same line the deployment re-ids. So `git revert 64c7281` now stops with a conflict on that line. Roll back by restoring both files from the tag and re-applying that one remote edit:
 
-- `git revert <deploy-commit>`, then confirm with `shasum -c /tmp/predeploy.sha`.
-- `git checkout epg-predeploy-YYYYMMDD -- us-filtered-houston.m3u epg-mappings.json`, then commit.
+```sh
+git checkout epg-predeploy-20261219 -- us-filtered-houston.m3u epg-mappings.json
+sed -i '' '/tvg-chno="551"/s| tvg-logo="https://i.imgur.com/JZt2qh5.png"||' us-filtered-houston.m3u
+shasum us-filtered-houston.m3u epg-mappings.json
+#   401d1de2fc2054cb3113e7ba623c7a88b86f6a27  us-filtered-houston.m3u
+#   c87c4b3710af15f250bab88417f75496f959fd29  epg-mappings.json
+git commit -m "Roll back EPG deployment" -- us-filtered-houston.m3u epg-mappings.json
+```
 
-A rollback needs no change to the tooling. Later refreshes on the rolled-back playlist behave exactly as they do before deployment.
+Only change channel 551. The second NBC News NOW entry keeps the same logo URL. This was rehearsed on the merged history. The rollback changed exactly 101 lines, each only in its `tvg-id`, and kept all 470 URLs in order, the remote logo removal and the 470 header count. The expected checksums above hold only while no later commit changes these files. After a later change, restore from the tag and re-apply every later edit that is not part of the EPG deployment, or revert the later commits first.
+
+A rollback needs no change to the tooling. After a rollback, `epg_refresh.py` again proposes the deployed ids in `review/`, because the 13 approvals and the revalidated stored mappings still apply. That is expected, and production stays rolled back until the copy step is repeated. Before any future deployment, tag the pre-deployment commit and record checksums, as in the steps above.
 
 **Client compatibility.**
 
