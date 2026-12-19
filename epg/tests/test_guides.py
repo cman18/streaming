@@ -8,6 +8,10 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from unittest import mock
 
+import sys
+from pathlib import Path
+sys.path[:0] = [str(Path(__file__).resolve().parents[1]), str(Path(__file__).resolve().parents[2])]  # epg/, repository root
+
 import epg
 import epg_refresh
 import guides
@@ -259,6 +263,16 @@ class Workflow(unittest.TestCase):
         self.assertEqual(m3u.count("#EXTINF"), 3)          # every entry kept
         self.assertIn((self.d / "tx.xml").as_uri(), m3u)    # header names the usable guide
         self.assertIn('channel="Bounce.TV.us2"', gzip.decompress(first["guide.xml.gz"]).decode())
+
+    def test_overlapping_run_is_refused(self):
+        held = epg_refresh.acquire_lock(self.d / "cache")
+        try:
+            self.assertEqual(epg_refresh.main([str(self.playlist), "--config", str(self.config),
+                                               "--cache", str(self.d / "cache"), "--out-dir", str(self.d / "busy")]), 3)
+            self.assertFalse((self.d / "busy").exists())
+        finally:
+            held.close()
+        self.assertIsNotNone(epg_refresh.acquire_lock(self.d / "cache"))
 
     def test_rerun_on_deployed_playlist_is_stable(self):
         self.assertEqual(self.main(), 0)

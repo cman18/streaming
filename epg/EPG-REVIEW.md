@@ -1,5 +1,7 @@
 # Houston EPG review · 18 December 2026
 
+> **Layout (19 December 2026).** All EPG code, configuration, mapping data, tests and this document live in `epg/`. Commands below run from the repository root. The playlist stays at `us-filtered-houston.m3u` and `checker.py` stays at the root. Generated output goes to `epg/review/` and cached guides to `epg/.epg-cache/`, both ignored by git. Sections dated before 19 December name files without the `epg/` prefix.
+
 Use TX plus [EPGShare PLEX1](https://epgshare01.online/epgshare01/epg_ripper_PLEX1.xml.gz) for review. Configure both guides in the player if adopting Plex IDs. The checker compares feeds and does not merge or distribute XMLTV schedules.
 
 ## Results
@@ -121,24 +123,24 @@ Deliberately unmapped and matching nothing in either guide: `ETVTelugu.in@USA`, 
 
 ## Automated workflow · 19 December 2026
 
-One command refreshes guides, validates mappings, merges schedules and writes a review playlist. It uses only the standard library and writes nothing outside `review/` and `.epg-cache/`, both ignored by git.
+One command refreshes guides, validates mappings, merges schedules and writes a review playlist. It uses only the standard library and writes nothing outside `epg/review/` and `epg/.epg-cache/`, both ignored by git.
 
 ```sh
-python3 epg_refresh.py                  # refresh guides, write review/
-python3 epg_refresh.py --experimental   # also use experimental sources (Samsung TV Plus US)
-python3 epg_refresh.py --dry-run        # no network, no files written; reports from cache
-python3 epg_refresh.py --offline        # cached guides only, outputs written
-python3 checker.py review/review.m3u -o /tmp/checked.m3u   # stream validation, unchanged
+python3 epg/epg_refresh.py                  # refresh guides, write epg/review/
+python3 epg/epg_refresh.py --experimental   # also use experimental sources (Samsung TV Plus US)
+python3 epg/epg_refresh.py --dry-run        # no network, no files written; reports from cache
+python3 epg/epg_refresh.py --offline        # cached guides only, outputs written
+python3 checker.py epg/review/review.m3u -o /tmp/checked.m3u   # stream validation, unchanged
 ```
 
-Outputs in `review/`:
+Outputs in `epg/review/`:
 
 - `review.m3u` contains every input entry. The only changes are tvg-ids from approved mappings and an `x-tvg-url` header listing the usable guides in priority order.
 - `guide.xml.gz` is a merged XMLTV file holding only the ids the review playlist uses.
 - `epg-mappings.json` is the mapping file to deploy with `review.m3u`: stored mappings minus rejected and Failed ones, plus reviewed approvals that revalidate.
 - `report.json` and `report.md` hold source health, a summary, per-channel evidence, proposed mappings and foreign-origin flags (see Reporting below).
 
-Exit status is 0 when every selected guide is healthy, 1 when degraded and 2 when no guide is usable. The playlist is written in every case.
+Exit status is 0 when every selected guide is healthy, 1 when degraded and 2 when no guide is usable. The playlist is written in every case. Exit 3 means another refresh holds the lock in `epg/.epg-cache/`, and nothing was done. `--dry-run` takes no lock.
 
 **Configuration** lives in `epg-sources.json`. List order is priority. Each source has `name`, `url`, `enabled`, and optionally `experimental`, `refresh_hours` and `health` overrides. The global `health` settings are `min_future_hours` (12) and `min_upcoming_fraction` (0.5). `limits` are a 30 s request timeout, one retry, 180 s per source and a 900 s total budget. Samsung TV Plus US is experimental and runs only with `--experimental`. Its guide is a rolling window about 11 hours ahead, so it uses `refresh_hours: 3` and `min_future_hours: 6`.
 
@@ -247,41 +249,46 @@ Stored mappings: 88 applied, 6 suspended, 2 not revalidated (`MediasetItalia.it@
 
 ## Operations and deployment · 19 December 2026
 
-Production is `us-filtered-houston.m3u` and `epg-mappings.json`. Everything else is review tooling. `epg_refresh.py` and `checker.py --apply-epg-map` apply the same revalidation, suspension and rejection rules: on the same guides, `checker.py --apply-epg-map` over a deployed playlist reproduces `review/review.m3u` id for id.
+Production is `us-filtered-houston.m3u` and `epg/epg-mappings.json`. Everything else is review tooling. `epg_refresh.py` and `checker.py --apply-epg-map` apply the same revalidation, suspension and rejection rules: on the same guides, `checker.py --apply-epg-map` over a deployed playlist reproduces `epg/review/review.m3u` id for id.
 
 **Default configuration.** TX (primary) and PLEX1 are enabled. Samsung TV Plus US is experimental and used only with `--experimental`. Never deploy a playlist from an `--experimental` run, because its header adds the Samsung guide, which is not approved for production.
 
-**Refresh schedule.** Run `python3 epg_refresh.py` every 6 hours, matching `refresh_hours`; more often only re-checks cache. If Samsung is ever enabled by default, run every 3 hours. Example crontab line (local time, off the hour):
+**Refresh schedule.** A refresh runs at 00:17, 06:17, 12:17 and 18:17 local time, matching the 6-hour `refresh_hours`. More frequent runs only re-check the cache. If Samsung is ever enabled by default, run every 3 hours. The host is this Mac, through a per-user launchd job:
 
-```
-17 */6 * * * cd /path/to/streaming && python3 epg_refresh.py >> .epg-cache/refresh.log 2>&1 || echo "EPG refresh exit $?" >> .epg-cache/alerts.log
+```sh
+sh epg/install-schedule.sh               # install or update the job (label local.streaming.epg-refresh)
+sh epg/install-schedule.sh --uninstall   # remove it
+launchctl print gui/$(id -u)/local.streaming.epg-refresh | grep -E 'state|last exit'
 ```
 
-A scheduled refresh only writes `review/` and `.epg-cache/`. It never changes production; deployment is a separate, deliberate step.
+Run the installer from the checkout the job should use, because that path is written into the job. The job runs `epg/scheduled-refresh.sh`, which calls `epg_refresh.py` and appends every run to `epg/.epg-cache/refresh.log`, bounded to about two months. Any non-zero exit also goes to `epg/.epg-cache/failures.log`. Overlapping runs are refused by the lock (exit 3, logged). A failed or unhealthy download never replaces the last known good guide. launchd runs a time missed during sleep once at the next wake; this Mac sleeps at 20:00 (`local.evening-sleep`), so the 00:17 refresh usually happens in the morning. GitHub Actions was not used: a hosted runner could only make results visible by committing them, which would publish unreviewed output.
+
+A scheduled refresh only writes `epg/review/` and `epg/.epg-cache/`. It never changes the production playlist or `epg/epg-mappings.json`; deployment is a separate, deliberate step.
 
 **Routine checks.**
 
 | Command | Purpose |
 |---|---|
-| `python3 epg_refresh.py --dry-run` | Health and coverage from cache; writes nothing. |
-| `python3 epg_refresh.py --offline` | Rebuild `review/` from cache without network. |
-| `less review/report.md` | Read the headline, guide health, mapping states and changes since the last run. |
-| `python3 -m unittest test_epg test_guides` | Full test suite; run after any code or config change. |
-| `shasum us-filtered-houston.m3u epg-mappings.json` | Record production checksums before and after a deployment. |
+| `python3 epg/epg_refresh.py --dry-run` | Health and coverage from cache; writes nothing. |
+| `python3 epg/epg_refresh.py --offline` | Rebuild `epg/review/` from cache without network. |
+| `less epg/review/report.md` | Read the headline, guide health, mapping states and changes since the last run. |
+| `python3 -m unittest discover -s epg/tests` | Full test suite; run after any code or config change. |
+| `tail epg/.epg-cache/failures.log` | Scheduled runs that exited non-zero. |
+| `shasum us-filtered-houston.m3u epg/epg-mappings.json` | Record production checksums before and after a deployment. |
 
 **Troubleshooting by exit status.**
 
 - `0`: every selected guide is healthy.
 - `1`: degraded. `report.md` › Guide health names the source and reason (`stale`, `empty`, `malformed`, `unavailable`). The last good cache is kept, stored mappings whose target guide is missing are *held* (their deployed ids are kept, not reverted), and no proposals are made. Do not deploy from a degraded run. If a source stays stale for a day, check its URL in a browser and, if it has moved, update `epg-sources.json`.
-- `2`: no usable guide. The review playlist keeps every id unchanged. Check network access and `.epg-cache/`.
-- A corrupt cache can be cleared with `rm -rf .epg-cache/<NAME>.*`. The next online run downloads it again.
+- `2`: no usable guide. The review playlist keeps every id unchanged. Check network access and `epg/.epg-cache/`.
+- A corrupt cache can be cleared with `rm -rf epg/.epg-cache/<NAME>.*`. The next online run downloads it again.
 
 **Approving a mapping.**
 
 1. Find the candidate in `report.md` › Mappings › Proposed, or in `report.json` › `proposed_mappings`.
 2. Check identity (normalized id, or exact display name plus id-prefix agreement) and region (no non-US origin, or Confirmed playback). For a playback check, record the result in `epg-validation.json` with status, target, guide, observed, captured and note.
-3. Record the decision in `epg-mapping-decisions.json` as `approve`, `reject` or `defer`, with a reason.
-4. Re-run `epg_refresh.py`. The approval appears under *approved by review* and in `review/epg-mappings.json` only if it revalidates.
+3. Record the decision in `epg/epg-mapping-decisions.json` as `approve`, `reject` or `defer`, with a reason.
+4. Re-run `python3 epg/epg_refresh.py`. The approval appears under *approved by review* and in `epg/review/epg-mappings.json` only if it revalidates.
 
 **Suspension and rejection** need no file edits. A mapping on a non-US playout origin stays suspended until `epg-validation.json` has a Confirmed record for its target. A Failed record, or a change in target, listings, names, aliases or method, marks it *not revalidated*, and the next `review/epg-mappings.json` drops Failed and rejected entries. Either way the entry keeps or regains its original id. To lift a suspension, add the Confirmed record and re-run. To withdraw an approved mapping, add a `reject` decision or a Failed record and re-run.
 
@@ -290,44 +297,59 @@ A scheduled refresh only writes `review/` and `.epg-cache/`. It never changes pr
 **Deployment.** Only these two files change:
 
 - `us-filtered-houston.m3u`: tvg-ids of 101 entries change. Entry count, order, names, URLs, other attributes and the `x-tvg-url` header are unchanged.
-- `epg-mappings.json`: 107 entries. That is the 96 stored mappings, plus the 13 approved, minus `MediasetItalia.it@USA` and `TrueCrimeNow.us@SD` (Failed). The six suspended foreign-origin mappings stay in the file and stay unapplied.
+- `epg/epg-mappings.json` (at the root before the reorganization): 107 entries. That is the 96 stored mappings, plus the 13 approved, minus `MediasetItalia.it@USA` and `TrueCrimeNow.us@SD` (Failed). The six suspended foreign-origin mappings stay in the file and stay unapplied.
 
 Steps:
 
-1. Run `python3 epg_refresh.py` online without `--experimental`, and require exit 0.
+1. Run `python3 epg/epg_refresh.py` online without `--experimental`, and require exit 0.
 2. Read `report.md`. Confirm that no guide is unusable, nothing is held, and the mapping counts are as expected.
-3. Record checksums with `shasum us-filtered-houston.m3u epg-mappings.json > /tmp/predeploy.sha`, and tag the commit with `git tag epg-predeploy-YYYYMMDD`.
-4. Run `cp review/review.m3u us-filtered-houston.m3u` and `cp review/epg-mappings.json epg-mappings.json`.
+3. Record checksums with `shasum us-filtered-houston.m3u epg/epg-mappings.json > /tmp/predeploy.sha`, and tag the commit with `git tag epg-predeploy-YYYYMMDD`.
+4. Run `cp epg/review/review.m3u us-filtered-houston.m3u` and `cp epg/review/epg-mappings.json epg/epg-mappings.json`.
 5. Check `git diff --stat`, which should show only those two files. Every changed line in `git diff us-filtered-houston.m3u` should differ only in its `tvg-id` value.
 6. Commit, then publish the playlist the usual way.
-7. Re-run `epg_refresh.py --offline`. `review/review.m3u` and `review/epg-mappings.json` must be byte-identical to the deployed files.
+7. Re-run `python3 epg/epg_refresh.py --offline`. `epg/review/review.m3u` and `epg/review/epg-mappings.json` must be byte-identical to the deployed files.
 
 **Rollback.** The deployment is commit `64c7281`, tagged beforehand as `epg-predeploy-20261219`. Merge `8b09fe5` then brought in the GitHub commits, which removed the logo from one NBC News NOW entry (`tvg-chno="551"`), the same line the deployment re-ids. So `git revert 64c7281` now stops with a conflict on that line. Roll back by restoring both files from the tag and re-applying that one remote edit:
 
 ```sh
-git checkout epg-predeploy-20261219 -- us-filtered-houston.m3u epg-mappings.json
+git checkout epg-predeploy-20261219 -- us-filtered-houston.m3u
+git show epg-predeploy-20261219:epg-mappings.json > epg/epg-mappings.json   # the tag predates epg/
 sed -i '' '/tvg-chno="551"/s| tvg-logo="https://i.imgur.com/JZt2qh5.png"||' us-filtered-houston.m3u
-shasum us-filtered-houston.m3u epg-mappings.json
+shasum us-filtered-houston.m3u epg/epg-mappings.json
 #   401d1de2fc2054cb3113e7ba623c7a88b86f6a27  us-filtered-houston.m3u
-#   c87c4b3710af15f250bab88417f75496f959fd29  epg-mappings.json
-git commit -m "Roll back EPG deployment" -- us-filtered-houston.m3u epg-mappings.json
+#   c87c4b3710af15f250bab88417f75496f959fd29  epg/epg-mappings.json
+git commit -m "Roll back EPG deployment" -- us-filtered-houston.m3u epg/epg-mappings.json
 ```
 
-Only change channel 551. The second NBC News NOW entry keeps the same logo URL. This was rehearsed on the merged history. The rollback changed exactly 101 lines, each only in its `tvg-id`, and kept all 470 URLs in order, the remote logo removal and the 470 header count. The expected checksums above hold only while no later commit changes these files. After a later change, restore from the tag and re-apply every later edit that is not part of the EPG deployment, or revert the later commits first.
+Only change channel 551. The second NBC News NOW entry keeps the same logo URL. This was rehearsed on the merged history, and again after the move to `epg/`. The rollback changed exactly 101 lines, each only in its `tvg-id`, and kept all 470 URLs in order, the remote logo removal and the 470 header count. The expected checksums above hold only while no later commit changes these files. After a later change, restore from the tag and re-apply every later edit that is not part of the EPG deployment, or revert the later commits first.
 
-A rollback needs no change to the tooling. After a rollback, `epg_refresh.py` again proposes the deployed ids in `review/`, because the 13 approvals and the revalidated stored mappings still apply. That is expected, and production stays rolled back until the copy step is repeated. Before any future deployment, tag the pre-deployment commit and record checksums, as in the steps above.
+A rollback needs no change to the tooling. After a rollback, `epg_refresh.py` again proposes the deployed ids in `epg/review/`, because the 13 approvals and the revalidated stored mappings still apply. That is expected, and production stays rolled back until the copy step is repeated. Before any future deployment, tag the pre-deployment commit and record checksums, as in the steps above.
 
-**Client compatibility.**
+**Client compatibility.** None of this has been confirmed in a player.
 
-- The header lists two guide URLs separated by commas. Clients differ in how they handle this, and none was tested. A client that reads only the first URL loses the Plex-sourced listings (90 guide channels serving 103 playlist ids). For those clients, configure PLEX1 by hand, or host `review/guide.xml.gz` (the merged guide, about 165 channels) and point the header at it.
+- The header lists two guide URLs separated by commas. Clients differ in how they handle this. A client that reads only the first URL loses the Plex-sourced listings (90 guide channels serving 103 playlist ids). For such clients, add PLEX1 by hand.
+- Guide size is the bigger risk. Measured on 19 December 2026, TX is 46.7 MB compressed and 414 MB uncompressed for 5,541 channels, of which the playlist uses 77. PLEX1 is 4.9 MB compressed and 51 MB uncompressed. Low-memory players and streaming sticks may time out or refuse to load TX.
 - Some ids from both guides contain `&`, backticks, curly apostrophes or accented letters (``plex.tv.Women`s.Sports.Network.plex``, `Bon.Appétit.TV.us2`). Clients that match ids byte for byte handle them. Clients that normalize ids may not, and a missing guide is the only effect.
-- Clients that key favourites, recordings or channel history by tvg-id lose those for the 101 changed entries after deployment, and again after a rollback.
-- TX's guide is large (about 5,500 channels). Low-memory devices may time out loading it; the merged guide avoids that.
-- Samsung ids are opaque (`USBA…`). Another reason not to deploy Samsung mappings until they are reviewed.
+- Clients that key favourites, recordings or channel history by tvg-id lost those for the 101 entries changed by the deployment, and will again after a rollback.
+- Samsung ids are opaque (`USBA…`). This is another reason not to deploy Samsung mappings until they are reviewed.
+
+**A single merged guide (proposal, not implemented).** `epg/review/guide.xml.gz` holds only the 165 channels the playlist uses: 1.1 MB compressed and 11 MB uncompressed, about 2% of the two source downloads. Hosting it behind one `x-tvg-url` would remove the multi-URL question and the size risk. It would also make the guide depend on this refresh job, and a stopped job would mean an aging guide. Publishing it needs your approval, because it is generated output. The safest form is a guide built from the production playlist (`python3 epg/epg_refresh.py us-filtered-houston.m3u`), published by a reviewed step, for example as a GitHub release asset or on a separate branch, and never on `main` from the scheduler. Do this only if the player test below shows that the two-URL header is a problem.
+
+**Testing in a player.**
+
+1. Add `https://raw.githubusercontent.com/cman18/streaming/main/us-filtered-houston.m3u` as a playlist. Check that the channel count is 470.
+2. Leave the EPG source blank or set to "from playlist", and refresh the guide. Note whether the player loaded one URL or both, and how long it took.
+3. Spot-check one channel of each kind:
+   - TX exact: `KUHT-DT.us_locals1`, PBS 8 Houston.
+   - Plex mapping: `plex.tv.NBC.News.NOW.plex`, NBC News NOW channel 551.
+   - Recent approval: TMZ.
+   - Suspended: Deal or No Deal, applied; Yu-Gi-Oh!, which should have no guide.
+4. If Plex channels show no guide, add `https://epgshare01.online/epgshare01/epg_ripper_PLEX1.xml.gz` as a second EPG source. If TX fails to load, test the merged guide from a local file: copy `epg/review/guide.xml.gz` to the device or serve it with `python3 -m http.server -d epg/review 8000`, and use `http://<mac-ip>:8000/guide.xml.gz` as the EPG URL.
+5. Record the player, its version and the results in this document before claiming compatibility.
 
 ## Regeneration and review
 
-Prefer `python3 epg_refresh.py` (above). The manual audit below still works, run from this directory with current guide files. Omit the second guide for a primary-only audit. Omit the date for today's UTC date.
+Prefer `python3 epg/epg_refresh.py` (above). The manual audit below still works, run from the repository root with current guide files. Omit the second guide for a primary-only audit. Omit the date for today's UTC date.
 
 ```sh
 python3 checker.py us-filtered-houston.m3u --epg-only \
@@ -337,5 +359,5 @@ python3 checker.py us-filtered-houston.m3u --epg-only \
 
 1. Start with the original source ID and full display name. Preserve existing corrections for unchanged streams. Exact IDs take priority. Compare normalized IDs and all display aliases, retaining collisions. Normalize case, separators, country and quality labels. Preserve plus signs and edition markers. Treat unsupported qualifiers, short aliases and conflicting labels cautiously. Unique prefixes are suggestions only.
 2. Prefer primary identities. Search fallback guides together for unresolved IDs or missing listings. Inspect JSON candidates, aliases, selected source, listing status and name agreement. Check entries without IDs separately.
-3. Maintain `epg-mappings.json` by original ID. Record the verified `target`, sorted original playlist `names` and sorted XMLTV `aliases`. Require evidence for the same edition and dated listings. Never copy an entire diagnostics report over this file. A mapping is eligible only if fresh resolution, names, aliases and listings still agree. A stored target with `approved: false` requires review. Retain the previous corrected ID pending review.
+3. Maintain `epg/epg-mappings.json` by original ID. Record the verified `target`, sorted original playlist `names` and sorted XMLTV `aliases`. Require evidence for the same edition and dated listings. Never copy an entire diagnostics report over this file. A mapping is eligible only if fresh resolution, names, aliases and listings still agree. A stored target with `approved: false` requires review. Retain the previous corrected ID pending review.
 4. Add `--apply-epg-map -o /tmp/review.m3u` to the command on staged input. Only eligible mappings are written. Compare against production before publishing. Keep `--epg-only` for this operation so stream validation, pruning and renumbering do not run.

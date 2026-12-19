@@ -1,22 +1,24 @@
 #!/usr/bin/env python3
 """Refresh guides, validate mappings, merge schedules, write a review playlist.
 
-    python3 epg_refresh.py                      # refresh + write review/
-    python3 epg_refresh.py --dry-run            # no network, no writes
-    python3 epg_refresh.py --experimental       # include experimental sources
+    python3 epg/epg_refresh.py                  # refresh + write epg/review/
+    python3 epg/epg_refresh.py --dry-run        # no network, no writes
+    python3 epg/epg_refresh.py --experimental   # include experimental sources
 
-Writes only into --out-dir (default review/): review.m3u, guide.xml.gz,
+Writes only into --out-dir (default epg/review/): review.m3u, guide.xml.gz,
 epg-mappings.json (the mapping file to deploy with review.m3u), report.json,
 report.md (human-readable coverage report) and, from the second run on,
 report.previous.json (the run report.md compares against). The production playlist and epg-mappings.json are read, never
 written. Every playlist entry is kept: EPG problems can change a tvg-id only
 through an approved mapping and can never remove a stream. Stream checking
-stays in checker.py (run it on review/review.m3u when needed).
+stays in checker.py at the repository root (run it on epg/review/review.m3u when needed).
 
 Exit status: 0 all selected guides healthy, 1 degraded (some guide unusable),
-2 no usable guide (the review playlist is still written, ids unchanged).
+2 no usable guide (the review playlist is still written, ids unchanged),
+3 another refresh holds the lock (nothing done). --dry-run takes no lock.
 """
 import argparse
+import fcntl
 import json
 import os
 import re
@@ -25,14 +27,33 @@ from collections import Counter
 from datetime import datetime, timezone
 from pathlib import Path
 
+HERE = Path(__file__).resolve().parent      # epg/: code, configuration and mapping data
+ROOT = HERE.parent                          # repository root: playlists and checker.py
+sys.path.insert(1, str(ROOT))
+
 import checker
 import epg
 import guides
 import report
 
-HERE = Path(__file__).resolve().parent
-
 origin_region = epg.origin_region   # kept for callers of the old name
+
+
+def acquire_lock(cache):
+    """Exclusive non-blocking lock in the cache directory, or None if another run holds it.
+
+    The lock is released when the returned file object is closed or the process exits,
+    so a crashed run never leaves a stale lock behind.
+    """
+    cache = Path(cache)
+    cache.mkdir(parents=True, exist_ok=True)
+    fh = open(cache / ".refresh.lock", "w")
+    try:
+        fcntl.flock(fh, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except BlockingIOError:
+        fh.close()
+        return None
+    return fh
 
 
 def write_atomic(path, text):
@@ -94,7 +115,7 @@ def summarize(rows, total):
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("playlist", nargs="?", default=str(HERE / "us-filtered-houston.m3u"))
+    ap.add_argument("playlist", nargs="?", default=str(ROOT / "us-filtered-houston.m3u"))
     ap.add_argument("--config", default=str(HERE / "epg-sources.json"))
     ap.add_argument("--cache", default=str(HERE / ".epg-cache"))
     ap.add_argument("--out-dir", default=str(HERE / "review"))
@@ -109,11 +130,15 @@ def main(argv=None):
     cfg = guides.load_config(a.config)
     out = Path(a.out_dir)
     protected = {Path(a.playlist).resolve(), (HERE / "epg-mappings.json").resolve(),
-                 (HERE / "us-filtered-houston.m3u").resolve()}
+                 (ROOT / "us-filtered-houston.m3u").resolve()}
     targets = {out / n for n in ("review.m3u", "guide.xml.gz", "epg-mappings.json", "report.json",
                                  "report.md", "report.previous.json")}
     if any(t.resolve() in protected for t in targets):
         ap.error("outputs would overwrite the playlist or stored mappings")
+    lock = None if a.dry_run else acquire_lock(a.cache)
+    if not a.dry_run and lock is None:
+        print("another EPG refresh is running; nothing done", file=sys.stderr)
+        return 3
 
     header, entries = checker.parse(a.playlist)
     stored = json.loads((HERE / "epg-mappings.json").read_text())

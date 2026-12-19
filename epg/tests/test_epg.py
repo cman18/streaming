@@ -1,5 +1,8 @@
 import io
 import unittest
+import sys
+from pathlib import Path
+sys.path[:0] = [str(Path(__file__).resolve().parents[1]), str(Path(__file__).resolve().parents[2])]  # epg/, repository root
 from epg import Guide, evaluate, identity, scan, key, resolve
 
 

@@ -1,4 +1,5 @@
 __pycache__/
 *.pyc
+# EPG workflow outputs (epg/review/, epg/.epg-cache/ and any legacy copies at the root)
 .epg-cache/
 review/

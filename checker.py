@@ -20,15 +20,18 @@ be applied. Use --epg-only for read-only diagnostics, or add --apply-epg-map
 and -o to generate a separate review copy without probing streams.
 """
 import argparse
+import sys
+from pathlib import Path
+
+EPG_DIR = Path(__file__).resolve().parent / "epg"   # EPG matching code and mapping data
+sys.path.insert(0, str(EPG_DIR))
 import epg
 from collections import Counter, defaultdict
 from datetime import datetime, timezone
-from pathlib import Path
 import json
 import re
 import shutil
 import ssl
-import sys
 import time
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor, as_completed
@@ -207,7 +210,7 @@ def set_tvg_id(header_lines, new_id):
 
 
 def report_epg(paths, entries, map_out, apply_map, day):
-    mappings = json.loads(Path(__file__).with_name("epg-mappings.json").read_text())
+    mappings = json.loads((EPG_DIR / "epg-mappings.json").read_text())
     # Same rules as epg_refresh.py: trace already-mapped ids to their original.
     back = epg.originals([(get_tvg_id(h), name_of(h)) for h, _ in entries if get_tvg_id(h)], mappings)
     channels = defaultdict(set)
@@ -223,7 +226,7 @@ def report_epg(paths, entries, map_out, apply_map, day):
         else:
             missing.append(name_of(h))
 
-    vpath = Path(__file__).with_name("epg-validation.json")
+    vpath = EPG_DIR / "epg-validation.json"
     validations = json.loads(vpath.read_text())["channels"] if vpath.exists() else {}
     guides = {path: epg.read(path, day) for path in paths}
     for path, g in guides.items():
@@ -299,7 +302,7 @@ def main():
         ap.error("EPG options require --epg")
     if a.apply_epg_map and (not a.out or Path(a.out).resolve() == Path(a.input).resolve()):
         ap.error("--apply-epg-map requires a separate -o file")
-    if a.epg_map_out and Path(a.epg_map_out).resolve() in {Path(a.input).resolve(), Path(__file__).with_name("epg-mappings.json").resolve()}:
+    if a.epg_map_out and Path(a.epg_map_out).resolve() in {Path(a.input).resolve(), (EPG_DIR / "epg-mappings.json").resolve()}:
         ap.error("report cannot overwrite input or stored mappings")
 
     out = a.out or a.input          # default: clean the original file in place

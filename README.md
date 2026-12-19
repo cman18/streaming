@@ -12,7 +12,21 @@ Add this URL to your compatible player:
 https://raw.githubusercontent.com/cman18/streaming/main/us-filtered-houston.m3u
 ```
 
-You can also download the file and open it locally. The playlist references a Texas XMLTV guide in its header, so players with EPG support may use the included `tvg-id` values to match schedule data.
+You can also download the file and open it locally. The playlist header lists two XMLTV guides (the Texas guide and EPGShare's Plex guide), so players with EPG support can match schedule data by `tvg-id`. Some players read only the first guide URL; see [the EPG notes](epg/EPG-REVIEW.md#operations-and-deployment--19-december-2026) for testing steps.
+
+## EPG workflow
+
+Guide matching, mapping review and the scheduled guide refresh live in [`epg/`](epg/). Full documentation, including approval, deployment and rollback, is in [`epg/EPG-REVIEW.md`](epg/EPG-REVIEW.md). Run commands from the repository root:
+
+```sh
+python3 epg/epg_refresh.py                 # refresh guides and write a review playlist and report to epg/review/
+python3 epg/epg_refresh.py --offline       # same, from cached guides only
+python3 epg/epg_refresh.py --dry-run       # report from cache; writes nothing
+python3 -m unittest discover -s epg/tests  # EPG test suite
+sh epg/install-schedule.sh                 # schedule refreshes at 00:17, 06:17, 12:17 and 18:17 (macOS launchd)
+```
+
+A refresh never changes the production playlist or `epg/epg-mappings.json`. Copying reviewed output into production is a separate, manual step.
 
 ## Playlist format
 
@@ -36,6 +50,10 @@ Entries may include:
 | File | Purpose |
 | --- | --- |
 | `us-filtered-houston.m3u` | Primary channel playlist |
+| `checker.py` | Stream checker: probes every URL and drops dead entries; also applies reviewed EPG mappings |
+| `epg/` | EPG matching code, guide sources, mapping database, review decisions, playback validation records, tests and documentation |
+| `m3u8.m3u` | A separate 424-entry playlist uploaded through GitHub |
+| `m3u8_check.py` | Earlier version of `checker.py` under its former name, without EPG support |
 | `USA-FEED-TRACKING.md` | Permanent numbering and status history for USA Network candidates |
 | `usa-feed-watchlist.md` | Removed or unreliable USA Network feeds retained for later testing |
 | `prompt.md`–`prompt4.md` | Research and curation notes used while looking for candidate streams |
