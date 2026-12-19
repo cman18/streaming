@@ -253,17 +253,13 @@ Production is `us-filtered-houston.m3u` and `epg/epg-mappings.json`. Everything 
 
 **Default configuration.** TX (primary) and PLEX1 are enabled. Samsung TV Plus US is experimental and used only with `--experimental`. Never deploy a playlist from an `--experimental` run, because its header adds the Samsung guide, which is not approved for production.
 
-**Refresh schedule.** A refresh runs at 00:17, 06:17, 12:17 and 18:17 local time, matching the 6-hour `refresh_hours`. More frequent runs only re-check the cache. If Samsung is ever enabled by default, run every 3 hours. The host is this Mac, through a per-user launchd job:
+**When to refresh.** This project is run by hand, so nothing is scheduled. Kick off a refresh whenever you work on the playlist, and always before reviewing mappings or deploying:
 
 ```sh
-sh epg/install-schedule.sh               # install or update the job (label local.streaming.epg-refresh)
-sh epg/install-schedule.sh --uninstall   # remove it
-launchctl print gui/$(id -u)/local.streaming.epg-refresh | grep -E 'state|last exit'
+python3 epg/epg_refresh.py
 ```
 
-Run the installer from the checkout the job should use, because that path is written into the job. The job runs `epg/scheduled-refresh.sh`, which calls `epg_refresh.py` and appends every run to `epg/.epg-cache/refresh.log`, bounded to about two months. Any non-zero exit also goes to `epg/.epg-cache/failures.log`. Overlapping runs are refused by the lock (exit 3, logged). A failed or unhealthy download never replaces the last known good guide. launchd runs a time missed during sleep once at the next wake; this Mac sleeps at 20:00 (`local.evening-sleep`), so the 00:17 refresh usually happens in the morning. GitHub Actions was not used: a hosted runner could only make results visible by committing them, which would publish unreviewed output.
-
-A scheduled refresh only writes `epg/review/` and `epg/.epg-cache/`. It never changes the production playlist or `epg/epg-mappings.json`; deployment is a separate, deliberate step.
+A guide is downloaded again only when its cached copy is more than 6 hours old (`refresh_hours`), so running it often costs nothing. After a gap of days, the first run downloads both guides, about 52 MB. If a download fails or is unhealthy, the last known good guide is kept and the run exits 1. If two runs start together, the second exits 3 and does nothing. A refresh only writes `epg/review/` and `epg/.epg-cache/`. It never changes the production playlist or `epg/epg-mappings.json`; deployment is a separate, deliberate step. If the project ever moves to unattended runs, a launchd or cron job running the same command at 00:17, 06:17, 12:17 and 18:17 is enough, because the lock and cache handling already cover overlap and failures.
 
 **Routine checks.**
 
@@ -273,7 +269,6 @@ A scheduled refresh only writes `epg/review/` and `epg/.epg-cache/`. It never ch
 | `python3 epg/epg_refresh.py --offline` | Rebuild `epg/review/` from cache without network. |
 | `less epg/review/report.md` | Read the headline, guide health, mapping states and changes since the last run. |
 | `python3 -m unittest discover -s epg/tests` | Full test suite; run after any code or config change. |
-| `tail epg/.epg-cache/failures.log` | Scheduled runs that exited non-zero. |
 | `shasum us-filtered-houston.m3u epg/epg-mappings.json` | Record production checksums before and after a deployment. |
 
 **Troubleshooting by exit status.**
@@ -333,7 +328,7 @@ A rollback needs no change to the tooling. After a rollback, `epg_refresh.py` ag
 - Clients that key favourites, recordings or channel history by tvg-id lost those for the 101 entries changed by the deployment, and will again after a rollback.
 - Samsung ids are opaque (`USBA…`). This is another reason not to deploy Samsung mappings until they are reviewed.
 
-**A single merged guide (proposal, not implemented).** `epg/review/guide.xml.gz` holds only the 165 channels the playlist uses: 1.1 MB compressed and 11 MB uncompressed, about 2% of the two source downloads. Hosting it behind one `x-tvg-url` would remove the multi-URL question and the size risk. It would also make the guide depend on this refresh job, and a stopped job would mean an aging guide. Publishing it needs your approval, because it is generated output. The safest form is a guide built from the production playlist (`python3 epg/epg_refresh.py us-filtered-houston.m3u`), published by a reviewed step, for example as a GitHub release asset or on a separate branch, and never on `main` from the scheduler. Do this only if the player test below shows that the two-URL header is a problem.
+**A single merged guide (proposal, not implemented).** `epg/review/guide.xml.gz` holds only the 165 channels the playlist uses: 1.1 MB compressed and 11 MB uncompressed, about 2% of the two source downloads. Hosting it behind one `x-tvg-url` would remove the multi-URL question and the size risk. It would also need a refresh and upload at least daily, which this hand-run project does not do, so the hosted guide would age between sessions. Publishing it needs your approval, because it is generated output. The safest form is a guide built from the production playlist (`python3 epg/epg_refresh.py us-filtered-houston.m3u`), published by a reviewed step, for example as a GitHub release asset or on a separate branch, and never on `main` automatically. Do this only if the player test below shows that the two-URL header is a problem.
 
 **Testing in a player.**
 

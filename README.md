@@ -23,10 +23,9 @@ python3 epg/epg_refresh.py                 # refresh guides and write a review p
 python3 epg/epg_refresh.py --offline       # same, from cached guides only
 python3 epg/epg_refresh.py --dry-run       # report from cache; writes nothing
 python3 -m unittest discover -s epg/tests  # EPG test suite
-sh epg/install-schedule.sh                 # schedule refreshes at 00:17, 06:17, 12:17 and 18:17 (macOS launchd)
 ```
 
-A refresh never changes the production playlist or `epg/epg-mappings.json`. Copying reviewed output into production is a separate, manual step.
+Nothing runs on a schedule: run the refresh whenever you work on the playlist. Guides are downloaded only when the cache is over 6 hours old. A refresh never changes the production playlist or `epg/epg-mappings.json`. Copying reviewed output into production is a separate, manual step.
 
 ## Playlist format
 
