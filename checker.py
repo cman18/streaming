@@ -272,8 +272,10 @@ def report_epg(paths, entries, map_out, apply_map, day):
     print(f"verified accuracy (Confirmed): {verified['Confirmed']}/{total} "
           f"({100 * verified['Confirmed'] / (total or 1):.2f}%)")
     approved = {t: r["target"] for t, r in rows.items() if r.get("approved")}
-    print(f"revalidated mappings: {len(approved)}; suspended (non-US origin, unconfirmed): "
-          f"{sum('suspended' in r for r in rows.values())}; not revalidated: {sum('rejected' in r for r in rows.values())}")
+    stored_ok = sum(t in mappings for t in approved)
+    print(f"revalidated mappings: stored {stored_ok}, pending {len(approved) - stored_ok}; suspended (non-US origin, unconfirmed): "
+          f"{sum('suspended' in r for r in rows.values())}; revalidation rejections: "
+          f"{sum(bool(r.get('rejected')) and not r.get('held') for r in rows.values())}")
     if map_out:
         report = dict(day=day, guides=paths, channels=rows, approved=approved,
                       without_id=no_id)

@@ -2,6 +2,14 @@
 
 Newest first. One entry per piece of work: what changed, why, and the commit ids. Details belong in the linked topic documents.
 
+## 2026-12-19 · EPG summary accounting and id-count reconciliation
+
+- `epg/epg.py`: an exact-method mapping whose target equals its own tvg-id is no longer rejected with `method is exact`, so such self-mappings can be approved. Other exact mappings are still refused.
+- Renamed the report bucket `not_revalidated` to `revalidation_rejected` (`epg/report.py`, `epg/epg_refresh.py` CLI line, `checker.py` summary). `checker.py` now splits revalidated into stored and pending and excludes held rows from the rejection count, matching the refresh report.
+- Reconciled counts in `epg/EPG-REVIEW.md` ("Counting ids and entries"): dry-run `ids 481` is 480 playlist ids plus one traced key; scopes are 494/484/480 (Houston) and 424/413 (`m3u8.m3u`).
+- Offline dry run after the fix: stored 100, pending 2, suspended 6, revalidation rejections 1 (`MMA-UFC.us`, `guide aliases changed`).
+- Commit ids: `e7b5da9`.
+
 ## 2026-12-19 · Playlist audit, round-2 sports EPG proposals, tvg-id backfill, and tooling fixes (`dd05fbf`)
 
 - Audited the deployed playlist: **494 entries**, every one carrying a strictly ascending, unique `tvg-chno`; no duplicate URLs; 484 non-empty `tvg-id` values covering **480 distinct ids** (four ids are each shared by two entries: `AWE.Plus.us2`, `Newsmax.TV.HD.us2`, `plex.tv.FIFA+.plex`, `plex.tv.NBC.News.NOW.plex`); 10 empty tvg-ids; one non-m3u8 URL (`http://181.78.79.131:8000/play/a0q9`, which answers as a raw MPEG-TS segment).

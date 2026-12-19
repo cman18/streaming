@@ -11,4 +11,8 @@ Outstanding work and known limitations. Remove an item when it is done and recor
 | Low playback verification | known limitation | 5 of 179 available ids are Confirmed. Add checks to `epg/epg-validation.json` over time. |
 | Samsung TV Plus guide | experimental | 22 mappings deferred. Promote only after repeated healthy runs and more Confirmed checks. |
 | Duplicate tvg-ids | known limitation | Four ids each serve two entries (`AWE.Plus.us2`, `Newsmax.TV.HD.us2`, `plex.tv.FIFA+.plex`, `plex.tv.NBC.News.NOW.plex`), so the deployed playlist shows 480 distinct ids over 484 non-empty tvg-id entries. `epg/tests/test_playlist.py` asserts URLs and channel numbers are unique, but ids deliberately are not. |
+| `MMA-UFC.us` self-mapping rejected | investigate | Approved in decisions but fails revalidation with `guide aliases changed` on cached guides; check the alias drift before backfilling anything. |
+| 15 stored keys absent from `m3u8.m3u` | decision needed | Keep, drop or redirect. |
+| `Newsmax.TV.HD.us2` serves two streams | decision needed | 720p and HD share one tvg-id; consider per-channel ids. |
+| Entries without tvg-id | known gap | 10 empty in the Houston playlist (see `USA-FEED-TRACKING.md`). |
 | Old branches | cleanup | `epg-validation`, `epg-reorg` and `search-sports-round2` are fully merged into `main` and can be deleted. |

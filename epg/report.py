@@ -64,7 +64,7 @@ def build(results, rows, info, decisions, proposed, previous=None):
             pending_approved=sorted(t for t, r in pending.items() if r.get("approved")),
             suspended={t: r["suspended"] for t, r in sorted(rows.items()) if r.get("suspended")},
             held={t: r["held"] for t, r in sorted(rows.items()) if r.get("held")},
-            not_revalidated={t: r["rejected"] for t, r in sorted(rows.items()) if r.get("rejected") and not r.get("held")},
+            revalidation_rejected={t: r["rejected"] for t, r in sorted(rows.items()) if r.get("rejected") and not r.get("held")},
             rejected_by_review={t: d["reason"] for t, d in sorted(decisions.get("reject", {}).items())},
             deferred={t: d["reason"] for t, d in sorted(decisions.get("defer", {}).items())},
             proposed=sorted(proposed)),
@@ -154,12 +154,12 @@ def markdown(rep, day, generated):
               f"- Approved by review, pending deployment: {len(m['pending_approved'])}",
               f"- Suspended: {len(m['suspended'])}",
               f"- Held unchanged during a guide outage: {len(m['held'])}",
-              f"- Stored but not revalidated: {len(m['not_revalidated'])}",
+              f"- Rejected during revalidation: {len(m['revalidation_rejected'])}",
               f"- Rejected by review: {len(m['rejected_by_review'])}",
               f"- Deferred: {len(m['deferred'])}",
               f"- New proposals awaiting review: {len(m['proposed'])}", ""]
     for title, items in (("Suspended", m["suspended"]), ("Held during a guide outage", m["held"]),
-                         ("Stored but not revalidated", m["not_revalidated"]),
+                         ("Rejected during revalidation", m["revalidation_rejected"]),
                          ("Rejected by review", m["rejected_by_review"])):
         if items:
             lines += [f"### {title}", "", "| tvg-id | Reason |", "|---|---|"]
