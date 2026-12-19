@@ -60,7 +60,7 @@ Findings that changed rules:
 - **Untagged targets have an unknown region.** PLEX1 is the US Plex lineup, but several feeds that matched it play other regions. `RealWild` and `DontTellTheBride` come from Samsung AU origins, `TheGrahamNortonShow` from Rakuten GB, and `LovePets.ca@US` from Samsung EMEA despite its `@US` qualifier. A foreign-tagged tvg-id matched to an untagged id is now `review`, even with a US qualifier. It is promoted only when its validation record is Confirmed for that target. Nine rows moved from `normalized` to `review`, and `RealWild.uk@SD` returned on Confirmed evidence.
 - **A Failed validation blocks mapping approval.** `MediasetItalia.it@USA` keeps its target for diagnostics, but `--apply-epg-map` no longer writes it. Revalidated mappings went from 96 to 95.
 - **The Cheddar tie-break is moot.** Both guides list the same placeholder schedule, and it did not match playback.
-- **A US feed matched to a foreign-tagged id is `review`.** Part 2 found `CrimePlusInvestigation.us@SD` auto-targeting the German `CRIME.+.INVESTIGATION.de`.
+- **A US or untagged feed matched to a foreign-tagged id is `review`, and a US-distribution qualifier only vouches for a US-tagged target.** Part 2 found `CrimePlusInvestigation.us@SD` auto-targeting the German `CRIME.+.INVESTIGATION.de`, and `RedBullTV.at@US` and `redbull_tv` auto-targeting the Indian `Red.Bull.TV.in`.
 - **Edition qualifiers with a matching edition id are normal matches.** Previously any `@East` qualifier forced `review`, even against an East id.
 
 ## Coverage gaps and candidate sources · 19 December 2026
@@ -69,7 +69,7 @@ Baseline for this section: TX + PLEX1 with the rules above, listings starting 20
 
 Unmatched ids are mostly long-tail independents, not major FAST channels. By stream host, the largest groups are 40 bozztv restreams, 13 direct CloudFront streams and 12 direct Akamai streams. Next come 11 30A-TV and 4 TripSmarter local-tourism feeds, 9 Publica, 6 VegasPlus and 6 Wowza, then 8 Samsung TV Plus and 7 other Amagi FAST streams. By group, the largest are General (39), Sports (31), Undefined (23), News (22), Entertainment (21), Classic (12), Music (11) and Legislative (8). By region, 213 carry `.us` and about 25 are foreign. The foreign ones include nine LatAm ESPN/TNT ids, three DAZN, and one each from Brazil, Germany, Spain, Austria, Armenia, India, Lebanon, Russia, Italy, Greece and Haiti. Families: ESPN LatAm/Brasil (8), Beach TV (4), DAZN (3), News of the World (3), TNT LatAm (3).
 
-Sources were evaluated under the limits in `prompt2.md`: 30 s per request, one retry, 3 minutes per source, 15 minutes total. Downloading took about 1 minute. Each was measured for listings starting 2026-12-19 and combined with TX + PLEX1:
+Sources were evaluated under the limits in `prompt2.md`: 30 s per request, one retry, 3 minutes per source, 15 minutes total. Two passes used about 2 minutes of external time. Each was measured for listings starting 2026-12-19 and combined with TX + PLEX1:
 
 | Source | Channels with listings | Gained | Lost to ambiguity | Note |
 |---|---:|---:|---:|---|
@@ -81,6 +81,12 @@ Sources were evaluated under the limits in `prompt2.md`: 30 s per request, one r
 | EPGShare TBNPLUS1 | 1 / 17 | 0 | 0 | Nearly stale |
 | EPGShare WHALETVPLUS1 | 0 / 139 | 0 | -7 | Stale; definitions without listings create ambiguity |
 | i.mjh.nz Stirr | — | — | — | HTTP 404 |
+| i.mjh.nz Samsung TV Plus, all regions | 2,700 / 2,708 | +15 | -2 | Worse than the US file: more same-name copies |
+| epg.pw US | 5,548 / 5,550 | 0 | 0 | Mirrors TX ids; nothing new |
+| i.mjh.nz PBS | 146 / 146 | 0 | 0 | No matching PBS ids or names |
+| EPGShare IN1 | 704 / 946 | +2 | 0 | Both gains were wrong (`RedBullTV.at@US` and `redbull_tv` to `Red.Bull.TV.in`); now rejected |
+| EPGShare UK1, IT1, ES1, GR1, AT1, NL1, CA2, CO1 | listed | 0 | 0 | No matches for the foreign ids |
+| open-epg.com US | — | — | — | HTTP 404 |
 
 Combined: TX + PLEX1 + Samsung gives 200 (43.0%). Adding Roku gives 197, and adding Pluto as well gives 190. Their opaque ids give each guide's copy of a channel a different `identity()`, so the primary-guide tie-break cannot apply and shared names become ambiguous. `AntiquesRoadshowUK.us@SD` and `PowerNationTV.us@SD` are lost this way in every combination.
 
@@ -90,7 +96,8 @@ Conclusions:
 - Do not stack FAST guides until source priority can break ties between candidates with equal names across guides, not only equal identities. That belongs in the workflow part (source priority).
 - Reject stale guides automatically. A guide whose definitions have no listings for the day only creates ambiguity.
 - About 220 ids have no public XMLTV source under these limits. They are local, legislative, restream and foreign feeds. Leaving them unmapped is the honest state, so coverage near 43% is the realistic ceiling for this playlist without per-channel guide work.
-- These results are partial. Only candidates from EPGShare and i.mjh.nz were tried. Each was tested once, on one day's listings, and none was checked against playback.
+- Every foreign country guide tried (UK, IT, ES, GR, AT, NL, CA, CO, IN, DE, AR, MX, BR) added no correct match. The foreign ids in this playlist are niche international feeds that those guides do not carry.
+- These results are partial. Only EPGShare, i.mjh.nz and epg.pw were reachable; open-epg.com and Stirr returned 404. Each was tested once, on one day's listings, and none was checked against playback.
 
 ## Decisions
 

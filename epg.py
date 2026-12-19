@@ -184,13 +184,17 @@ def resolve(tid, names, guide, prefer=(), compatible=()):
             unsafe = True
         # A foreign feed matched to an id tagged for another country is a
         # different channel (`ESPN-BR.br` is not `ESPN.HD.us2`), unless a
-        # US-distribution qualifier says the feed is the US one
-        # (`MediasetItalia.it@USA` -> `Mediaset.Italia.us2`).
-        if tag and tag != "us" and qualifier not in PLAIN[3:] and country(cid) not in (None, tag):
+        # US-distribution qualifier pairs with a US-tagged target
+        # (`MediasetItalia.it@USA` -> `Mediaset.Italia.us2`, but not
+        # `RedBullTV.at@US` -> `Red.Bull.TV.in`).
+        target = country(cid)
+        if (tag and tag != "us" and target not in (None, tag)
+                and not (qualifier in PLAIN[3:] and target == "us")):
             unsafe = True
-        # The reverse: a US feed matched to a foreign-tagged id
-        # (`CrimePlusInvestigation.us@SD` is not `CRIME.+.INVESTIGATION.de`).
-        if tag == "us" and country(cid) not in (None, "us"):
+        # The reverse: a US or untagged feed matched to a foreign-tagged id
+        # (`CrimePlusInvestigation.us@SD` is not `CRIME.+.INVESTIGATION.de`,
+        # `redbull_tv` is not `Red.Bull.TV.in`). This playlist is US-filtered.
+        if tag in (None, "us") and target not in (None, "us"):
             unsafe = True
         # An untagged target (every Plex id) has an unknown region, not a
         # compatible one: PLEX1 is the US Plex lineup, while feeds such as

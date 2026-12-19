@@ -110,6 +110,11 @@ class Rules(unittest.TestCase):
         self.assertEqual(resolve("ESPN-BR.br", {"ESPN Brasil"}, g)["method"], "review")
         g = guide_of(("CRIME.+.INVESTIGATION.de", "Crime + Investigation"))
         self.assertEqual(resolve("CrimePlusInvestigation.us@SD", {"Crime + Investigation"}, g)["method"], "review")
+        # A US qualifier only vouches for a US-tagged target, and an untagged
+        # playlist id is not license to take a foreign-tagged one.
+        g = guide_of(("Red.Bull.TV.in", "Red Bull TV"))
+        self.assertEqual(resolve("RedBullTV.at@US", {"Red Bull TV"}, g)["method"], "review")
+        self.assertEqual(resolve("redbull_tv", {"Red Bull TV"}, g)["method"], "review")
 
     def test_us_distribution_qualifier_with_us_tagged_target(self):
         g = guide_of(("Mediaset.Italia.us2", "Mediaset Italia"))
