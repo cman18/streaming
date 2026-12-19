@@ -1,6 +1,6 @@
 # Sports channel and feed discovery
 
-Search the web for an exhaustive list of additional sports channels and feeds for [us-filtered-houston.m3u](us-filtered-houston.m3u). ESPN, FOX Sports, NBCSN, TNT/Turner, CBS Sports, Sky Sports, and HLN are existing network families. Include newly discovered networks and new feeds for existing networks.
+Search the web for an exhaustive list of additional sports channels and feeds for [us-filtered-houston.m3u](../us-filtered-houston.m3u). ESPN, FOX Sports, NBCSN, TNT/Turner, CBS Sports, Sky Sports, and HLN are existing network families. Include newly discovered networks and new feeds for existing networks.
 
 ## Search and inclusion rules
 
