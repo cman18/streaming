@@ -910,7 +910,7 @@ https://turnerlive.warnermediacdn.com/hls/live/2023170/tntwest/slate/VIDEO_0_356
 https://fox-foxnewsnow-vizio.amagi.tv/playlist.m3u8
 #EXTINF:-1 tvg-id="FOX-5-Atlanta.us" group-title="General" tvg-chno="550" channel-number="550",FOX 5 Atlanta WAGA-TV (1080p)
 https://amg00488-foxdigital-fox5atlantawaga-vizious-3m41r.amagi.tv/playlist/amg00488-foxdigital-fox5atlantawaga-vizious/playlist.m3u8
-#EXTINF:-1 tvg-id="plex.tv.NBC.News.NOW.plex" tvg-logo="https://i.imgur.com/JZt2qh5.png" group-title="News" tvg-chno="551" channel-number="551",NBC News NOW (1080p)
+#EXTINF:-1 tvg-id="plex.tv.NBC.News.NOW.plex" group-title="News" tvg-chno="551" channel-number="551",NBC News NOW (1080p)
 https://d1bl6tskrpq9ze.cloudfront.net/hls/master.m3u8?ads.xumo_channelId=99984003
 #EXTINF:-1 tvg-id="ESPN-BR.br" group-title="Sports" tvg-chno="552" channel-number="552",ESPN (Brazil) (1080p)
 http://181.78.197.59:8000/play/a07z/index.m3u8
