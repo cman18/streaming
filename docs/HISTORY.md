@@ -2,7 +2,7 @@
 
 Newest first. One entry per piece of work: what changed, why, and the commit ids. Details belong in the linked topic documents.
 
-## 2026-12-19 · Playlist audit, round-2 sports EPG proposals, tvg-id backfill, and tooling fixes
+## 2026-12-19 · Playlist audit, round-2 sports EPG proposals, tvg-id backfill, and tooling fixes (`dd05fbf`)
 
 - Audited the deployed playlist: **494 entries**, every one carrying a strictly ascending, unique `tvg-chno`; no duplicate URLs; 484 non-empty `tvg-id` values covering **480 distinct ids** (four ids are each shared by two entries: `AWE.Plus.us2`, `Newsmax.TV.HD.us2`, `plex.tv.FIFA+.plex`, `plex.tv.NBC.News.NOW.plex`); 10 empty tvg-ids; one non-m3u8 URL (`http://181.78.79.131:8000/play/a0q9`, which answers as a raw MPEG-TS segment).
 - Recorded EPG mapping proposals for four round-2 sports channels in `epg/epg-mapping-decisions.json`: UFC → `MMA-UFC.us`, Yahoo! Sports Network → `plex.tv.Yahoo!.Sports.Network.plex`, DAZN Ringside → `plex.tv.DAZN.Ringside.plex` (all approved); Cricket Gold deferred pending regional evidence (its tvg-id is `CricketGold.au`). The three approved tvg-ids were backfilled into the playlist and the decisions re-keyed by tvg-id, so `epg_refresh.py` picks them up automatically; only Cricket Gold remains keyed by channel number/name (the file's `about` string documents the exception).
