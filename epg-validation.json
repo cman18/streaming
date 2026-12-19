@@ -284,6 +284,118 @@
         ],
         "source": "SAMSUNG_US"
       }
+    ],
+    "DealorNoDeal.us@SD": [
+      {
+        "status": "Confirmed",
+        "target": "plex.tv.Deal.Or.No.Deal.plex",
+        "guide": "Deal or No Deal USA (15:27-16:16)",
+        "observed": "US set (numbered-case staircase, LA skyline) in both captures",
+        "captured": [
+          "2026-12-19T15:47Z",
+          "2026-12-19T16:01Z"
+        ],
+        "note": "Samsung AU origin; the US edition named in the listing is what plays. Episode not identified.",
+        "regional_schedule": "supported"
+      }
+    ],
+    "TrueCrimeNow.us@SD": [
+      {
+        "status": "Failed",
+        "target": "plex.tv.True.Crime.Now.plex",
+        "guide": "True Crime Now (generic, 15:00-17:00; placeholder schedule)",
+        "observed": "15:47 octopus in an aquarium; 16:01 Paul-the-Octopus World Cup story",
+        "captured": [
+          "2026-12-19T15:47Z",
+          "2026-12-19T16:01Z"
+        ],
+        "note": "Samsung AU origin; content is not true crime, and the listing is a placeholder.",
+        "regional_schedule": "not established"
+      }
+    ],
+    "MadeInHollywood.us@SD": [
+      {
+        "status": "Inconclusive",
+        "target": "plex.tv.Made.In.Hollywood.plex",
+        "guide": "Dramatic Documentaries (15:30-16:00), then Made in Hollywood: Normal, Thrash, The Miniature Wife, Ball (16:00-16:30)",
+        "observed": "15:47 Bob Marley: One Love feature; 16:01 '#4' countdown with a film poster",
+        "captured": [
+          "2026-12-19T15:47Z",
+          "2026-12-19T16:01Z"
+        ],
+        "note": "Samsung NZ origin; neither capture shows the listed films.",
+        "regional_schedule": "not established"
+      }
+    ],
+    "YuGiOh.us@SD": [
+      {
+        "status": "Likely",
+        "target": "plex.tv.Yu-Gi-Oh!.plex",
+        "guide": "Yu-Gi-Oh! episodes (16:00 boundary)",
+        "observed": "Yu-Gi-Oh! animation, then a German/English break card",
+        "captured": [
+          "2026-12-19T15:47Z",
+          "2026-12-19T16:01Z"
+        ],
+        "note": "Rakuten GB origin; the bilingual break card marks a European feed. Episode not identified.",
+        "regional_schedule": "not established"
+      }
+    ],
+    "FearFactor.us@US": [
+      {
+        "status": "Likely",
+        "target": "plex.tv.Fear.Factor.plex",
+        "guide": "Fear Factor 2.0 USA: Roach Coach (15:39-16:30)",
+        "observed": "Fear Factor stunts, then a Banijay break bumper",
+        "captured": [
+          "2026-12-19T15:47Z",
+          "2026-12-19T16:01Z"
+        ],
+        "note": "Samsung AU origin; edition and episode not identified.",
+        "regional_schedule": "not established"
+      }
+    ],
+    "WipeoutXtra.us@SD": [
+      {
+        "status": "Likely",
+        "target": "plex.tv.WipeoutXtra.plex",
+        "guide": "Total Wipeout UK (15:38-16:50)",
+        "observed": "Wipeout obstacle footage in both captures",
+        "captured": [
+          "2026-12-19T15:47Z",
+          "2026-12-19T16:01Z"
+        ],
+        "note": "Samsung AU origin; UK edition not distinguishable from others.",
+        "regional_schedule": "not established"
+      }
+    ],
+    "PeopleAreAwesome.us@SD": [
+      {
+        "status": "Likely",
+        "target": "plex.tv.People.are.Awesome.plex",
+        "guide": "Exhibition Awesome - When Nature Calls (15:38-16:10)",
+        "observed": "Viral stunt clips in both captures",
+        "captured": [
+          "2026-12-19T15:47Z",
+          "2026-12-19T16:01Z"
+        ],
+        "note": "Samsung AU origin; episode not identified.",
+        "regional_schedule": "not established"
+      }
+    ],
+    "AreWeThereYet.us@SD": [
+      {
+        "status": "Likely",
+        "target": "plex.tv.Are.We.There.Yet?.plex",
+        "guide": "Are We There Yet? (episodes 15:30-15:55, 15:55-16:18)",
+        "observed": "Sitcom scenes in both captures, channel bug",
+        "captured": [
+          "2026-12-19T15:47Z",
+          "2026-12-19T16:01Z"
+        ],
+        "note": "Samsung UK origin; episodes not identified.",
+        "regional_schedule": "not established"
+      }
     ]
   }
 }

@@ -203,6 +203,47 @@ None failed. **Recommendation:** keep Samsung TV Plus US as an opt-in source for
 - Validation uses single frames, and 25 pairs have been checked in total.
 - Part 3 external time was about 5.6 of the 15 minutes allowed.
 
+## Reporting and mapping review · 19 December 2026
+
+Each `epg_refresh.py` run now writes `review/report.md`, a human-readable report, next to `report.json`. From the second run on, it also writes `report.previous.json`, the run being compared against. Two quantities are kept apart throughout. **Available** means a selected guide lists a titled programme for the channel that day; it says nothing about accuracy. **Verified** means playback validation classed the channel's current target as Confirmed. The report sections are:
+
+- **Headline:** available (real versus placeholder), verified, and unresolved.
+- **Coverage by source:** health, listing horizon, upcoming channels and placeholders per guide, plus how many available and Confirmed channels each guide serves.
+- **Programme availability:** counts by resolution method, and matches without listings.
+- **Playback validation confidence:** Confirmed, Likely, Inconclusive, Failed and Unverified among available channels, plus available schedules on non-US playout origins that are not yet confirmed.
+- **Mappings:** stored and revalidated, approved by review (pending deployment), suspended, stored but not revalidated (with reasons), rejected by review, deferred, and new proposals.
+- **Guide health:** unusable sources and why, such as stale, empty, malformed or unavailable.
+- **Placeholder schedules:** each channel whose only listing is a placeholder.
+- **Unresolved channels:** unmatched and weak counts, by provider and by playlist group.
+- **Changes since the previous run:** availability, Confirmed and unmatched counts; newly available or lost channels; target and method changes; suspension changes; source status changes.
+
+`checker.py` prints the same mapping split: revalidated, suspended and not revalidated.
+
+**Mapping states.** A stored mapping is applied only when the target, listings, names, aliases and method still agree and playback has not Failed. Otherwise it is *not revalidated*, and the report says why. A mapping whose stream comes from a non-US playout origin is *suspended* until playback is Confirmed for that target. Suspension and rejection are computed on every run from `epg-validation.json` and the stream URL. `epg-mappings.json` is never edited, so new evidence lifts a suspension automatically.
+
+**Foreign-origin revalidation.** Two capture rounds were taken at 15:47 and 16:01 UTC, spanning listed boundaries at 15:55 and 16:00:
+
+| tvg-id | Origin | Listed | Observed | Result | Mapping |
+|---|---|---|---|---|---|
+| `DealorNoDeal.us@SD` | Samsung AU | Deal or No Deal USA | US set in both captures | Confirmed | Applied |
+| `TrueCrimeNow.us@SD` | Samsung AU | True Crime Now (placeholder) | Octopus footage, then a Paul-the-Octopus World Cup story | Failed | Not revalidated |
+| `MadeInHollywood.us@SD` | Samsung NZ | Named films from 16:00 | Bob Marley biopic feature, then a "#4" countdown | Inconclusive | Suspended |
+| `YuGiOh.us@SD` | Rakuten GB | Yu-Gi-Oh! episodes | Yu-Gi-Oh!, then a German/English break card | Likely | Suspended |
+| `FearFactor.us@US` | Samsung AU | Fear Factor 2.0 USA | Stunts, then a Banijay break bumper; edition unknown | Likely | Suspended |
+| `WipeoutXtra.us@SD` | Samsung AU | Total Wipeout UK | Wipeout footage; edition unknown | Likely | Suspended |
+| `PeopleAreAwesome.us@SD` | Samsung AU | Exhibition Awesome | Viral stunt clips | Likely | Suspended |
+| `AreWeThereYet.us@SD` | Samsung UK | Are We There Yet? | Sitcom scenes; episodes unknown | Likely | Suspended |
+
+Stored mappings: 88 applied, 6 suspended, 2 not revalidated (`MediasetItalia.it@USA` and `TrueCrimeNow.us@SD`, both Failed). External time was about 14 of the 15 minutes allowed.
+
+**Proposal review.** The 36 proposals were reviewed individually and recorded in `epg-mapping-decisions.json`. The criteria were channel-identity evidence (a normalized id, or an exact display name plus id-prefix agreement, with name differences no more than cosmetic) and regional compatibility (no non-US playout origin, or Confirmed playback for that target).
+
+- Approved, 13, all Plex: `AMCenEspanol.us@SD`, `AnimationPlus.us@SD`, `AntiquesRoadshowUK.us@SD`, `CineRomantico.us@SD`, `DocumentaryPlus.us@US`, `FilmRiseWestern.us@SD`, `Journy.us@SD`, `NashBridges.us@SD`, `PBSAntiquesRoadshow.us@SD`, `RealWild.uk@SD`, `RuntimeEspanol.us@SD`, `TMZ.us@SD`, `Wired2FishTV.us@SD`.
+- Rejected, 1: `ClassicCinema.us@SD`, a generic name on a 240p, not-24/7 restream.
+- Deferred, 22: every Samsung-target match, because Samsung stays experimental and the matches are name-only. Localish, NBC LX Home and Samsung Wild Life are Confirmed and come first if Samsung is promoted.
+
+**Where approvals take effect.** `epg_refresh.py` applies the 13 approvals to `review/review.m3u` and `review/guide.xml.gz`, after the same revalidation as stored mappings. The production path, `checker.py --apply-epg-map`, reads only `epg-mappings.json` and applies none of them. They reach production only when copied into `epg-mappings.json` at deployment.
+
 ## Regeneration and review
 
 Prefer `python3 epg_refresh.py` (above). The manual audit below still works, run from this directory with current guide files. Omit the second guide for a primary-only audit. Omit the date for today's UTC date.

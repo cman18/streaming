@@ -5,8 +5,9 @@
     python3 epg_refresh.py --dry-run            # no network, no writes
     python3 epg_refresh.py --experimental       # include experimental sources
 
-Writes only into --out-dir (default review/): review.m3u, guide.xml.gz and
-report.json. The production playlist and epg-mappings.json are read, never
+Writes only into --out-dir (default review/): review.m3u, guide.xml.gz,
+report.json, report.md (human-readable coverage report) and, from the second
+run on, report.previous.json (the run report.md compares against). The production playlist and epg-mappings.json are read, never
 written. Every playlist entry is kept: EPG problems can change a tvg-id only
 through an approved mapping and can never remove a stream. Stream checking
 stays in checker.py (run it on review/review.m3u when needed).
@@ -26,21 +27,11 @@ from pathlib import Path
 import checker
 import epg
 import guides
+import report
 
 HERE = Path(__file__).resolve().parent
 
-# Stream hosts that name a non-US playout region (FAST platform edge names).
-# A feed from one of these may run a different schedule from a US guide, so
-# its mapping is never proposed without a Confirmed playback record.
-ORIGIN = re.compile(r"samsung-?(au|nz|gb|uk|ca|de|se|in)\b|rakuten-?(gb|uk|de|fr|es|it|nl)\b"
-                    r"|(?:^|[-.])(au|gb|uk|nz)(?=[-.]|\d)|emea", re.I)
-
-
-def origin_region(url):
-    """Non-US playout region named by a stream URL's host, or None."""
-    host = url.split("/")[2] if "://" in url else url
-    m = ORIGIN.search(host)
-    return next((g for g in m.groups() if g), "emea").lower() if m else None
+origin_region = epg.origin_region   # kept for callers of the old name
 
 
 def write_atomic(path, text):
@@ -93,18 +84,31 @@ def main(argv=None):
     out = Path(a.out_dir)
     protected = {Path(a.playlist).resolve(), (HERE / "epg-mappings.json").resolve(),
                  (HERE / "us-filtered-houston.m3u").resolve()}
-    targets = {out / "review.m3u", out / "guide.xml.gz", out / "report.json"}
+    targets = {out / n for n in ("review.m3u", "guide.xml.gz", "report.json", "report.md", "report.previous.json")}
     if any(t.resolve() in protected for t in targets):
         ap.error("outputs would overwrite the playlist or stored mappings")
 
     header, entries = checker.parse(a.playlist)
-    channels, missing, origins = {}, [], {}
+    channels, missing, origins, info = {}, [], {}, {}
     for h, url in entries:
         tid = checker.get_tvg_id(h)
-        (channels.setdefault(tid, set()).add(checker.name_of(h)) if tid else missing.append(checker.name_of(h)))
-        if tid and origin_region(url):
+        if not tid:
+            missing.append(checker.name_of(h))
+            continue
+        channels.setdefault(tid, set()).add(checker.name_of(h))
+        group = re.search(r'group-title="([^"]*)"', " ".join(h))
+        rec = info.setdefault(tid, dict(url=url, group=group[1] if group else "?", entries=0))
+        rec["entries"] += 1
+        if origin_region(url):
             origins[tid] = origin_region(url)
-    mappings = json.loads((HERE / "epg-mappings.json").read_text())
+    stored = json.loads((HERE / "epg-mappings.json").read_text())
+    dpath = HERE / "epg-mapping-decisions.json"
+    decisions = json.loads(dpath.read_text()) if dpath.exists() else {}
+    # Reviewed approvals join the stored mappings for the review playlist only;
+    # a stored mapping always wins. Both go through the same revalidation.
+    pending = {t: d for t, d in decisions.get("approve", {}).items() if t not in stored}
+    mappings = {**pending, **stored}
+    decided = set(stored) | set(decisions.get("approve", {})) | set(decisions.get("reject", {})) | set(decisions.get("defer", {}))
     vpath = HERE / "epg-validation.json"
     validations = json.loads(vpath.read_text())["channels"] if vpath.exists() else {}
 
@@ -120,13 +124,16 @@ def main(argv=None):
     exit_code = 0 if len(usable) == len(results) else 1 if usable else 2
 
     if usable:
-        rows = epg.evaluate(channels, usable, mappings, missing, [], validations)
+        rows = epg.evaluate(channels, usable, mappings, missing, [], validations, origins)
     else:
-        rows = {}
+        rows = {t: dict(method="unmatched", candidates=[], listed=False, placeholder=False, source=None,
+                        names=sorted(n), validation="Unverified", evidence={}) for t, n in channels.items()}
         print("no usable guide: review playlist keeps every tvg-id unchanged", file=sys.stderr)
-    for tid, region in origins.items():
-        if tid in rows:
-            rows[tid]["origin_region"] = region
+    for tid, r in rows.items():
+        if tid in stored:
+            r["mapping_source"] = "stored"
+        elif tid in pending:
+            r["mapping_source"] = "pending"
     approved = {t: r["target"] for t, r in rows.items() if r.get("approved")}
     # Ids the review playlist will carry, and which guide's schedule serves each.
     wanted = {}
@@ -137,21 +144,22 @@ def main(argv=None):
     proposed = {t: dict(target=r["target"], names=r["names"], aliases=r["evidence"].get(r["target"], []),
                         method=r["method"], source=r["source"], validation=r["validation"])
                 for t, r in rows.items()
-                if r.get("target") and t not in mappings and r["method"] in ("normalized", "display")
+                if r.get("target") and t not in decided and r["method"] in ("normalized", "display")
                 and r["listed"] and not r["placeholder"] and r["validation"] != "Failed"
                 and (not r.get("origin_region") or r["validation"] == "Confirmed")}
-    foreign_approved = sorted(t for t in approved if rows[t].get("origin_region"))
-    # Any available schedule (exact ids included) on a non-US playout origin is
-    # unproven until playback confirms it.
-    foreign_listed = sorted(t for t, r in rows.items()
-                            if r.get("origin_region") and r["listed"] and r["validation"] != "Confirmed")
+    previous = None
+    if (out / "report.json").exists():
+        try:
+            previous = json.loads((out / "report.json").read_text())
+        except ValueError:
+            previous = None
+    rep = report.build(results, rows, info, decisions, proposed, previous)
     summary = summarize(rows, len(channels))
-    print(f"ids {summary['ids']}; available {summary['available']} "
-          f"(placeholder {summary['placeholder']}); confirmed {summary['confirmed']}; "
-          f"approved mappings {summary['approved']}; proposed {len(proposed)}; by source {summary['by_source']}")
-    if foreign_approved:
-        print(f"approved mappings on non-US playout origins (revalidate): {', '.join(foreign_approved)}")
-    print(f"available schedules on non-US playout origins, unconfirmed: {len(foreign_listed)}")
+    print(f"ids {summary['ids']}; available {rep['availability']['available']} "
+          f"(placeholder {rep['availability']['placeholder']}); verified (Confirmed) {rep['verification']['Confirmed']}; "
+          f"mappings: stored {len(rep['mappings']['stored_approved'])}, pending {len(rep['mappings']['pending_approved'])}, "
+          f"suspended {len(rep['mappings']['suspended'])}, not revalidated {len(rep['mappings']['not_revalidated'])}; "
+          f"new proposals {len(proposed)}")
 
     if a.dry_run:
         print("dry run: nothing written")
@@ -161,14 +169,17 @@ def main(argv=None):
     write_atomic(out / "review.m3u", review_playlist(header, entries, approved, urls))
     paths = [(r["name"], r["path"]) for r in results if r["guide"] is not None]
     n_ch, n_pr = guides.merge(paths, wanted, out / "guide.xml.gz") if paths else (0, 0)
-    report = dict(day=day, generated=now.isoformat(timespec="seconds"),
-                  sources=[{k: v for k, v in r.items() if k != "guide"} for r in results],
-                  summary=summary, merged=dict(channels=n_ch, programmes=n_pr),
-                  proposed_mappings=proposed, foreign_origin_approved=foreign_approved,
-                  foreign_origin_unconfirmed=foreign_listed,
-                  origins=origins, channels=rows)
-    write_atomic(out / "report.json", json.dumps(report, indent=1, ensure_ascii=False, sort_keys=True) + "\n")
-    print(f"wrote {out}/review.m3u ({len(entries)} entries), guide.xml.gz ({n_ch} channels, {n_pr} programmes), report.json")
+    generated = now.isoformat(timespec="seconds")
+    doc = dict(day=day, generated=generated,
+               sources=[{k: v for k, v in r.items() if k != "guide"} for r in results],
+               summary=summary, report=rep, merged=dict(channels=n_ch, programmes=n_pr),
+               proposed_mappings=proposed, origins=origins, channels=rows)
+    if previous:
+        write_atomic(out / "report.previous.json", json.dumps(previous, indent=1, ensure_ascii=False, sort_keys=True) + "\n")
+    write_atomic(out / "report.json", json.dumps(doc, indent=1, ensure_ascii=False, sort_keys=True) + "\n")
+    write_atomic(out / "report.md", report.markdown(rep, day, generated))
+    print(f"wrote {out}/review.m3u ({len(entries)} entries), guide.xml.gz ({n_ch} channels, {n_pr} programmes), "
+          f"report.json, report.md")
     return exit_code
 
 

@@ -250,9 +250,10 @@ class Workflow(unittest.TestCase):
 
     def test_refresh_outputs_and_idempotence(self):
         self.assertEqual(self.main(), 0)
-        first = {p.name: p.read_bytes() for p in (self.d / "out").iterdir() if p.suffix != ".json"}
+        stable = ("review.m3u", "guide.xml.gz")   # reports carry timestamps and comparisons
+        first = {n: (self.d / "out" / n).read_bytes() for n in stable}
         self.assertEqual(self.main("--offline"), 0)
-        second = {p.name: p.read_bytes() for p in (self.d / "out").iterdir() if p.suffix != ".json"}
+        second = {n: (self.d / "out" / n).read_bytes() for n in stable}
         self.assertEqual(first, second)
         m3u = first["review.m3u"].decode()
         self.assertEqual(m3u.count("#EXTINF"), 3)          # every entry kept
@@ -270,6 +271,75 @@ class Workflow(unittest.TestCase):
         with mock.patch("sys.stderr", new=io.StringIO()), self.assertRaises(SystemExit):
             epg_refresh.main([str(self.d / "review.m3u"), "--config", str(self.config),
                               "--out-dir", str(self.d)])
+
+
+class Mappings(unittest.TestCase):
+    def setUp(self):
+        chans = {"plex.tv.Fear.Factor.plex": "Fear Factor", "plex.tv.TMZ.plex": "TMZ"}
+        self.g = {"PLEX": guide_of(xmltv(chans))}
+        self.channels = {"FearFactor.us@US": {"Fear Factor"}, "TMZ.us@SD": {"TMZ"}}
+        self.maps = {"FearFactor.us@US": dict(target="plex.tv.Fear.Factor.plex", names=["Fear Factor"], aliases=["Fear Factor"]),
+                     "TMZ.us@SD": dict(target="plex.tv.TMZ.plex", names=["TMZ"], aliases=["TMZ"])}
+
+    def test_foreign_origin_mapping_is_suspended_until_confirmed(self):
+        rows = epg.evaluate(self.channels, self.g, self.maps, origins={"FearFactor.us@US": "au"})
+        self.assertFalse(rows["FearFactor.us@US"]["approved"])
+        self.assertIn("non-US playout origin (au)", rows["FearFactor.us@US"]["suspended"])
+        self.assertTrue(rows["TMZ.us@SD"]["approved"])
+        v = {"FearFactor.us@US": {"status": "Confirmed", "target": "plex.tv.Fear.Factor.plex"}}
+        rows = epg.evaluate(self.channels, self.g, self.maps, validations=v, origins={"FearFactor.us@US": "au"})
+        self.assertTrue(rows["FearFactor.us@US"]["approved"])
+        self.assertNotIn("suspended", rows["FearFactor.us@US"])
+
+    def test_rejection_reasons(self):
+        maps = {**self.maps, "TMZ.us@SD": dict(self.maps["TMZ.us@SD"], names=["TMZ Live"])}
+        v = {"FearFactor.us@US": {"status": "Failed", "target": "plex.tv.Fear.Factor.plex"}}
+        rows = epg.evaluate(self.channels, self.g, maps, validations=v)
+        self.assertEqual(rows["TMZ.us@SD"]["rejected"], ["playlist names changed"])
+        self.assertEqual(rows["FearFactor.us@US"]["rejected"], ["playback validation Failed"])
+        self.assertFalse(rows["TMZ.us@SD"]["approved"])
+
+
+class Reporting(unittest.TestCase):
+    def rows(self):
+        g = {"TX": guide_of(xmltv({"A.us2": "A", "P.us2": "P"}, same={"P.us2"}))}
+        return epg.evaluate({"A.us2": {"A"}, "P.us2": {"P"}, "Z.us@SD": {"Zed"}}, g, {},
+                            validations={"A.us2": {"status": "Confirmed", "target": "A.us2"}}), g
+
+    def results(self, g, status="ok"):
+        return [dict(name="TX", url="https://x.invalid/tx.xml.gz", status=status, action="cache only",
+                     guide=g["TX"] if status == "ok" else None, info=dict(channels=2, programmes=10, last="2026-12-20T12:00",
+                                                                          upcoming=2, placeholder=1))]
+
+    def test_available_and_verified_are_separate(self):
+        import report
+        rows, g = self.rows()
+        info = {t: dict(url="http://a.invalid/x", group="News", entries=1) for t in rows}
+        rep = report.build(self.results(g), rows, info, {}, {})
+        self.assertEqual(rep["availability"]["available"], 2)
+        self.assertEqual(rep["availability"]["placeholder"], 1)
+        self.assertEqual(rep["verification"]["Confirmed"], 1)
+        self.assertEqual(rep["unresolved"]["unmatched"], 1)
+        self.assertEqual(rep["placeholders"], [("P.us2", "P.us2", "TX")])
+        md = report.markdown(rep, DAY, "now")
+        self.assertIn("EPG data available | 2", md)
+        self.assertIn("Verified accurate (playback Confirmed) | 1", md)
+        self.assertIn("Availability says nothing about accuracy", md)
+
+    def test_changes_since_previous_run(self):
+        import report
+        rows, g = self.rows()
+        info = {t: dict(url="http://a.invalid/x", group="News", entries=1) for t in rows}
+        prev_rows = json.loads(json.dumps(rows))
+        prev_rows["A.us2"]["listed"] = False
+        prev_rep = report.build(self.results(g, "stale"), prev_rows, info, {}, {})
+        previous = dict(generated="earlier", channels=prev_rows, report=prev_rep)
+        rep = report.build(self.results(g), rows, info, {}, {}, previous)
+        c = rep["changes"]
+        self.assertEqual(c["newly_available"], ["A.us2"])
+        self.assertEqual(c["available"], [1, 2])
+        self.assertEqual(c["source_status"], [("TX", "stale", "ok")])
+        self.assertIn("Newly available: `A.us2`", report.markdown(rep, DAY, "now"))
 
 
 class Origin(unittest.TestCase):

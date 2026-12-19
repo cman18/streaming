@@ -1,0 +1,233 @@
+{
+  "about": "Reviewed decisions on proposed EPG mappings. Not production: epg_refresh.py applies 'approve' entries to review/review.m3u after the same revalidation as epg-mappings.json, so they take effect in production only when copied into epg-mappings.json at deployment. 'reject' entries are never proposed again while the target is unchanged; 'defer' entries wait for a stated condition.",
+  "reviewed": "2026-12-19",
+  "criteria": "Approve only with channel-identity evidence (normalized id, or exact display name plus id prefix, with name differences no more than cosmetic) and regional compatibility (no non-US playout origin, or Confirmed playback for that target).",
+  "approve": {
+    "AMCenEspanol.us@SD": {
+      "target": "plex.tv.AMC.en.Español.plex",
+      "names": [
+        "AMC en Español (720p) [Geo-blocked]"
+      ],
+      "aliases": [
+        "AMC en Español"
+      ],
+      "reason": "Id and name agree (accent-folded); US playout host; playback Likely (Walking Dead on schedule)."
+    },
+    "AnimationPlus.us@SD": {
+      "target": "plex.tv.Animation+.plex",
+      "names": [
+        "Animation+ (1080p) [Geo-blocked]"
+      ],
+      "aliases": [
+        "Animation+"
+      ],
+      "reason": "Id and name agree; US playout host."
+    },
+    "AntiquesRoadshowUK.us@SD": {
+      "target": "plex.tv.Antiques.Roadshow.UK.plex",
+      "names": [
+        "Antiques Roadshow UK (1080p)"
+      ],
+      "aliases": [
+        "Antiques Roadshow UK"
+      ],
+      "reason": "Exact display-name match with id prefix agreement; Roku US playout host."
+    },
+    "CineRomantico.us@SD": {
+      "target": "plex.tv.Cine.Romántico.plex",
+      "names": [
+        "Cine Romantico (720p)"
+      ],
+      "aliases": [
+        "Cine Romántico"
+      ],
+      "reason": "Id and name agree (accent-folded); no non-US origin."
+    },
+    "DocumentaryPlus.us@US": {
+      "target": "plex.tv.Documentary+.plex",
+      "names": [
+        "Documentary+ (1080p)"
+      ],
+      "aliases": [
+        "Documentary+"
+      ],
+      "reason": "Id and name agree; no non-US origin."
+    },
+    "FilmRiseWestern.us@SD": {
+      "target": "plex.tv.FilmRise.Western.plex",
+      "names": [
+        "FilmRise Westerns (720p)"
+      ],
+      "aliases": [
+        "FilmRise Western"
+      ],
+      "reason": "Id agrees; names differ only by plural ('Westerns'); no non-US origin."
+    },
+    "Journy.us@SD": {
+      "target": "plex.tv.Journy.plex",
+      "names": [
+        "JOURNY TV (720p)"
+      ],
+      "aliases": [
+        "Journy"
+      ],
+      "reason": "Id agrees; playlist name 'JOURNY TV' adds only 'TV'; no non-US origin."
+    },
+    "NashBridges.us@SD": {
+      "target": "plex.tv.Nash.Bridges.plex",
+      "names": [
+        "Nash Bridges Channel (1080p) [Geo-blocked]"
+      ],
+      "aliases": [
+        "Nash Bridges"
+      ],
+      "reason": "Id agrees; playlist name adds 'Channel'; Xumo US playout host."
+    },
+    "PBSAntiquesRoadshow.us@SD": {
+      "target": "plex.tv.PBS.Antiques.Roadshow.plex",
+      "names": [
+        "Antiques Roadshow PBS (1080p)"
+      ],
+      "aliases": [
+        "PBS Antiques Roadshow"
+      ],
+      "reason": "Id agrees; same words reordered ('Antiques Roadshow PBS'); Xumo US playout host."
+    },
+    "RealWild.uk@SD": {
+      "target": "plex.tv.Real.Wild.plex",
+      "names": [
+        "Real Wild (1080p)"
+      ],
+      "aliases": [
+        "Real Wild"
+      ],
+      "reason": "Id and name agree; Samsung AU origin, but playback Confirmed across a listed programme boundary (Desert Heart to Southern Seas)."
+    },
+    "RuntimeEspanol.us@SD": {
+      "target": "plex.tv.Runtime.Español.plex",
+      "names": [
+        "Runtime Espanol (720p)"
+      ],
+      "aliases": [
+        "Runtime Español"
+      ],
+      "reason": "Id and name agree (accent-folded); Roku playout host, no non-US origin."
+    },
+    "TMZ.us@SD": {
+      "target": "plex.tv.TMZ.plex",
+      "names": [
+        "TMZ (1080p) [Geo-blocked]"
+      ],
+      "aliases": [
+        "TMZ"
+      ],
+      "reason": "Id and name agree; US playout host."
+    },
+    "Wired2FishTV.us@SD": {
+      "target": "plex.tv.Wired2Fish.plex",
+      "names": [
+        "Wired2Fish (720p) [Geo-blocked]"
+      ],
+      "aliases": [
+        "Wired2Fish"
+      ],
+      "reason": "Exact display-name match with id prefix agreement; no non-US origin."
+    }
+  },
+  "reject": {
+    "ClassicCinema.us@SD": {
+      "target": "plex.tv.Classic.Cinema.plex",
+      "reason": "Generic name on a 240p, not-24/7 bozztv restream; nothing identifies it as the Plex Classic Cinema channel."
+    }
+  },
+  "defer": {
+    "AlwaysFunnyVideos.us@SD": {
+      "target": "USBA1600001XM",
+      "reason": "Target is in the experimental Samsung TV Plus US guide and the match is name-only. Revisit if Samsung becomes a default source."
+    },
+    "CheddarNews.us@SD": {
+      "target": "USAJ3504714A",
+      "reason": "Target is in the experimental Samsung TV Plus US guide and the match is name-only. Revisit if Samsung becomes a default source."
+    },
+    "Clarity4K.us@SD": {
+      "target": "USBA3800005NI",
+      "reason": "Target is in the experimental Samsung TV Plus US guide and the match is name-only. Revisit if Samsung becomes a default source."
+    },
+    "Dateline247.us@SD": {
+      "target": "USBB5200007BY",
+      "reason": "Target is in the experimental Samsung TV Plus US guide and the match is name-only. Revisit if Samsung becomes a default source."
+    },
+    "DoveChannel.us@SD": {
+      "target": "USBD700016JY",
+      "reason": "Target is in the experimental Samsung TV Plus US guide and the match is name-only. Revisit if Samsung becomes a default source."
+    },
+    "HollyWire.us@SD": {
+      "target": "USBC2400015DO",
+      "reason": "Target is in the experimental Samsung TV Plus US guide and the match is name-only. Revisit if Samsung becomes a default source."
+    },
+    "Hungry.us@SD": {
+      "target": "USAJ2200009C2",
+      "reason": "Target is in the experimental Samsung TV Plus US guide and the match is name-only. Revisit if Samsung becomes a default source."
+    },
+    "LiveNOWfromFOX.us@SD": {
+      "target": "USBA300024TN",
+      "reason": "Target is in the experimental Samsung TV Plus US guide and the match is name-only. Revisit if Samsung becomes a default source."
+    },
+    "Localish.us@SD": {
+      "target": "USBC4400005HY",
+      "reason": "Target is in the experimental Samsung TV Plus US guide and the match is name-only. Revisit if Samsung becomes a default source; playback Confirmed, so first in line."
+    },
+    "LuckyDog.us@SD": {
+      "target": "USBA3000044BJ",
+      "reason": "Target is in the experimental Samsung TV Plus US guide and the match is name-only. Revisit if Samsung becomes a default source."
+    },
+    "MysteryScienceTheater3000.us@SD": {
+      "target": "US4500004SQ",
+      "reason": "Target is in the experimental Samsung TV Plus US guide and the match is name-only. Revisit if Samsung becomes a default source."
+    },
+    "NBCLXHome.us@HD": {
+      "target": "USBB40000028E",
+      "reason": "Target is in the experimental Samsung TV Plus US guide and the match is name-only. Revisit if Samsung becomes a default source; playback Confirmed, so first in line."
+    },
+    "Naruto.us@US": {
+      "target": "US2000014IC",
+      "reason": "Target is in the experimental Samsung TV Plus US guide and the match is name-only. Revisit if Samsung becomes a default source."
+    },
+    "OuterSphere.us@SD": {
+      "target": "USBD1200007FE",
+      "reason": "Target is in the experimental Samsung TV Plus US guide and the match is name-only. Revisit if Samsung becomes a default source."
+    },
+    "OutsideTV.us@SD": {
+      "target": "USAJ3504707A",
+      "reason": "Target is in the experimental Samsung TV Plus US guide and the match is name-only. Revisit if Samsung becomes a default source."
+    },
+    "RainbowRuby.us@SD": {
+      "target": "USBD3300015BY",
+      "reason": "Target is in the experimental Samsung TV Plus US guide and the match is name-only. Revisit if Samsung becomes a default source."
+    },
+    "RevandRoll.us@SD": {
+      "target": "USBD3300016AK",
+      "reason": "Target is in the experimental Samsung TV Plus US guide and the match is name-only. Revisit if Samsung becomes a default source."
+    },
+    "RiffTrax.us@US": {
+      "target": "USAJ3504706A",
+      "reason": "Target is in the experimental Samsung TV Plus US guide and the match is name-only. Revisit if Samsung becomes a default source."
+    },
+    "SamsungWildlife.us@SD": {
+      "target": "USBA3000043LH",
+      "reason": "Target is in the experimental Samsung TV Plus US guide and the match is name-only. Revisit if Samsung becomes a default source; playback Confirmed, so first in line."
+    },
+    "StingrayGreatestHolidayHits.us@SD": {
+      "target": "USBD3500022DN",
+      "reason": "Target is in the experimental Samsung TV Plus US guide and the match is name-only. Revisit if Samsung becomes a default source."
+    },
+    "WeatherNation.us@SD": {
+      "target": "USBC1500009LD",
+      "reason": "Target is in the experimental Samsung TV Plus US guide and the match is name-only. Revisit if Samsung becomes a default source."
+    },
+    "WorldPokerTour.us@US": {
+      "target": "USBD1700009P5",
+      "reason": "Target is in the experimental Samsung TV Plus US guide and the match is name-only. Revisit if Samsung becomes a default source."
+    }
+  }
+}

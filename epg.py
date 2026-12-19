@@ -61,6 +61,19 @@ def country(cid):
     return tag[1].lower() if tag else None
 
 
+# Stream hosts that name a non-US playout region (FAST platform edge names).
+# Such a feed may run a different schedule from a US guide.
+ORIGIN = re.compile(r"samsung-?(au|nz|gb|uk|ca|de|se|in)\b|rakuten-?(gb|uk|de|fr|es|it|nl)\b"
+                    r"|(?:^|[-.])(au|gb|uk|nz)(?=[-.]|\d)|emea", re.I)
+
+
+def origin_region(url):
+    """Non-US playout region named by a stream URL's host, or None."""
+    host = url.split("/")[2] if "://" in url else url
+    m = ORIGIN.search(host)
+    return next((g for g in m.groups() if g), "emea").lower() if m else None
+
+
 def unedition(n):
     """Identity with one trailing edition marker removed, or None if it has none."""
     for marker in EDITION:
@@ -326,7 +339,7 @@ def validation_status(tid, target, validations):
     return 'Unverified'
 
 
-def evaluate(channels, guides, mappings, missing=(), no_id=None, validations=None):
+def evaluate(channels, guides, mappings, missing=(), no_id=None, validations=None, origins=None):
     """Prefer primary identities. Search all fallback guides together.
 
     `guides` is keyed by whatever label the caller uses (checker.py passes
@@ -335,6 +348,7 @@ def evaluate(channels, guides, mappings, missing=(), no_id=None, validations=Non
     the first guide is primary and wins identity ties in the merged search.
     """
     validations = validations or {}
+    origins = origins or {}
     primary = next(iter(guides.values()))
     # Guide priority for tie-breaks: index of the first guide defining the id.
     rank = {}
@@ -374,13 +388,27 @@ def evaluate(channels, guides, mappings, missing=(), no_id=None, validations=Non
         row['validation'] = validation_status(tid, cid or next(iter(row['candidates']), None), validations)
         if cid:
             row['name_agrees'] = all(cid in union.aliases.get(key(name), ()) for name in names)
+        if origins.get(tid):
+            row['origin_region'] = origins[tid]
         if saved:
             row['stored_target'] = saved['target']
-            row['approved'] = bool(cid == saved['target'] and listed
-                                   and sorted(names) == saved['names']
-                                   and sorted(union.names[cid]) == saved['aliases']
-                                   and row['method'] in ('normalized', 'display')
-                                   and row['validation'] != 'Failed')
+            # Every reason a stored mapping is not applied this run.
+            reasons = [why for failed, why in (
+                (cid != saved['target'], f"resolves to {cid or 'nothing'}"),
+                (not listed, "target has no listings"),
+                (sorted(names) != saved['names'], "playlist names changed"),
+                (bool(cid) and sorted(union.names.get(cid, ())) != saved['aliases'], "guide aliases changed"),
+                (row['method'] not in ('normalized', 'display'), f"method is {row['method']}"),
+                (row['validation'] == 'Failed', "playback validation Failed"),
+            ) if failed]
+            # A feed played from a non-US region needs confirmed playback before a
+            # US schedule is applied to it; otherwise the mapping is suspended.
+            if not reasons and origins.get(tid) and row['validation'] != 'Confirmed':
+                row['suspended'] = (f"non-US playout origin ({origins[tid]}) without Confirmed playback; "
+                                    f"validation {row['validation']}")
+            row['approved'] = not reasons and 'suspended' not in row
+            if reasons:
+                row['rejected'] = reasons
         rows[tid] = row
     if no_id is not None:
         no_id.extend(dict(resolve("", {name}, union), names=[name]) for name in missing)

@@ -209,10 +209,13 @@ def set_tvg_id(header_lines, new_id):
 def report_epg(paths, entries, map_out, apply_map, day):
     channels = defaultdict(set)
     missing = []
-    for h, _ in entries:
+    origins = {}
+    for h, url in entries:
         tid = get_tvg_id(h)
         if tid:
             channels[tid].add(name_of(h))
+            if epg.origin_region(url):
+                origins[tid] = epg.origin_region(url)
         else:
             missing.append(name_of(h))
 
@@ -224,7 +227,7 @@ def report_epg(paths, entries, map_out, apply_map, day):
         print(f"{path}: {len(g.names)} channels, {g.total} programmes, "
               f"{len(g.names.keys() & g.listed.keys())} with listings on {day}")
     no_id = []
-    rows = epg.evaluate(channels, guides, mappings, missing, no_id, validations)
+    rows = epg.evaluate(channels, guides, mappings, missing, no_id, validations, origins)
     counts = Counter(r["method"] for r in rows.values())
     total = len(rows)
     listed = sum(r["listed"] for r in rows.values())
@@ -242,7 +245,8 @@ def report_epg(paths, entries, map_out, apply_map, day):
     print(f"verified accuracy (Confirmed): {verified['Confirmed']}/{total} "
           f"({100 * verified['Confirmed'] / (total or 1):.2f}%)")
     approved = {t: r["target"] for t, r in rows.items() if r.get("approved")}
-    print(f"revalidated mappings: {len(approved)}")
+    print(f"revalidated mappings: {len(approved)}; suspended (non-US origin, unconfirmed): "
+          f"{sum('suspended' in r for r in rows.values())}; not revalidated: {sum('rejected' in r for r in rows.values())}")
     if map_out:
         report = dict(day=day, guides=paths, channels=rows, approved=approved,
                       without_id=no_id)
