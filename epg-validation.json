@@ -1,5 +1,5 @@
 {
-  "about": "Playback validation of tvg-id -> target pairs. Not a production file: it never changes the playlist. A record applies only while its target matches the current resolution. Classes: Confirmed = frame identifies the listed programme, or content changes at the listed boundary; Likely = consistent with the listing but not identifying; Inconclusive = slate, break or unidentifiable frame; Failed = frame shows a different programme than listed. Only Confirmed supports regional schedule compatibility for an untagged (Plex) target.",
+  "about": "Playback validation of tvg-id -> target pairs. Not a production file: it never changes the playlist. A tvg-id may hold one record or a list of records, one per checked target. A record applies only while its target matches the current resolution. Classes: Confirmed = frame identifies the listed programme, or content changes at the listed boundary; Likely = consistent with the listing but not identifying; Inconclusive = slate, break or unidentifiable frame; Failed = frame shows a different programme than listed. Only Confirmed supports regional schedule compatibility for an untagged (Plex) target.",
   "method": "One AVFoundation HLS frame per capture, compared with TX/PLEX1 listings downloaded 2026-12-18; no audio, no simultaneous reference stream.",
   "channels": {
     "Bounce.TV.us2": {
@@ -126,16 +126,164 @@
       ],
       "note": "Channel identity correct; listing does not match the programme airing. Offset or US-feed schedule differs."
     },
-    "CheddarNews.us@SD": {
-      "status": "Failed",
-      "target": "Cheddar.us2",
-      "guide": "NYC Revealed (15:00-15:30; same title repeated 10:00-17:30)",
-      "observed": "15:02 'DN Weekly' defence segment; 15:11 dark transition frame",
-      "captured": [
-        "2026-12-19T15:02Z",
-        "2026-12-19T15:11Z"
-      ],
-      "note": "Both guides carry the same placeholder schedule; prefix candidate only."
-    }
+    "CheddarNews.us@SD": [
+      {
+        "status": "Failed",
+        "target": "Cheddar.us2",
+        "guide": "NYC Revealed (15:00-15:30; same title repeated 10:00-17:30)",
+        "observed": "15:02 'DN Weekly' defence segment; 15:11 dark transition frame",
+        "captured": [
+          "2026-12-19T15:02Z",
+          "2026-12-19T15:11Z"
+        ],
+        "note": "Both guides carry the same placeholder schedule; prefix candidate only."
+      },
+      {
+        "status": "Inconclusive",
+        "target": "USAJ3504714A",
+        "guide": "NYC Revealed (15:30-16:00)",
+        "observed": "Building-scan footage consistent with NYC Revealed",
+        "captured": [
+          "2026-12-19T15:31Z"
+        ],
+        "source": "SAMSUNG_US",
+        "note": "Same schedule failed against playback at 15:02; evidence conflicts."
+      }
+    ],
+    "Localish.us@SD": [
+      {
+        "status": "Confirmed",
+        "target": "USBC4400005HY",
+        "guide": "The Magnificent Mile Lights Festival (15:30-16:30)",
+        "observed": "Chicago rooftop light-switch ceremony with Disney characters",
+        "captured": [
+          "2026-12-19T15:31Z"
+        ],
+        "source": "SAMSUNG_US"
+      }
+    ],
+    "NBCLXHome.us@HD": [
+      {
+        "status": "Confirmed",
+        "target": "USBB40000028E",
+        "guide": "Open House NYC (15:17-15:42)",
+        "observed": "'Open House' on-screen branding, NBC LX Home bug",
+        "captured": [
+          "2026-12-19T15:31Z"
+        ],
+        "source": "SAMSUNG_US"
+      }
+    ],
+    "SamsungWildlife.us@SD": [
+      {
+        "status": "Confirmed",
+        "target": "USBA3000043LH",
+        "guide": "Second Chance Pets (15:25-15:51)",
+        "observed": "'Second Chance Pets' on-screen logo",
+        "captured": [
+          "2026-12-19T15:31Z"
+        ],
+        "source": "SAMSUNG_US"
+      }
+    ],
+    "Survivor.us@SD": [
+      {
+        "status": "Likely",
+        "target": "US3900014MX",
+        "guide": "Survivor: Tubby Lunchbox (15:00-16:00)",
+        "observed": "Survivor-branded island footage",
+        "captured": [
+          "2026-12-19T15:31Z"
+        ],
+        "source": "SAMSUNG_US",
+        "note": "Stream is a Samsung NZ origin; regional schedule unverified."
+      }
+    ],
+    "DryBarComedyPlus.us@SD": [
+      {
+        "status": "Likely",
+        "target": "USAJ30000039U",
+        "guide": "Paul Morrissey (14:54-15:42)",
+        "observed": "Stand-up set on stage; performer not identified",
+        "captured": [
+          "2026-12-19T15:31Z"
+        ],
+        "source": "SAMSUNG_US",
+        "note": "Stream is a Samsung AU origin; regional schedule unverified."
+      }
+    ],
+    "HollyWire.us@SD": [
+      {
+        "status": "Likely",
+        "target": "USBC2400015DO",
+        "guide": "KJ Apa & Celebrity Interviews (15:12-15:48)",
+        "observed": "HollyWire celebrity question-wheel segment",
+        "captured": [
+          "2026-12-19T15:31Z"
+        ],
+        "source": "SAMSUNG_US",
+        "note": "Stream is a bozztv restream."
+      }
+    ],
+    "WorldPokerTour.us@US": [
+      {
+        "status": "Likely",
+        "target": "USBD1700009P5",
+        "guide": "Professional Poker Tour (15:00-17:00)",
+        "observed": "World Poker Tour table with WPT graphics; listing title is generic",
+        "captured": [
+          "2026-12-19T15:31Z"
+        ],
+        "source": "SAMSUNG_US"
+      }
+    ],
+    "Hungry.us@SD": [
+      {
+        "status": "Likely",
+        "target": "USAJ2200009C2",
+        "guide": "Pati's Mexican Table (15:29-15:59)",
+        "observed": "Mexican food segment (churros)",
+        "captured": [
+          "2026-12-19T15:31Z"
+        ],
+        "source": "SAMSUNG_US"
+      }
+    ],
+    "OutsideTV.us@SD": [
+      {
+        "status": "Likely",
+        "target": "USAJ3504707A",
+        "guide": "Race Across the World (14:30-16:00)",
+        "observed": "Backpacker asking directions in a terminal",
+        "captured": [
+          "2026-12-19T15:31Z"
+        ],
+        "source": "SAMSUNG_US"
+      }
+    ],
+    "OuterSphere.us@SD": [
+      {
+        "status": "Inconclusive",
+        "target": "USBD1200007FE",
+        "guide": "Dinocroc vs. Supergator (15:17-17:00)",
+        "observed": "Domestic interior scene, OuterSphere bug; not identifying",
+        "captured": [
+          "2026-12-19T15:31Z"
+        ],
+        "source": "SAMSUNG_US"
+      }
+    ],
+    "Clarity4K.us@SD": [
+      {
+        "status": "Inconclusive",
+        "target": "USBA3800005NI",
+        "guide": "Animal Empires (15:13-16:10)",
+        "observed": "No playback within 75 s (stream is marked geo-blocked)",
+        "captured": [
+          "2026-12-19T15:31Z"
+        ],
+        "source": "SAMSUNG_US"
+      }
+    ]
   }
 }

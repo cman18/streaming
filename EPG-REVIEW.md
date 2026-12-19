@@ -69,7 +69,7 @@ Baseline for this section: TX + PLEX1 with the rules above, listings starting 20
 
 Unmatched ids are mostly long-tail independents, not major FAST channels. By stream host, the largest groups are 40 bozztv restreams, 13 direct CloudFront streams and 12 direct Akamai streams. Next come 11 30A-TV and 4 TripSmarter local-tourism feeds, 9 Publica, 6 VegasPlus and 6 Wowza, then 8 Samsung TV Plus and 7 other Amagi FAST streams. By group, the largest are General (39), Sports (31), Undefined (23), News (22), Entertainment (21), Classic (12), Music (11) and Legislative (8). By region, 213 carry `.us` and about 25 are foreign. The foreign ones include nine LatAm ESPN/TNT ids, three DAZN, and one each from Brazil, Germany, Spain, Austria, Armenia, India, Lebanon, Russia, Italy, Greece and Haiti. Families: ESPN LatAm/Brasil (8), Beach TV (4), DAZN (3), News of the World (3), TNT LatAm (3).
 
-Sources were evaluated under the limits in `prompt2.md`: 30 s per request, one retry, 3 minutes per source, 15 minutes total. Two passes used about 2 minutes of external time. Each was measured for listings starting 2026-12-19 and combined with TX + PLEX1:
+Sources were evaluated under the limits in `search/prompt2.md`: 30 s per request, one retry, 3 minutes per source, 15 minutes total. Two passes used about 2 minutes of external time. Each was measured for listings starting 2026-12-19 and combined with TX + PLEX1:
 
 | Source | Channels with listings | Gained | Lost to ambiguity | Note |
 |---|---:|---:|---:|---|
@@ -109,7 +109,7 @@ Current per-entry coverage, 470 `#EXTINF` entries against TX + PLEX1 for 2026-12
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
 | Entries | 245 | 108 | 69 | 17 | 23 | 5 | 0 | 3 |
 
-The old "376 unresolved" figure counted input IDs against the original checker, before the PLEX1 guide and before `identity()`/`fold()` existed. It is not comparable to the table above: 470 entries now include the 880-feed canonical set trimmed to the playlist. `us-filtered-houston.m3u` carries 470 entries; the 880 figure is the count of live streams tracked in `feed-review-tables.md`, not the playlist size.
+The old "376 unresolved" figure counted input IDs against the original checker, before the PLEX1 guide and before `identity()`/`fold()` existed. It is not comparable to the table above: 470 entries now include the 880-feed canonical set trimmed to the playlist. `us-filtered-houston.m3u` carries 470 entries; the 880 figure is the count of live streams tracked in `search/feed-review-tables.md`, not the playlist size.
 
 Channels deliberately left without a `tvg-id`: TVRI Sport, World of Freesports and Trace Sport Stars. No guide defines them — TRACE only exists as `plex.tv.TRACE.Brazuca.plex`, `plex.tv.TRACE.Latina.plex` and `plex.tv.TRACE.Urban.plex`, and neither guide carries TVRI or Freesports names. A wrong id would schedule the wrong listings, so a blank tvg-id is the honest state.
 
@@ -119,9 +119,93 @@ Ties go to the primary guide. When every candidate has the same `identity()`, me
 
 Deliberately unmapped and matching nothing in either guide: `ETVTelugu.in@USA`, `Armenia1.am@America`, `TNT-LatAm`, `ESPN-LatAm-CO` and `DAZN-Combat`. They keep their original ids. Hyphenated `-LatAm` ids are tagged `latam` for the country check, so a future US match goes to `review` instead of auto-targeting. Same reasoning as above: a wrong id is worse than none.
 
+## Automated workflow · 19 December 2026
+
+One command refreshes guides, validates mappings, merges schedules and writes a review playlist. It uses only the standard library and writes nothing outside `review/` and `.epg-cache/`, both ignored by git.
+
+```sh
+python3 epg_refresh.py                  # refresh guides, write review/
+python3 epg_refresh.py --experimental   # also use experimental sources (Samsung TV Plus US)
+python3 epg_refresh.py --dry-run        # no network, no files written; reports from cache
+python3 epg_refresh.py --offline        # cached guides only, outputs written
+python3 checker.py review/review.m3u -o /tmp/checked.m3u   # stream validation, unchanged
+```
+
+Outputs in `review/`:
+
+- `review.m3u` contains every input entry. The only changes are tvg-ids from approved mappings and an `x-tvg-url` header listing the usable guides in priority order.
+- `guide.xml.gz` is a merged XMLTV file holding only the ids the review playlist uses.
+- `report.json` holds source health, a summary, per-channel evidence, proposed mappings and foreign-origin flags.
+
+Exit status is 0 when every selected guide is healthy, 1 when degraded and 2 when no guide is usable. The playlist is written in every case.
+
+**Configuration** lives in `epg-sources.json`. List order is priority. Each source has `name`, `url`, `enabled`, and optionally `experimental`, `refresh_hours` and `health` overrides. The global `health` settings are `min_future_hours` (12) and `min_upcoming_fraction` (0.5). `limits` are a 30 s request timeout, one retry, 180 s per source and a 900 s total budget. Samsung TV Plus US is experimental and runs only with `--experimental`. Its guide is a rolling window about 11 hours ahead, so it uses `refresh_hours: 3` and `min_future_hours: 6`.
+
+**Caching and failure handling.** A source is fetched only when its cache is older than `refresh_hours`. Fetches are conditional on ETag and Last-Modified. A download is parsed and health-checked before it replaces the cache, so a failed, malformed, empty or stale download keeps the last known good copy. The cached copy is re-checked on every run, and if it has gone stale the source is excluded rather than trusted. Network errors never stop the run. With no usable guide, the review playlist keeps every tvg-id unchanged. EPG problems can never remove a stream.
+
+**Guide health** is judged from programme times, not file dates:
+
+- `empty`: no channels or programmes.
+- `stale`: listings end before now plus `min_future_hours`, or fewer than `min_upcoming_fraction` of channels have a titled programme in the next 24 h.
+- `malformed`: gzip or XML errors.
+- `unavailable`: no download and no cache.
+
+In earlier research, WHALETVPLUS1 (0 of 139 channels listed) and TBNPLUS1 (1 of 17) would have been rejected as stale.
+
+**Placeholder schedules.** A channel is flagged when it has at least 12 programmes, at most 10% distinct (title, sub-title, description) entries, and at least half its programmes in runs of four or more identical entries. Cheddar (5% distinct, 60% in runs) and MTV Live (9%, 91%) qualify. Re-air blocks on NHL Network (40%, 30%), GSN (64%, 20%) and Big Ten (27%, 42%) do not. A placeholder never beats a real schedule for the same channel: `Nosey.us2` has a placeholder in TX, so the workflow selects `plex.tv.Nosey.plex` and proposes that mapping. Seven rows are placeholder-only and are reported as such.
+
+**Deduplication.** Each id appears once in the merged guide and takes its whole schedule from one source, the highest-priority guide with a real listing. Schedules are never interleaved, and duplicate programmes (same channel and start) are dropped. Distinct ids are never merged, so East/West, country and time-shifted channels stay separate.
+
+**Cross-guide tie-break.** Candidates that share an `identity()`, or that share a display name across guides with opaque ids (Samsung `USBA…`, Roku hashes), go to the highest-priority guide. This applies only when no two candidates differ in country tag or edition marker, and the usual review checks still run on the winner. This removed the five ambiguities Samsung caused before.
+
+**Stream origin.** Hosts that name a non-US playout region are recorded as `origin_region`. Examples are `samsung-au`, `samsunguk`, `rakuten-gb`, `-au.samsung.wurl.tv` and `…emea…`. 32 playlist entries have one. A mapping for such an entry is proposed only with a Confirmed validation. The report lists available schedules on these origins that have not been confirmed (20), and approved mappings on them (8: `AreWeThereYet.us@SD`, `DealorNoDeal.us@SD`, `FearFactor.us@US`, `MadeInHollywood.us@SD`, `PeopleAreAwesome.us@SD`, `TrueCrimeNow.us@SD`, `WipeoutXtra.us@SD`, `YuGiOh.us@SD`). Those eight are kept but should be revalidated.
+
+**Persistent mappings** in `epg-mappings.json` are revalidated on every run with the existing rules. Names, aliases, target, listings and method must still agree, and a Failed validation blocks approval. New candidates go to `report.json` under `proposed_mappings`, in the `epg-mappings.json` format. They are never written automatically.
+
+### Before and after
+
+Same guide files (TX and PLEX1 fetched 2026-12-19 15:26 UTC, Samsung US 15:27 UTC), listings for 2026-12-19, 465 distinct ids:
+
+| Run | Available | Ambiguous | Placeholder flagged | Confirmed | Approved mappings |
+|---|---:|---:|---:|---:|---:|
+| `37747e7`, TX + PLEX1 | 180 | 0 | — | 4 | 95 |
+| `37747e7`, TX + PLEX1 + Samsung | 202 | 5 | — | 4 | 95 |
+| Workflow, TX + PLEX1 | 180 | 0 | 7 | 4 | 95 |
+| Workflow, TX + PLEX1 + Samsung (`--experimental`) | 204 | 0 | 7 | 7 | 95 |
+
+The workflow changed one TX + PLEX1 row: `Nosey.us2` moved from its TX placeholder to the Plex schedule. With Samsung, the tie-break recovered `AntiquesRoadshowUK.us@SD` and `PowerNationTV.us@SD`.
+
+### Samsung TV Plus validation
+
+Samsung served 24 ids, net +24 against the same baseline, all display-name matches. Twelve were captured at 15:31 UTC, questionable mappings first. Records are in `epg-validation.json` (source `SAMSUNG_US`).
+
+| tvg-id | Listed | Observed | Result |
+|---|---|---|---|
+| `Localish.us@SD` | The Magnificent Mile Lights Festival | Chicago rooftop light-switch ceremony | Confirmed |
+| `NBCLXHome.us@HD` | Open House NYC | "Open House" on-screen branding | Confirmed |
+| `SamsungWildlife.us@SD` | Second Chance Pets | "Second Chance Pets" logo | Confirmed |
+| `Survivor.us@SD` | Survivor: Tubby Lunchbox | Survivor-branded footage; Samsung NZ origin | Likely |
+| `DryBarComedyPlus.us@SD` | Paul Morrissey (stand-up) | Stand-up set, performer not identified; Samsung AU origin | Likely |
+| `HollyWire.us@SD` | Celebrity Interviews | HollyWire celebrity question wheel | Likely |
+| `WorldPokerTour.us@US` | Professional Poker Tour | WPT table and graphics; generic listing title | Likely |
+| `Hungry.us@SD` | Pati's Mexican Table | Mexican food segment | Likely |
+| `OutsideTV.us@SD` | Race Across the World | Backpacker in a terminal | Likely |
+| `OuterSphere.us@SD` | Dinocroc vs. Supergator | Domestic interior, not identifying | Inconclusive |
+| `Clarity4K.us@SD` | Animal Empires | No playback (geo-blocked) | Inconclusive |
+| `CheddarNews.us@SD` | NYC Revealed | Consistent now, but failed at 15:02 against the same schedule | Inconclusive |
+
+None failed. **Recommendation:** keep Samsung TV Plus US as an opt-in source for now and propose its mappings one by one. Do not make it a default yet, for three reasons. Every match is name-only. Its guide only reaches about 11 hours ahead, so it needs refreshes at least every 3 hours. Two of the twelve sampled streams play AU and NZ feeds, where regional alignment is unproven. Promote it to default after Part 4 reporting tracks its freshness across several runs, or once a second capture at a programme boundary confirms the Likely rows. Adding it changes no playlist ids by itself, because only approved mappings are applied.
+
+### Limitations
+
+- The placeholder thresholds and origin patterns were tuned on this playlist and these guides.
+- Origin detection only covers hosts that name a region. A Rakuten host without one (`lds-timeline-rakuten`) is not flagged.
+- Validation uses single frames, and 25 pairs have been checked in total.
+- Part 3 external time was about 5.6 of the 15 minutes allowed.
+
 ## Regeneration and review
 
-Run from this directory with current guide files. Omit the second guide for a primary-only audit. Omit the date for today's UTC date.
+Prefer `python3 epg_refresh.py` (above). The manual audit below still works, run from this directory with current guide files. Omit the second guide for a primary-only audit. Omit the date for today's UTC date.
 
 ```sh
 python3 checker.py us-filtered-houston.m3u --epg-only \
