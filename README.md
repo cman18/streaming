@@ -1,5 +1,7 @@
 # Houston Streaming Playlist
 
+> AI agents: read [AGENTS.md](AGENTS.md) first.
+
 A curated extended M3U playlist centered on Houston-area local television, U.S. sports, and supporting news, weather, business, culture, and free ad-supported streaming channels.
 
 The main playlist is [`us-filtered-houston.m3u`](./us-filtered-houston.m3u). It can be opened by IPTV applications and media players that support extended M3U playlists and HLS streams.
@@ -49,6 +51,7 @@ Entries may include:
 | File | Purpose |
 | --- | --- |
 | `us-filtered-houston.m3u` | Primary channel playlist |
+| `AGENTS.md`, `docs/` | Instructions for AI agents, project map, history and open issues |
 | `checker.py` | Stream checker: probes every URL and drops dead entries; also applies reviewed EPG mappings |
 | `epg/` | EPG matching code, guide sources, mapping database, review decisions, playback validation records, tests and documentation |
 | `m3u8.m3u` | A separate 424-entry playlist uploaded through GitHub |
