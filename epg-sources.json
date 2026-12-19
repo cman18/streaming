@@ -1,0 +1,21 @@
+{
+  "about": "Guide sources for epg_refresh.py. List order is priority: earlier guides win ties between candidates that are the same channel. Priority never overrides identity or regional checks. Experimental sources run only with --experimental.",
+  "refresh_hours": 6,
+  "health": {
+    "min_future_hours": 12,
+    "min_upcoming_fraction": 0.5
+  },
+  "limits": {
+    "request_timeout": 30,
+    "retries": 1,
+    "per_source_seconds": 180,
+    "total_seconds": 900
+  },
+  "sources": [
+    {"name": "TX", "url": "https://vcicio.github.io/US-EPG/states/TX.xml.gz", "enabled": true},
+    {"name": "PLEX1", "url": "https://epgshare01.online/epgshare01/epg_ripper_PLEX1.xml.gz", "enabled": true},
+    {"name": "SAMSUNG_US", "url": "https://i.mjh.nz/SamsungTVPlus/us.xml.gz", "enabled": true, "experimental": true,
+     "refresh_hours": 3, "health": {"min_future_hours": 6},
+     "note": "Rolling guide about 11-18 hours ahead; refresh within that window. All matches are display-name only."}
+  ]
+}
