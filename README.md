@@ -6,6 +6,13 @@ A curated extended M3U playlist centered on Houston-area local television, U.S. 
 
 The main playlist is [`us-filtered-houston.m3u`](./us-filtered-houston.m3u). It can be opened by IPTV applications and media players that support extended M3U playlists and HLS streams.
 
+## How this project works
+
+- The playlist is hand-curated around Houston locals, US sports and free streaming channels.
+- Players read it straight from GitHub, so whatever is on `main` is live.
+- Everything is run by hand; nothing is scheduled.
+- Two files are production: `us-filtered-houston.m3u` and `epg/epg-mappings.json`. Changing either changes what players see, so changes need the owner's approval. The rules for working here are in [AGENTS.md](AGENTS.md).
+
 ## Use the playlist
 
 Add this URL to your compatible player:
@@ -18,7 +25,7 @@ You can also download the file and open it locally. The playlist header lists tw
 
 ## EPG workflow
 
-Guide matching, mapping review and the scheduled guide refresh live in [`epg/`](epg/). Full documentation, including approval, deployment and rollback, is in [`epg/EPG-REVIEW.md`](epg/EPG-REVIEW.md). Run commands from the repository root:
+Guide matching, mapping review and the guide refresh live in [`epg/`](epg/). Full documentation, including approval, deployment and rollback, is in [`epg/EPG-REVIEW.md`](epg/EPG-REVIEW.md). Run commands from the repository root:
 
 ```sh
 python3 epg/epg_refresh.py                 # refresh guides and write a review playlist and report to epg/review/
@@ -51,7 +58,7 @@ Entries may include:
 | File | Purpose |
 | --- | --- |
 | `us-filtered-houston.m3u` | Primary channel playlist |
-| `AGENTS.md`, `docs/` | Instructions for AI agents, project map, history and open issues |
+| `AGENTS.md`, `docs/` | Instructions for AI agents, project map, history and open issues; see [Documentation](#documentation) |
 | `checker.py` | Stream checker: probes every URL and drops dead entries; also applies reviewed EPG mappings |
 | `epg/` | EPG matching code, guide sources, mapping database, review decisions, playback validation records, tests and documentation |
 | `m3u8.m3u` | A separate 424-entry playlist uploaded through GitHub |
@@ -59,6 +66,17 @@ Entries may include:
 | `search/` | Stream research: plans, prompts, harvest results, the searched-sources ledger and the USA Network watchlist |
 
 Channels 570–593 are the round-2 sports block added on 2026-12-19 (24 channels; see [docs/HISTORY.md](docs/HISTORY.md)). Its EPG proposals live in `epg/epg-mapping-decisions.json`: UFC, Yahoo! Sports Network and DAZN Ringside are approved **and their tvg-ids are backfilled into the playlist**, so `epg_refresh.py` revalidates and applies them automatically; Cricket Gold is deferred pending regional evidence and remains the only decision keyed by channel number/name. `epg/tests/test_playlist.py` pins the playlist invariants: 494 entries, ascending unique `tvg-chno`, unique URLs.
+
+## Documentation
+
+| Document | Read it for |
+| --- | --- |
+| [AGENTS.md](AGENTS.md) | Rules for AI agents: what not to change, worktrees, common commands |
+| [docs/PROJECT-MAP.md](docs/PROJECT-MAP.md) | What every file and folder is for |
+| [docs/OPEN-ISSUES.md](docs/OPEN-ISSUES.md) | Known problems and pending decisions |
+| [docs/HISTORY.md](docs/HISTORY.md) | What changed, when and why, newest first |
+| [epg/EPG-REVIEW.md](epg/EPG-REVIEW.md) | EPG matching, review, approval, deployment and rollback |
+| [USA-FEED-TRACKING.md](USA-FEED-TRACKING.md) | USA Network feed numbering and status |
 
 ## Reliability notes
 
