@@ -12,7 +12,6 @@ Every file and folder, what it is for, and where its details live. Keep this cur
 | `checker.py` | active | General stream checker. Probes every URL, drops dead streams and renumbers. With `--epg` options it also reports guide coverage and applies reviewed EPG mappings. | Usage in its docstring; EPG use in [epg/EPG-REVIEW.md](../epg/EPG-REVIEW.md) |
 | `us-filtered-houston.m3u.dead.txt` | active | Dead-stream report from the last `checker.py` run. | — |
 | `m3u8.m3u` | reference | A separate 424-entry playlist uploaded through GitHub. Not linked from the main playlist. | — |
-| `m3u8_check.py` | reference | Earlier version of `checker.py` under its former name, without EPG support. | [USA-FEED-TRACKING.md](../USA-FEED-TRACKING.md) (rename note) |
 | `README.md` | active | Public description, player URL and contribution rules. | — |
 | `AGENTS.md`, `CLAUDE.md` | active | Instructions for AI agents. `CLAUDE.md` only imports `AGENTS.md`. | — |
 | `USA-FEED-TRACKING.md` | active | Permanent numbering and status history of USA Network feed candidates. Numbers are never reused. | itself |

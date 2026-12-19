@@ -2,6 +2,10 @@
 
 Newest first. One entry per piece of work: what changed, why, and the commit ids. Details belong in the linked topic documents.
 
+## 2026-12-19 · Removed obsolete `m3u8_check.py`
+
+- Deleted `m3u8_check.py`, the earlier EPG-less copy of `checker.py`; nothing imported it. Removed its rows from `README.md` and `docs/PROJECT-MAP.md`. It stays in git history. The note in `USA-FEED-TRACKING.md` about the old name is historical and was left as is.
+
 ## 2026-12-19 · EPG summary accounting and id-count reconciliation
 
 - `epg/epg.py`: an exact-method mapping whose target equals its own tvg-id is no longer rejected with `method is exact`, so such self-mappings can be approved. Other exact mappings are still refused.

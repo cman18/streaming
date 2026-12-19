@@ -55,7 +55,6 @@ Entries may include:
 | `checker.py` | Stream checker: probes every URL and drops dead entries; also applies reviewed EPG mappings |
 | `epg/` | EPG matching code, guide sources, mapping database, review decisions, playback validation records, tests and documentation |
 | `m3u8.m3u` | A separate 424-entry playlist uploaded through GitHub |
-| `m3u8_check.py` | Earlier version of `checker.py` under its former name, without EPG support |
 | `USA-FEED-TRACKING.md` | Permanent numbering and status history for USA Network candidates |
 | `search/` | Stream research: plans, prompts, harvest results, the searched-sources ledger and the USA Network watchlist |
 
