@@ -1,0 +1,141 @@
+{
+  "about": "Playback validation of tvg-id -> target pairs. Not a production file: it never changes the playlist. A record applies only while its target matches the current resolution. Classes: Confirmed = frame identifies the listed programme, or content changes at the listed boundary; Likely = consistent with the listing but not identifying; Inconclusive = slate, break or unidentifiable frame; Failed = frame shows a different programme than listed. Only Confirmed supports regional schedule compatibility for an untagged (Plex) target.",
+  "method": "One AVFoundation HLS frame per capture, compared with TX/PLEX1 listings downloaded 2026-12-18; no audio, no simultaneous reference stream.",
+  "channels": {
+    "Bounce.TV.us2": {
+      "status": "Confirmed",
+      "target": "Bounce.TV.us2",
+      "guide": "The Bernie Mac Show (15:00-15:30)",
+      "observed": "Bernie Mac Show scene, Bounce bug",
+      "captured": [
+        "2026-12-19T15:02Z"
+      ]
+    },
+    "Bloomberg.HD.us2": {
+      "status": "Confirmed",
+      "target": "Bloomberg.HD.us2",
+      "guide": "Bloomberg Wall Street Week (15:00-16:00)",
+      "observed": "Wall St Week set and lower-third",
+      "captured": [
+        "2026-12-19T15:02Z"
+      ]
+    },
+    "KHOU-DT.us_locals1": {
+      "status": "Confirmed",
+      "target": "KHOU-DT.us_locals1",
+      "guide": "KHOU 11 Morning News Sat (15:00-16:00)",
+      "observed": "KHOU 11 newscast, on-screen clock 9:01 CST",
+      "captured": [
+        "2026-12-19T15:02Z"
+      ]
+    },
+    "RealWild.uk@SD": {
+      "status": "Confirmed",
+      "target": "plex.tv.Real.Wild.plex",
+      "guide": "Wild Australasia: Desert Heart (to 15:10), then Southern Seas (from 15:10)",
+      "observed": "15:02 outback river-delta aerials; 15:11 coral reef",
+      "captured": [
+        "2026-12-19T15:02Z",
+        "2026-12-19T15:11Z"
+      ],
+      "regional_schedule": "supported",
+      "note": "Stream is a Samsung AU origin; content changed with the US Plex listing boundary within 2 minutes."
+    },
+    "FoxWeather.us@SD": {
+      "status": "Likely",
+      "target": "plex.tv.FOX.Weather.plex",
+      "guide": "Weather Command Weekend (11:00-17:00)",
+      "observed": "Live FOX Weather coverage, 10:01A ET clock; no programme title shown",
+      "captured": [
+        "2026-12-19T15:02Z"
+      ]
+    },
+    "AMCenEspanol.us@SD": {
+      "status": "Likely",
+      "target": "plex.tv.AMC.en.Español.plex",
+      "guide": "The Walking Dead: Monstruos (14:23-15:12)",
+      "observed": "Walking Dead-style scene; episode not identifiable",
+      "captured": [
+        "2026-12-19T15:02Z"
+      ]
+    },
+    "XITEClassicCountry.nl@SD": {
+      "status": "Likely",
+      "target": "plex.tv.XITE.Classic.Country.plex",
+      "guide": "Country Gems All Day (13:00-17:00)",
+      "observed": "XITE-branded country music video",
+      "captured": [
+        "2026-12-19T15:02Z"
+      ],
+      "regional_schedule": "unverified",
+      "note": "Block listing is generic; a single frame cannot test regional schedule alignment."
+    },
+    "HistoryHit.uk@SD": {
+      "status": "Likely",
+      "target": "plex.tv.History.Hit.plex",
+      "guide": "Nazi Collaborators: The Arajs Kommando (14:59-16:01)",
+      "observed": "1940s black-and-white archive portrait",
+      "captured": [
+        "2026-12-19T15:02Z"
+      ],
+      "regional_schedule": "unverified",
+      "note": "Stream is a Rakuten origin; content consistent but not identifying."
+    },
+    "TheGrahamNortonShow.uk@SD": {
+      "status": "Likely",
+      "target": "plex.tv.The.Graham.Norton.Show.plex",
+      "guide": "The Graham Norton Show S20E9 (14:30-15:13)",
+      "observed": "15:02 Graham Norton on set; 15:11 show-branded break bumper",
+      "captured": [
+        "2026-12-19T15:02Z",
+        "2026-12-19T15:11Z"
+      ],
+      "regional_schedule": "unverified",
+      "note": "Stream is a Rakuten GB origin; guest and episode not visible."
+    },
+    "DontTellTheBride.uk@SD": {
+      "status": "Inconclusive",
+      "target": "plex.tv.Don`t.Tell.The.Bride.plex",
+      "guide": "Don't Tell the Bride UK (14:08-15:04, then 15:04-16:00)",
+      "observed": "15:02 'Be right back' slate; 15:11 unidentifiable scene",
+      "captured": [
+        "2026-12-19T15:02Z",
+        "2026-12-19T15:11Z"
+      ],
+      "regional_schedule": "unverified",
+      "note": "Stream is a Samsung AU origin."
+    },
+    "HallmarkMoviesMore.us@SD": {
+      "status": "Inconclusive",
+      "target": "plex.tv.Hallmark.Movies.&.More.plex",
+      "guide": "Memories of Christmas (to 15:07), then Signed, Sealed, Delivered for Christmas",
+      "observed": "Office scenes in both frames, Hallmark Movies & More bug; title not identifiable",
+      "captured": [
+        "2026-12-19T15:02Z",
+        "2026-12-19T15:11Z"
+      ]
+    },
+    "MediasetItalia.it@USA": {
+      "status": "Failed",
+      "target": "Mediaset.Italia.us2",
+      "guide": "Beautiful (14:51-15:13)",
+      "observed": "15:02 remote video-call segment (Forum-style); 15:11 news studio, caption on UK House of Lords",
+      "captured": [
+        "2026-12-19T15:02Z",
+        "2026-12-19T15:11Z"
+      ],
+      "note": "Channel identity correct; listing does not match the programme airing. Offset or US-feed schedule differs."
+    },
+    "CheddarNews.us@SD": {
+      "status": "Failed",
+      "target": "Cheddar.us2",
+      "guide": "NYC Revealed (15:00-15:30; same title repeated 10:00-17:30)",
+      "observed": "15:02 'DN Weekly' defence segment; 15:11 dark transition frame",
+      "captured": [
+        "2026-12-19T15:02Z",
+        "2026-12-19T15:11Z"
+      ],
+      "note": "Both guides carry the same placeholder schedule; prefix candidate only."
+    }
+  }
+}

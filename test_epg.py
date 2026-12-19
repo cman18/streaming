@@ -24,7 +24,13 @@ class Coverage(unittest.TestCase):
         <display-name>FIFA+</display-name></channel><channel id="plex.tv.ACCDN.plex">
         <display-name>ACCDN</display-name></channel><channel id="plex.tv.Powernation.plex">
         <display-name>PowerNation</display-name></channel></tv>"""), "20261218")
+        # A foreign feed against an untagged (Plex) id has an unknown region:
+        # review until playback confirms the schedule, then normalized.
         row = resolve("FIFAPlus.uk@UnitedStates", {"FIFA Plus"}, guide)
+        self.assertEqual(row["method"], "review")
+        self.assertNotIn("target", row)
+        row = resolve("FIFAPlus.uk@UnitedStates", {"FIFA Plus"}, guide,
+                      compatible={"FIFAPlus.uk@UnitedStates"})
         self.assertEqual(row["method"], "normalized")
         self.assertEqual(row["target"], "plex.tv.FIFA+.plex")
         # One name match is a decision, not a collision.
@@ -81,3 +87,53 @@ class Coverage(unittest.TestCase):
         row, = evaluate(channels, {"primary": primary, "alt": alt}, {}).values()
         self.assertTrue(row["alternative"])
         self.assertEqual(row["target"], "123")
+
+
+def guide_of(*ids):
+    xml = "".join(f'<channel id="{c}"><display-name>{n}</display-name></channel>' for c, n in ids)
+    return scan(io.BytesIO(f"<tv>{xml}</tv>".encode()), "20261218")
+
+
+class Rules(unittest.TestCase):
+    def test_edition_feed_never_auto_targets_national(self):
+        g = guide_of(("Bravo.HD.us2", "Bravo HD"))
+        row = resolve("Bravo.us@East", {"Bravo"}, g)
+        self.assertEqual(row["method"], "review")
+        self.assertEqual(row["candidates"], ["Bravo.HD.us2"])
+        self.assertNotIn("target", row)
+        # A matching edition id is a normal match.
+        g = guide_of(("Bravo.East.us2", "Bravo East"))
+        self.assertEqual(resolve("Bravo.us@East", {"Bravo"}, g)["method"], "normalized")
+
+    def test_foreign_feed_against_other_country_id(self):
+        g = guide_of(("ESPN.HD.us2", "ESPN HD"))
+        self.assertEqual(resolve("ESPN-BR.br", {"ESPN Brasil"}, g)["method"], "review")
+        g = guide_of(("CRIME.+.INVESTIGATION.de", "Crime + Investigation"))
+        self.assertEqual(resolve("CrimePlusInvestigation.us@SD", {"Crime + Investigation"}, g)["method"], "review")
+
+    def test_us_distribution_qualifier_with_us_tagged_target(self):
+        g = guide_of(("Mediaset.Italia.us2", "Mediaset Italia"))
+        row = resolve("MediasetItalia.it@USA", {"Mediaset Italia"}, g)
+        self.assertEqual(row["method"], "normalized")
+
+    def test_untagged_target_is_unknown_region(self):
+        g = guide_of(("plex.tv.Real.Wild.plex", "Real Wild"))
+        self.assertEqual(resolve("RealWild.uk@SD", {"Real Wild"}, g)["method"], "review")
+        self.assertEqual(resolve("RealWild.uk@SD", {"Real Wild"}, g,
+                                 compatible={"RealWild.uk@SD"})["method"], "normalized")
+
+    def test_primary_tie_break_never_upgrades(self):
+        g = guide_of(("Cheddar.us2", "Cheddar"), ("plex.tv.Cheddar.plex", "Cheddar"))
+        row = resolve("CheddarNews.us@SD", {"Cheddar News"}, g, prefer={"Cheddar.us2"})
+        self.assertEqual(row["method"], "prefix")
+        self.assertEqual(row["candidates"], ["Cheddar.us2"])
+        self.assertNotIn("target", row)
+        # Without a preference the two guides stay ambiguous.
+        self.assertEqual(resolve("CheddarNews.us@SD", {"Cheddar News"}, g)["method"], "ambiguous")
+
+    def test_validation_status_is_pair_specific(self):
+        from epg import validation_status
+        v = {"A.us@SD": {"status": "Confirmed", "target": "A.us2"}}
+        self.assertEqual(validation_status("A.us@SD", "A.us2", v), "Confirmed")
+        self.assertEqual(validation_status("A.us@SD", "B.us2", v), "Unverified")
+        self.assertEqual(validation_status("Z.us@SD", "A.us2", v), "Unverified")

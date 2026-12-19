@@ -217,12 +217,14 @@ def report_epg(paths, entries, map_out, apply_map, day):
             missing.append(name_of(h))
 
     mappings = json.loads(Path(__file__).with_name("epg-mappings.json").read_text())
+    vpath = Path(__file__).with_name("epg-validation.json")
+    validations = json.loads(vpath.read_text())["channels"] if vpath.exists() else {}
     guides = {path: epg.read(path, day) for path in paths}
     for path, g in guides.items():
         print(f"{path}: {len(g.names)} channels, {g.total} programmes, "
               f"{len(g.names.keys() & g.listed.keys())} with listings on {day}")
     no_id = []
-    rows = epg.evaluate(channels, guides, mappings, missing, no_id)
+    rows = epg.evaluate(channels, guides, mappings, missing, no_id, validations)
     counts = Counter(r["method"] for r in rows.values())
     total = len(rows)
     listed = sum(r["listed"] for r in rows.values())
@@ -232,7 +234,13 @@ def report_epg(paths, entries, map_out, apply_map, day):
     print("exact IDs before fallback:", len(channels.keys() & next(iter(guides.values())).names.keys()))
     print("alternative with listings:", sum(r["alternative"] for r in rows.values()))
     print("matched without listings:", sum('target' in r and not r["listed"] for r in rows.values()))
-    print(f"effective coverage: {listed}/{total} ({100 * listed / (total or 1):.2f}%)")
+    print(f"effective coverage (programme available): {listed}/{total} ({100 * listed / (total or 1):.2f}%)")
+    # Availability is not accuracy: split listed targets by playback validation.
+    verified = Counter(r["validation"] for r in rows.values() if r["listed"])
+    print("  playback validation of available targets:",
+          ", ".join(f"{k} {verified[k]}" for k in (*epg.VALIDATION, "Unverified")))
+    print(f"verified accuracy (Confirmed): {verified['Confirmed']}/{total} "
+          f"({100 * verified['Confirmed'] / (total or 1):.2f}%)")
     approved = {t: r["target"] for t, r in rows.items() if r.get("approved")}
     print(f"revalidated mappings: {len(approved)}")
     if map_out:

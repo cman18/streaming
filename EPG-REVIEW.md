@@ -21,26 +21,96 @@ TX has 5,541 definitions with dated listings. Merged has listings for 5,546 of 5
 
 ## What to review
 
-- HLN now resolves to HLN.HD.us2. Xplore, CBS Sports Golazo Network and Mediaset Italia USA have display evidence for former prefix guesses. Plex adds FOX Weather, PBS Nature and 24 Hour Free Movies.
-- Keep KBPX-LD 46.5 separate from the station's main feed. UniMás Mountain needs timezone evidence. MovieSphere has two primary prefix candidates and a specific Plex name.
+- HLN now resolves to HLN.HD.us2. Xplore and CBS Sports Golazo Network have display evidence for former prefix guesses. Mediaset Italia USA is now a normalized match: its `@USA` qualifier marks the US distribution, so the `.it` tag does not block `Mediaset.Italia.us2`. Plex adds FOX Weather, PBS Nature and 24 Hour Free Movies.
+- Keep KBPX-LD 46.5 separate from the station's main feed. UniMás Mountain needs timezone evidence and is now `review` against `UniMas.us2` rather than a prefix guess. MovieSphere has two primary prefix candidates and a specific Plex name.
+- Edition feeds are offered but never auto-targeted. `TNT-East.us`, `TNT-West.us`, `Bravo.us@East`, `IONTV.us@East`, `IONPlus.us@East`, `Heartland.us@Eastern` and `ShowtimeFamilyZone.us@East` resolve to the national id as `review`. A national schedule runs on Eastern time, so it can be adopted for an East feed only after timing is checked. `E.us@East`, `PBS.us@East`, `NBCUniverso.us@East`, `NTDTV.us@West`, `ToonamiAftermath.us@East` and `Placid.us@EastHD` remain unmatched because of naming (`E!.Entertainment.Television.HD.us2`, `UNIVERSO.HD.us2`), not because of the qualifier.
+- `ESPN-BR.br` used to auto-target `ESPN.HD.us2`. That is ESPN Brasil matched to US ESPN, a different channel. A foreign country tag now forces `review` when the target carries a different country tag. US-distribution qualifiers (`@US`, `@USA`, `@UnitedStates`) are exempt only against a US-tagged target. Untagged Plex targets are handled under Playback validation.
+- `BloombergTV.us@LiveEvent` and `@PoliticsLiveEvent` are event feeds. Neither `Bloomberg.HD.us2` (US dayparting: Surveillance, Open Interest) nor `plex.tv.Bloomberg.TV.plex` (international: The China Show, Horizons Middle East & Africa) is the feed. They are now `review`, not ambiguous. Those two Bloomberg ids are different schedules, not aliases.
+- `Circle.us@SD` resolves only by prefix to Circle Country. The playlist logo is the Circle Network mark. Confirm by content before adopting the Circle Country schedule. `CheddarNews.us@SD` resolves by prefix to the primary guide's Cheddar id.
+- Do not use fuzzy name similarity to recover unmatched ids. In the spot-check, every candidate in the 0.67-similarity band was the wrong channel: `TVSQuizShowNetwork.us@SD` to `Impossible.-.Quiz.Show.plex`, `TBNPacific.us@SD` to `USA.Network.HD.(Pacific).us2`, `StarChannelInternational.gr@HD` to Lone Star, `Survivor.us@SD` to Designated Survivor.
 - Check exact IDs too. Channel One points at TV ONE HD, and NFL Channel and MLB Channel carry network IDs. An exact key with a schedule does not prove stream identity. Compare content and timing before adoption, especially across FAST platforms. No playback or simultaneous schedule comparison was performed.
 - Unmatched means no candidate under these rules. Other spellings, callsigns and schedules may exist. Dates are feed-local strings, not a rolling 24-hour availability test.
+
+## Playback validation · 19 December 2026
+
+Until this check, no playback had been compared with listings. Thirteen channels were sampled by risk: exact TX ids, normalized Plex ids, foreign feeds that matched untagged Plex ids, the newly promoted Mediaset row and the Cheddar tie-break. One HLS frame per channel was captured at 15:02 UTC and a second at 15:11 UTC for six channels, straddling listed programme changes. Records are in `epg-validation.json`; frames were not kept.
+
+| tvg-id | Mapping | Listed | Observed | Result |
+|---|---|---|---|---|
+| `Bounce.TV.us2` | exact | The Bernie Mac Show | Bernie Mac Show scene, Bounce bug | Confirmed |
+| `Bloomberg.HD.us2` | exact | Bloomberg Wall Street Week | Wall St Week set and lower-third | Confirmed |
+| `KHOU-DT.us_locals1` | exact | KHOU 11 Morning News Sat | KHOU newscast, clock 9:01 CST | Confirmed |
+| `RealWild.uk@SD` | Plex | Desert Heart to 15:10, then Southern Seas | Outback aerials at 15:02, coral reef at 15:11 | Confirmed, regional schedule supported |
+| `FoxWeather.us@SD` | Plex | Weather Command Weekend | Live FOX Weather, 10:01A ET; no title on screen | Likely |
+| `AMCenEspanol.us@SD` | Plex | The Walking Dead | Walking Dead-style scene | Likely |
+| `XITEClassicCountry.nl@SD` | Plex | Country Gems All Day | XITE country music video | Likely |
+| `HistoryHit.uk@SD` | Plex | Nazi Collaborators | 1940s archive portrait | Likely |
+| `TheGrahamNortonShow.uk@SD` | Plex | Graham Norton S20E9 | Graham Norton on set, then show break bumper | Likely |
+| `DontTellTheBride.uk@SD` | Plex | Don't Tell the Bride UK | Break slate, then an unidentifiable scene | Inconclusive |
+| `HallmarkMoviesMore.us@SD` | Plex | Memories of Christmas, then Signed, Sealed, Delivered for Christmas | Office scenes, title not identifiable | Inconclusive |
+| `MediasetItalia.it@USA` | normalized TX | Beautiful (14:51-15:13) | Video-call segment, then a news studio | Failed: right channel, wrong listing |
+| `CheddarNews.us@SD` | prefix TX | NYC Revealed, repeated 10:00-17:30 | Defense News segment, then a dark frame | Failed: placeholder schedule |
+
+Classes: **Confirmed** means the frame identifies the listed programme, or content changes at the listed boundary. **Likely** means consistent but not identifying. **Inconclusive** means a slate, a break or an unidentifiable frame. **Failed** means a different programme from the listing. Coverage reports now separate *programme available* (a listed target exists) from *verified accuracy* (Confirmed). On 2026-12-18 data: 180 of 465 ids available, 4 Confirmed.
+
+Limitations: single frames, no audio, no reference stream and no title-card OCR. Times were compared against listings downloaded on 18 December. The sample is 13 of 465 ids, so it bounds no error rate. Genre-consistent frames are Likely at best. One capture tool (AVFoundation) was used, because no ffmpeg was installed. External validation took about 11.5 of the 15 minutes allowed.
+
+Findings that changed rules:
+
+- **Untagged targets have an unknown region.** PLEX1 is the US Plex lineup, but several feeds that matched it play other regions. `RealWild` and `DontTellTheBride` come from Samsung AU origins, `TheGrahamNortonShow` from Rakuten GB, and `LovePets.ca@US` from Samsung EMEA despite its `@US` qualifier. A foreign-tagged tvg-id matched to an untagged id is now `review`, even with a US qualifier. It is promoted only when its validation record is Confirmed for that target. Nine rows moved from `normalized` to `review`, and `RealWild.uk@SD` returned on Confirmed evidence.
+- **A Failed validation blocks mapping approval.** `MediasetItalia.it@USA` keeps its target for diagnostics, but `--apply-epg-map` no longer writes it. Revalidated mappings went from 96 to 95.
+- **The Cheddar tie-break is moot.** Both guides list the same placeholder schedule, and it did not match playback.
+- **A US feed matched to a foreign-tagged id is `review`.** Part 2 found `CrimePlusInvestigation.us@SD` auto-targeting the German `CRIME.+.INVESTIGATION.de`.
+- **Edition qualifiers with a matching edition id are normal matches.** Previously any `@East` qualifier forced `review`, even against an East id.
+
+## Coverage gaps and candidate sources · 19 December 2026
+
+Baseline for this section: TX + PLEX1 with the rules above, listings starting 2026-12-19, giving 178 of 465 ids available. 245 ids are unmatched and 41 more are weak (prefix or review, no target). Three entries have no tvg-id.
+
+Unmatched ids are mostly long-tail independents, not major FAST channels. By stream host, the largest groups are 40 bozztv restreams, 13 direct CloudFront streams and 12 direct Akamai streams. Next come 11 30A-TV and 4 TripSmarter local-tourism feeds, 9 Publica, 6 VegasPlus and 6 Wowza, then 8 Samsung TV Plus and 7 other Amagi FAST streams. By group, the largest are General (39), Sports (31), Undefined (23), News (22), Entertainment (21), Classic (12), Music (11) and Legislative (8). By region, 213 carry `.us` and about 25 are foreign. The foreign ones include nine LatAm ESPN/TNT ids, three DAZN, and one each from Brazil, Germany, Spain, Austria, Armenia, India, Lebanon, Russia, Italy, Greece and Haiti. Families: ESPN LatAm/Brasil (8), Beach TV (4), DAZN (3), News of the World (3), TNT LatAm (3).
+
+Sources were evaluated under the limits in `prompt2.md`: 30 s per request, one retry, 3 minutes per source, 15 minutes total. Downloading took about 1 minute. Each was measured for listings starting 2026-12-19 and combined with TX + PLEX1:
+
+| Source | Channels with listings | Gained | Lost to ambiguity | Note |
+|---|---:|---:|---:|---|
+| i.mjh.nz Samsung TV Plus US | 592 / 593 | +24 | -2 | All gains are display-name matches; ids are opaque |
+| i.mjh.nz Roku | 744 / 745 | +15 | -2 | Mostly overlaps Samsung |
+| i.mjh.nz Pluto TV US | 466 / 466 | +10 | -2 | Mostly overlaps Samsung |
+| EPGShare DE1 | 251 / 266 | +1 | 0 | The gain was a wrong channel (German C+I); now rejected |
+| EPGShare RAKUTEN1, AMCCHANNELS1, PEACOCK1, AR1, MX1, BR1 | listed | 0 | 0 | No matching ids or names |
+| EPGShare TBNPLUS1 | 1 / 17 | 0 | 0 | Nearly stale |
+| EPGShare WHALETVPLUS1 | 0 / 139 | 0 | -7 | Stale; definitions without listings create ambiguity |
+| i.mjh.nz Stirr | — | — | — | HTTP 404 |
+
+Combined: TX + PLEX1 + Samsung gives 200 (43.0%). Adding Roku gives 197, and adding Pluto as well gives 190. Their opaque ids give each guide's copy of a channel a different `identity()`, so the primary-guide tie-break cannot apply and shared names become ambiguous. `AntiquesRoadshowUK.us@SD` and `PowerNationTV.us@SD` are lost this way in every combination.
+
+Conclusions:
+
+- Samsung TV Plus US is the only supplement worth adding now. It adds 24 ids with net +22. All of its gains are name-only `display` matches and none has been playback-validated, so they count as available, not verified.
+- Do not stack FAST guides until source priority can break ties between candidates with equal names across guides, not only equal identities. That belongs in the workflow part (source priority).
+- Reject stale guides automatically. A guide whose definitions have no listings for the day only creates ambiguity.
+- About 220 ids have no public XMLTV source under these limits. They are local, legislative, restream and foreign feeds. Leaving them unmapped is the honest state, so coverage near 43% is the realistic ceiling for this playlist without per-channel guide work.
+- These results are partial. Only candidates from EPGShare and i.mjh.nz were tried. Each was tested once, on one day's listings, and none was checked against playback.
 
 ## Decisions
 
 Resolution semantics live in the `resolve()` docstring in `epg.py`: `exact` (the tvg-id is a channel in the guide) > `normalized` (tvg-id matches after platform, quality and country tags are stripped) > `display` (name-only match that also shares a prefix with the tvg-id, so both kinds of evidence agree and the row gets a `target`) > `prefix` > `review` (one plausible candidate but a qualifier, country or edition disagrees) > `ambiguous` > `unmatched`. Identity evidence outranks name evidence, which is why `normalized` and `display` auto-target while `review` and `prefix` only list candidates for a human.
 
-Current per-entry coverage, 470 `#EXTINF` entries against TX + PLEX1 for 2026-12-18:
+Current per-entry coverage, 470 `#EXTINF` entries against TX + PLEX1 for 2026-12-18 (TX primary, with `epg-validation.json`). 180 of 465 distinct ids have an available programme (38.71%); 4 are playback-Confirmed:
 
 | Verdict | Unmatched | Normalized | Exact | Prefix | Review | Display | Ambiguous | No tvg-id |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| Entries | 247 | 114 | 69 | 16 | 9 | 8 | 4 | 3 |
+| Entries | 245 | 108 | 69 | 17 | 23 | 5 | 0 | 3 |
 
 The old "376 unresolved" figure counted input IDs against the original checker, before the PLEX1 guide and before `identity()`/`fold()` existed. It is not comparable to the table above: 470 entries now include the 880-feed canonical set trimmed to the playlist. `us-filtered-houston.m3u` carries 470 entries; the 880 figure is the count of live streams tracked in `feed-review-tables.md`, not the playlist size.
 
 Channels deliberately left without a `tvg-id`: TVRI Sport, World of Freesports and Trace Sport Stars. No guide defines them — TRACE only exists as `plex.tv.TRACE.Brazuca.plex`, `plex.tv.TRACE.Latina.plex` and `plex.tv.TRACE.Urban.plex`, and neither guide carries TVRI or Freesports names. A wrong id would schedule the wrong listings, so a blank tvg-id is the honest state.
 
-The four ambiguous rows are `BloombergTV.us@LiveEvent`, `BloombergTV.us@PoliticsLiveEvent`, `CheddarNews.us@SD` and `Circle.us@SD`; each has both a native `*.us2` id and a `plex.tv.*` id in the merged guide. They stay ambiguous until the player's guide set is fixed, since the preferred id depends on which guide is loaded.
+Ties go to the primary guide. When every candidate has the same `identity()`, meaning one channel is defined by several guides, the primary guide's id is kept and the normal checks run on it. Guide order is the order of `--epg` arguments. A tie-break never upgrades the verdict. A prefix tie stays `prefix` and an edition or qualifier mismatch stays `review`. Candidates with different identities are still `ambiguous`. No rows are ambiguous now.
+
+`identity()` drops every `@` qualifier and every two-letter country suffix. Edition qualifiers (`@East`, `@EastHD`, `@Eastern`, `@West`, `@Mountain`, `@Pacific`) remain as a trailing marker, so `Bravo.us@East` becomes `bravoeast`. If the guide has no matching edition id, the national id is offered and the edition check forces `review`. Non-plain qualifiers such as `@LiveEvent`, `@EN` and `@America` are not part of identity, but they still force `review`.
+
+Deliberately unmapped and matching nothing in either guide: `ETVTelugu.in@USA`, `Armenia1.am@America`, `TNT-LatAm`, `ESPN-LatAm-CO` and `DAZN-Combat`. They keep their original ids. Hyphenated `-LatAm` ids are tagged `latam` for the country check, so a future US match goes to `review` instead of auto-targeting. Same reasoning as above: a wrong id is worse than none.
 
 ## Regeneration and review
 
