@@ -23,7 +23,7 @@ Every file and folder, what it is for, and where its details live. Keep this cur
 | `searched-sources.md` | active | Ledger of sources already searched. Research prompts read it first, skip what is listed, and append new sources. |
 | `plan.md` | active | Brief for the sports channel and feed discovery research. |
 | `prompt.md` | active | Concise research prompt: points at a channel selection file (default `channels/channel01.md`), carries one editable time budget plus a hard fetch-count stop, and keeps the ledger rule and mandatory M3U output format. |
-| `channels/` | active | Channel selection files (`channel01.md`, …). Each lists the networks one research run should hunt for; `channel01.md` is USA Network. Pick one per run and name it in the prompt. |
+| `channels/` | active | Channel selection files (`channel01.md`, …). Each lists the networks one research run should hunt for; `channel01.md` is USA Network, `channel02.md` is the original sports line-up (ESPN, FOX Sports, NBCSN, DAZN, CBS Sports, Sky Sports, HLN, TNT Sports). Pick one per run and name it in the prompt. |
 | `run.sh` | active | Runner: bundles `prompt.md` with a channel selection file (default `channel01`) and copies the combined prompt to the clipboard. Usage: `./search/run.sh [channel0X]`. |
 | `prompt-remote-upload.md` | reference | Variant of `prompt.md` uploaded separately through GitHub, kept when the two were merged. |
 | `prompt2.md`–`prompt4.md` | reference | Earlier sports-feed search prompts. |
