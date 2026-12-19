@@ -6,6 +6,7 @@ import re
 import unicodedata
 import urllib.request
 import xml.etree.ElementTree as ET
+from datetime import datetime, timedelta
 
 # Qualifiers that carry no edition evidence of their own.
 PLAIN = ('hd', 'sd', 'uhd', 'us', 'usa', 'unitedstates')
@@ -75,6 +76,12 @@ class Guide:
         self.aliases = defaultdict(set)
         self.listed = defaultdict(int)
         self.total = 0
+        # Channels whose schedule is a placeholder (see PLACEHOLDER_*).
+        self.placeholder = set()
+        # Health evidence (see guides.health()): programme time span and the
+        # channels with a titled programme overlapping [now, now + 24 h).
+        self.first = self.last = None
+        self.upcoming = set()
 
     def add(self, cid, names):
         self.names[cid].update(names)
@@ -85,8 +92,30 @@ class Guide:
                 self.aliases[key(name)].add(cid)
 
 
-def scan(stream, day):
+# A placeholder schedule carries no programme information: few distinct
+# entries, and most programmes inside long runs of identical entries. Cheddar
+# (5% distinct, 60% in runs) and MTV Live (9%, 91%) qualify; re-air blocks on
+# NHL Network (40%, 30%) or GSN (64%, 20%) do not. Measured 2026-12-19.
+PLACEHOLDER_DISTINCT = 0.10
+PLACEHOLDER_IN_RUNS = 0.50
+PLACEHOLDER_RUN = 4
+PLACEHOLDER_MIN = 12   # too few programmes to judge below this
+
+
+def when(stamp):
+    """XMLTV time ('20261219150000 +0000') as an aware datetime, or None."""
+    try:
+        stamp = stamp.strip()
+        return datetime.strptime(stamp[:14] + (stamp[14:].strip() or '+0000'), '%Y%m%d%H%M%S%z')
+    except (ValueError, AttributeError):
+        return None
+
+
+def scan(stream, day, now=None):
     guide = Guide()
+    horizon = now + timedelta(hours=24) if now else None
+    # Per channel: [programmes, distinct entries, last entry, run, in long runs]
+    runs = {}
     events = ET.iterparse(stream, events=('start', 'end'))
     _, root = next(events)
     for event, elem in events:
@@ -96,25 +125,44 @@ def scan(stream, day):
             guide.add(elem.attrib['id'], [n.text.strip() for n in elem.findall('display-name') if n.text])
         elif elem.tag == 'programme':
             guide.total += 1
+            cid = elem.get('channel')
             start = elem.get('start', '')
-            if start[:8] == day and any((t.text or '').strip() for t in elem.findall('title')):
-                guide.listed[elem.get('channel')] += 1
+            title = (elem.findtext('title') or '').strip()
+            if start[:8] == day and title:
+                guide.listed[cid] += 1
+            this = hash((title, (elem.findtext('sub-title') or '').strip(), (elem.findtext('desc') or '').strip()))
+            st = runs.setdefault(cid, [0, set(), None, 0, 0])
+            st[0] += 1
+            st[1].add(this)
+            st[3] = st[3] + 1 if this == st[2] else 1
+            st[2] = this
+            # Count a run once it reaches PLACEHOLDER_RUN, then each extra entry.
+            st[4] += PLACEHOLDER_RUN if st[3] == PLACEHOLDER_RUN else 1 if st[3] > PLACEHOLDER_RUN else 0
+            a, b = when(start), when(elem.get('stop', ''))
+            if a and b:
+                guide.first = min(guide.first or a, a)
+                guide.last = max(guide.last or b, b)
+                if now and title and a < horizon and b > now:
+                    guide.upcoming.add(cid)
         else:
             continue
         root.clear()
+    for cid, (n, distinct, _, _, in_runs) in runs.items():
+        if n >= PLACEHOLDER_MIN and len(distinct) <= PLACEHOLDER_DISTINCT * n and in_runs >= PLACEHOLDER_IN_RUNS * n:
+            guide.placeholder.add(cid)
     return guide
 
 
-def read(path, day):
+def read(path, day, now=None):
     with (urllib.request.urlopen(path, timeout=120) if '://' in path else open(path, 'rb')) as src:
         with io.BufferedReader(src) as buf:
             if buf.peek(2).startswith(b'\x1f\x8b'):
                 with gzip.GzipFile(fileobj=buf) as data:
-                    return scan(data, day)
-            return scan(buf, day)
+                    return scan(data, day, now)
+            return scan(buf, day, now)
 
 
-def resolve(tid, names, guide, prefer=(), compatible=()):
+def resolve(tid, names, guide, prefer=(), compatible=(), rank=None):
     """Separate identity evidence from listing availability and write approval.
 
     Resolution is strongest-first, and each verdict says what the evidence was:
@@ -137,20 +185,42 @@ def resolve(tid, names, guide, prefer=(), compatible=()):
                    (the same channel defined by several guides) and exactly one
                    is in `prefer` (the primary guide's ids), that one is kept
                    and the usual checks run on it, so a tie-break can still end
-                   in `review` or `prefix`.
+                   in `review` or `prefix`. The same applies when the candidates
+                   come from different guides with opaque ids but share a
+                   display name (`plex.tv.Antiques.Roadshow.UK.plex` and a
+                   Samsung id both named "Antiques Roadshow UK"): `rank` (guide
+                   priority) picks one, but only if no two candidates disagree
+                   on country tag or edition. Priority never overrides identity
+                   or region.
       unmatched    nothing to go on.
 
     Identity evidence outranks name evidence (editions change more often than
     display names), which is why `ids or aliases` wins and why `display` and
     `normalized` share the auto-target branch while `review` does not.
     """
+    order = rank if rank is not None else {c: 0 for c in prefer}
+
+    def marker(cid):
+        """Edition marker in a candidate's id or display names, '' if none."""
+        for k in (identity(cid), *(key(n) for n in guide.names.get(cid, ()))):
+            for m in EDITION:
+                if k.endswith(m) and len(k) > len(m):
+                    return m
+        return ''
+
     def narrow(hits):
-        """Primary-guide tie-break for one channel defined by several guides."""
-        if len(hits) > 1 and len({identity(c) for c in hits}) == 1:
-            preferred = hits & set(prefer)
-            if len(preferred) == 1:
-                return preferred
-        return hits
+        """Guide-priority tie-break for one channel defined by several guides."""
+        if len(hits) < 2 or not order:
+            return hits
+        same_id = len({identity(c) for c in hits}) == 1
+        named = [{key(n) for n in guide.names.get(c, ())} - {''} for c in hits]
+        same_name = bool(set.intersection(*named))
+        regions = {country(c) for c in hits} - {None}
+        if not (same_id or same_name) or len(regions) > 1 or len({marker(c) for c in hits}) > 1:
+            return hits
+        best = min(order.get(c, len(order) + 1) for c in hits)
+        top = {c for c in hits if order.get(c, len(order) + 1) == best}
+        return top if len(top) == 1 and best <= len(order) else hits
 
     def result(method, candidates):
         row = dict(method=method, candidates=sorted(candidates), listed=False)
@@ -223,10 +293,16 @@ def resolve(tid, names, guide, prefer=(), compatible=()):
 
 def combine(guides):
     union = Guide()
+    real = set()
     for guide in guides:
         for cid, aliases in guide.names.items():
             union.add(cid, aliases)
             union.listed[cid] += guide.listed.get(cid, 0)
+            if guide.listed.get(cid) and cid not in guide.placeholder:
+                real.add(cid)
+        union.placeholder |= guide.placeholder
+    # A channel is a placeholder only if no guide has a real schedule for it.
+    union.placeholder -= real
     return union
 
 
@@ -235,12 +311,18 @@ def combine(guides):
 VALIDATION = ('Confirmed', 'Likely', 'Inconclusive', 'Failed')
 
 
+def records(validations, tid):
+    """A tid's validation records: one dict, or a list when several targets were checked."""
+    found = validations.get(tid) or []
+    return found if isinstance(found, list) else [found]
+
+
 def validation_status(tid, target, validations):
     """Validation class for a tid->target pair; 'Unverified' if never checked or
     checked against a different target (a stale record proves nothing)."""
-    record = validations.get(tid)
-    if record and record.get('target') == target and record.get('status') in VALIDATION:
-        return record['status']
+    for record in records(validations, tid):
+        if record.get('target') == target and record.get('status') in VALIDATION:
+            return record['status']
     return 'Unverified'
 
 
@@ -254,9 +336,13 @@ def evaluate(channels, guides, mappings, missing=(), no_id=None, validations=Non
     """
     validations = validations or {}
     primary = next(iter(guides.values()))
-    prefer = set(primary.names)
+    # Guide priority for tie-breaks: index of the first guide defining the id.
+    rank = {}
+    for i, g in enumerate(guides.values()):
+        for cid in g.names:
+            rank.setdefault(cid, i)
     # Regional compatibility is supported only by confirmed playback.
-    compatible = {t for t, v in validations.items() if v.get('status') == 'Confirmed'}
+    compatible = {t for t in validations if any(r.get('status') == 'Confirmed' for r in records(validations, t))}
     union = combine(guides.values())
     fallback = combine(list(guides.values())[1:])
     rows = {}
@@ -264,17 +350,26 @@ def evaluate(channels, guides, mappings, missing=(), no_id=None, validations=Non
         saved = mappings.get(tid)
         row = resolve(tid, names, primary, compatible=compatible)
         if tid in union.names or not row.get('target'):
-            row = resolve(tid, names, union, prefer, compatible)
+            row = resolve(tid, names, union, compatible=compatible, rank=rank)
         cid = row.get('target')
         if cid and not union.listed.get(cid):
-            alt = resolve(tid, names, fallback, compatible=compatible)
+            alt = resolve(tid, names, fallback, compatible=compatible, rank=rank)
             if fallback.listed.get(alt.get('target')):
                 alt['unlisted_target'] = cid
                 row, cid = alt, alt['target']
+        elif cid in union.placeholder:
+            # A placeholder schedule never beats a real one for the same feed.
+            alt = resolve(tid, names, fallback, compatible=compatible, rank=rank)
+            other = alt.get('target')
+            if other and other != cid and fallback.listed.get(other) and other not in fallback.placeholder:
+                alt['placeholder_target'] = cid
+                row, cid = alt, other
         sources = [path for path, g in guides.items() if cid in g.names]
         listed = [path for path in sources if guides[path].listed.get(cid)]
-        row.update(names=sorted(names), source=next(iter(listed or sources), None),
-                   listed=bool(listed), alternative=bool(listed and not primary.listed.get(cid)))
+        real = [path for path in listed if cid not in guides[path].placeholder]
+        row.update(names=sorted(names), source=next(iter(real or listed or sources), None),
+                   listed=bool(listed), placeholder=bool(listed and not real),
+                   alternative=bool(listed and not primary.listed.get(cid)))
         row['evidence'] = {c: sorted(union.names.get(c, ())) for c in row['candidates']}
         row['validation'] = validation_status(tid, cid or next(iter(row['candidates']), None), validations)
         if cid:
