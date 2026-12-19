@@ -2,6 +2,10 @@
 
 Newest first. One entry per piece of work: what changed, why, and the commit ids. Details belong in the linked topic documents.
 
+## 2026-12-19 · README overview and documentation index
+
+- `README.md` gained "How this project works" (live-from-`main`, manual workflow, production files) and a "Documentation" table linking `AGENTS.md`, `docs/`, `epg/EPG-REVIEW.md` and `USA-FEED-TRACKING.md`, so a reader of the README alone finds the rules and project docs. Removed "scheduled" from the EPG section, which contradicted the manual workflow. Commit `1b49c2c`.
+
 ## 2026-12-19 · Removed obsolete `m3u8_check.py`
 
 - Deleted `m3u8_check.py`, the earlier EPG-less copy of `checker.py`; nothing imported it. Removed its rows from `README.md` and `docs/PROJECT-MAP.md`. It stays in git history. The note in `USA-FEED-TRACKING.md` about the old name is historical and was left as is.
