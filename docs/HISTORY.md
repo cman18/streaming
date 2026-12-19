@@ -2,6 +2,12 @@
 
 Newest first. One entry per piece of work: what changed, why, and the commit ids. Details belong in the linked topic documents.
 
+## 2026-12-19 · `run.sh` minutes argument + channel02
+
+- `search/run.sh` now takes a second argument: `./search/run.sh [channel0X] [minutes]` (default 15). It validates the number and substitutes it into the bundled prompt's BUDGET line, so each run carries its own time limit without editing `prompt.md`. `search/prompt.md`'s BUDGET note now points at the argument as the override.
+- Added `search/channels/channel02.md` with the original sports line-up (ESPN, FOX Sports, NBCSN, DAZN, CBS Sports, Sky Sports, HLN, TNT Sports), recovered from the old prompt variants.
+- Docs: `docs/PROJECT-MAP.md` rows for `channels/` and `run.sh` updated. Commit `8fc95e0` (channel02), this change follows.
+
 ## 2026-12-19 · Reusable search prompt: channel selections + hard budget
 
 - Rewrote `search/prompt.md` from three stacked prompt variants into one concise prompt. It points at a channel selection file (default `search/channels/channel01.md`, created with **USA Network**), carries a single editable time budget (15 minutes) plus a hard 20-fetch stop, and keeps the source-ledger and EPG rules. Searches no longer run forever: the budget is checked between search batches and the fetch cap forces delivery.

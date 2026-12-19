@@ -2,7 +2,7 @@
 > selection file — default `search/channels/channel01.md`. Name a different
 > file in the prompt to override.
 
-> **BUDGET:** 15 minutes (change this number to adjust). After every batch of
+> **BUDGET:** 15 minutes (override per run: `./search/run.sh <channel> <minutes>`). After every batch of
 > searches, check whether the budget is spent; if it is, or fewer than
 > 3 minutes remain, stop searching and deliver. HARD STOP: 20 web fetches
 > max — deliver with the fallback count note, no new fetches after.
