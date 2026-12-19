@@ -115,6 +115,15 @@ The old "376 unresolved" figure counted input IDs against the original checker, 
 
 Update 2026-12-19: the playlist now carries **494 entries** after the round-2 sports block (chno 570–593) was appended — 484 non-empty `tvg-id` values covering **480 distinct ids**. The table above still describes the 470-entry state at review time. Four sports candidates have proposals in `epg-mapping-decisions.json`: UFC, Yahoo! Sports Network and DAZN Ringside approved and backfilled into the playlist (their tvg-ids are now on the entries, keyed by tvg-id); Cricket Gold deferred pending regional evidence and the only decision still keyed by channel number/name.
 
+### Counting ids and entries
+
+- **Two playlists, two scopes.** `us-filtered-houston.m3u` (the review tooling's default) has 494 `#EXTINF` entries, 484 non-empty `tvg-id` values and 480 distinct ids. `m3u8.m3u` has 424 entries and 413 distinct ids. Quote the scope with any count.
+- **Dry-run `ids 481` = 480 + 1.** `originals()` traces stored mappings back to playlist ids. `Newsmax-TV.us@HD` exists only in `m3u8.m3u`, is traced, and gains a row; `Newsmax.TV.HD.us2` is untouched. Not a bug.
+- **Shared stored target.** `NBCNewsNOW.us@SD` and `NBC-News-NOW.us` both map to `plex.tv.NBC.News.NOW.plex`. `originals()` assigns the first sorted original, so `NBCNewsNOW.us@SD` has no row (107 stored keys vs 106 stored-tagged rows).
+- **`stored` vs `pending`.** *Stored* approvals are in `epg-mappings.json`, which is authoritative (100 approved). *Pending* approvals come from `epg-mapping-decisions.json` and are not stored yet. The decisions file holds only 16 approvals, so it is not a mirror of the mapping file.
+- **Exact self-mappings** (`plex.tv.DAZN.Ringside.plex`, `plex.tv.Yahoo!.Sports.Network.plex`) now count as pending approvals. `MMA-UFC.us` is also a self-mapping but is still rejected with `guide aliases changed` on the cached guides, which is a real revalidation result.
+- Always count from a fresh dry run; a stale `epg/review/report.json` gives old figures.
+
 Channels deliberately left without a `tvg-id`: TVRI Sport, World of Freesports and Trace Sport Stars. No guide defines them — TRACE only exists as `plex.tv.TRACE.Brazuca.plex`, `plex.tv.TRACE.Latina.plex` and `plex.tv.TRACE.Urban.plex`, and neither guide carries TVRI or Freesports names. A wrong id would schedule the wrong listings, so a blank tvg-id is the honest state.
 
 Ties go to the primary guide. When every candidate has the same `identity()`, meaning one channel is defined by several guides, the primary guide's id is kept and the normal checks run on it. Guide order is the order of `--epg` arguments. A tie-break never upgrades the verdict. A prefix tie stays `prefix` and an edition or qualifier mismatch stays `review`. Candidates with different identities are still `ambiguous`. No rows are ambiguous now.
@@ -216,15 +225,15 @@ Each `epg_refresh.py` run now writes `review/report.md`, a human-readable report
 - **Coverage by source:** health, listing horizon, upcoming channels and placeholders per guide, plus how many available and Confirmed channels each guide serves.
 - **Programme availability:** counts by resolution method, and matches without listings.
 - **Playback validation confidence:** Confirmed, Likely, Inconclusive, Failed and Unverified among available channels, plus available schedules on non-US playout origins that are not yet confirmed.
-- **Mappings:** stored and revalidated, approved by review (pending deployment), suspended, stored but not revalidated (with reasons), rejected by review, deferred, and new proposals.
+- **Mappings:** stored and revalidated, approved by review (pending deployment), suspended, rejected during revalidation (with reasons), rejected by review, deferred, and new proposals.
 - **Guide health:** unusable sources and why, such as stale, empty, malformed or unavailable.
 - **Placeholder schedules:** each channel whose only listing is a placeholder.
 - **Unresolved channels:** unmatched and weak counts, by provider and by playlist group.
 - **Changes since the previous run:** availability, Confirmed and unmatched counts; newly available or lost channels; target and method changes; suspension changes; source status changes.
 
-`checker.py` prints the same mapping split: revalidated, suspended and not revalidated.
+`checker.py` prints the same mapping split: revalidated (stored / pending), suspended and revalidation rejections.
 
-**Mapping states.** A stored mapping is applied only when the target, listings, names, aliases and method still agree and playback has not Failed. Otherwise it is *not revalidated*, and the report says why. A mapping whose stream comes from a non-US playout origin is *suspended* until playback is Confirmed for that target. Suspension and rejection are computed on every run from `epg-validation.json` and the stream URL. `epg-mappings.json` is never edited, so new evidence lifts a suspension automatically.
+**Mapping states.** A stored mapping is applied only when the target, listings, names, aliases and method still agree and playback has not Failed. Otherwise it is a *revalidation rejection*, and the report says why. An exact-method self-mapping (target equals the playlist tvg-id) is not refused for its method: it changes nothing. A mapping whose stream comes from a non-US playout origin is *suspended* until playback is Confirmed for that target. Suspension and rejection are computed on every run from `epg-validation.json` and the stream URL. `epg-mappings.json` is never edited, so new evidence lifts a suspension automatically.
 
 **Foreign-origin revalidation.** Two capture rounds were taken at 15:47 and 16:01 UTC, spanning listed boundaries at 15:55 and 16:00:
 
@@ -287,7 +296,7 @@ A guide is downloaded again only when its cached copy is more than 6 hours old (
 3. Record the decision in `epg/epg-mapping-decisions.json` as `approve`, `reject` or `defer`, with a reason.
 4. Re-run `python3 epg/epg_refresh.py`. The approval appears under *approved by review* and in `epg/review/epg-mappings.json` only if it revalidates.
 
-**Suspension and rejection** need no file edits. A mapping on a non-US playout origin stays suspended until `epg-validation.json` has a Confirmed record for its target. A Failed record, or a change in target, listings, names, aliases or method, marks it *not revalidated*, and the next `review/epg-mappings.json` drops Failed and rejected entries. Either way the entry keeps or regains its original id. To lift a suspension, add the Confirmed record and re-run. To withdraw an approved mapping, add a `reject` decision or a Failed record and re-run.
+**Suspension and rejection** need no file edits. A mapping on a non-US playout origin stays suspended until `epg-validation.json` has a Confirmed record for its target. A Failed record, or a change in target, listings, names, aliases or method, marks it a *revalidation rejection*, and the next `review/epg-mappings.json` drops Failed and rejected entries. Either way the entry keeps or regains its original id. To lift a suspension, add the Confirmed record and re-run. To withdraw an approved mapping, add a `reject` decision or a Failed record and re-run.
 
 **Reading coverage.** *Available* (a titled programme exists for the id that day) is not *verified* (playback Confirmed). Report the two separately. A placeholder schedule counts as available but carries no programme information. *Held* rows mean an outage, not a bad mapping.
 

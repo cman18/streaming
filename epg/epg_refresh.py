@@ -223,7 +223,7 @@ def main(argv=None):
     print(f"ids {summary['ids']}; available {rep['availability']['available']} "
           f"(placeholder {rep['availability']['placeholder']}); verified (Confirmed) {rep['verification']['Confirmed']}; "
           f"mappings: stored {len(rep['mappings']['stored_approved'])}, pending {len(rep['mappings']['pending_approved'])}, "
-          f"suspended {len(rep['mappings']['suspended'])}, not revalidated {len(rep['mappings']['not_revalidated'])}, "
+          f"suspended {len(rep['mappings']['suspended'])}, revalidation rejections {len(rep['mappings']['revalidation_rejected'])}, "
           f"held {len(rep['mappings']['held'])}; "
           f"new proposals {len(proposed)}")
 

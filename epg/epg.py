@@ -421,7 +421,8 @@ def evaluate(channels, guides, mappings, missing=(), no_id=None, validations=Non
                 (not listed, "target has no listings"),
                 (sorted(names) != saved['names'], "playlist names changed"),
                 (bool(cid) and sorted(union.names.get(cid, ())) != saved['aliases'], "guide aliases changed"),
-                (row['method'] not in ('normalized', 'display'), f"method is {row['method']}"),
+                # An exact self-mapping changes nothing, so it is not a reason to refuse.
+                (row['method'] not in ('normalized', 'display') and saved['target'] != tid, f"method is {row['method']}"),
                 (row['validation'] == 'Failed', "playback validation Failed"),
             ) if failed]
             # A feed played from a non-US region needs confirmed playback before a
