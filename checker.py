@@ -207,11 +207,15 @@ def set_tvg_id(header_lines, new_id):
 
 
 def report_epg(paths, entries, map_out, apply_map, day):
+    mappings = json.loads(Path(__file__).with_name("epg-mappings.json").read_text())
+    # Same rules as epg_refresh.py: trace already-mapped ids to their original.
+    back = epg.originals([(get_tvg_id(h), name_of(h)) for h, _ in entries if get_tvg_id(h)], mappings)
     channels = defaultdict(set)
     missing = []
     origins = {}
     for h, url in entries:
         tid = get_tvg_id(h)
+        tid = back.get((tid, name_of(h)), tid)
         if tid:
             channels[tid].add(name_of(h))
             if epg.origin_region(url):
@@ -219,7 +223,6 @@ def report_epg(paths, entries, map_out, apply_map, day):
         else:
             missing.append(name_of(h))
 
-    mappings = json.loads(Path(__file__).with_name("epg-mappings.json").read_text())
     vpath = Path(__file__).with_name("epg-validation.json")
     validations = json.loads(vpath.read_text())["channels"] if vpath.exists() else {}
     guides = {path: epg.read(path, day) for path in paths}
@@ -254,8 +257,10 @@ def report_epg(paths, entries, map_out, apply_map, day):
     if apply_map:
         for i, (h, url) in enumerate(entries):
             tid = get_tvg_id(h)
-            if tid in approved:
-                entries[i] = set_tvg_id(h, approved[tid]), url
+            orig = back.get((tid, name_of(h)), tid)
+            new = approved.get(orig, orig)
+            if tid and new != tid:      # apply, or revert a mapping that stopped revalidating
+                entries[i] = set_tvg_id(h, new), url
 
 
 def main():

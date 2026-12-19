@@ -6,8 +6,9 @@
     python3 epg_refresh.py --experimental       # include experimental sources
 
 Writes only into --out-dir (default review/): review.m3u, guide.xml.gz,
-report.json, report.md (human-readable coverage report) and, from the second
-run on, report.previous.json (the run report.md compares against). The production playlist and epg-mappings.json are read, never
+epg-mappings.json (the mapping file to deploy with review.m3u), report.json,
+report.md (human-readable coverage report) and, from the second run on,
+report.previous.json (the run report.md compares against). The production playlist and epg-mappings.json are read, never
 written. Every playlist entry is kept: EPG problems can change a tvg-id only
 through an approved mapping and can never remove a stream. Stream checking
 stays in checker.py (run it on review/review.m3u when needed).
@@ -40,16 +41,41 @@ def write_atomic(path, text):
     os.replace(tmp, path)
 
 
-def review_playlist(header, entries, approved, urls):
-    """Every entry, approved mappings applied, x-tvg-url naming the usable guides."""
+def review_playlist(header, entries, approved, urls, back=None, held=()):
+    """Every entry, approved mappings applied, x-tvg-url naming the usable guides.
+
+    `back` traces already-mapped ids to their original id, so a mapping that no
+    longer revalidates is reverted to the original id instead of lingering.
+    Entries whose original id is in `held` keep their current id unchanged.
+    """
+    back = back or {}
     if urls:
         tag = f'x-tvg-url="{",".join(urls)}"'
         header = re.sub(r'x-tvg-url="[^"]*"', tag, header) if "x-tvg-url=" in header else f"{header} {tag}"
     lines = [header]
     for h, url in entries:
         tid = checker.get_tvg_id(h)
-        lines += [*(checker.set_tvg_id(h, approved[tid]) if tid in approved else h), url]
+        orig = back.get((tid, checker.name_of(h)), tid)
+        new = tid if orig in held else approved.get(orig, orig)
+        lines += [*(checker.set_tvg_id(h, new) if tid and new != tid else h), url]
     return "\n".join(lines) + "\n"
+
+
+def promote(stored, decisions, rows):
+    """The mapping file to deploy, under the same rules the review playlist used.
+
+    Kept: stored mappings, including suspended ones (suspension is recomputed
+    every run and lifts on Confirmed playback). Dropped: stored mappings whose
+    playback Failed, and any the review rejected. Added: reviewed approvals
+    that revalidated this run.
+    """
+    rejected = set(decisions.get("reject", {}))
+    out = {t: m for t, m in stored.items()
+           if t not in rejected and rows.get(t, {}).get("validation") != "Failed"}
+    for t, d in decisions.get("approve", {}).items():
+        if t not in out and rows.get(t, {}).get("approved"):
+            out[t] = dict(target=d["target"], names=sorted(d["names"]), aliases=sorted(d["aliases"]))
+    return dict(sorted(out.items()))
 
 
 def summarize(rows, total):
@@ -84,14 +110,25 @@ def main(argv=None):
     out = Path(a.out_dir)
     protected = {Path(a.playlist).resolve(), (HERE / "epg-mappings.json").resolve(),
                  (HERE / "us-filtered-houston.m3u").resolve()}
-    targets = {out / n for n in ("review.m3u", "guide.xml.gz", "report.json", "report.md", "report.previous.json")}
+    targets = {out / n for n in ("review.m3u", "guide.xml.gz", "epg-mappings.json", "report.json",
+                                 "report.md", "report.previous.json")}
     if any(t.resolve() in protected for t in targets):
         ap.error("outputs would overwrite the playlist or stored mappings")
 
     header, entries = checker.parse(a.playlist)
+    stored = json.loads((HERE / "epg-mappings.json").read_text())
+    dpath = HERE / "epg-mapping-decisions.json"
+    decisions = json.loads(dpath.read_text()) if dpath.exists() else {}
+    # Reviewed approvals join the stored mappings for the review playlist only;
+    # a stored mapping always wins. Both go through the same revalidation.
+    pending = {t: d for t, d in decisions.get("approve", {}).items() if t not in stored}
+    mappings = {**pending, **stored}
+    back = epg.originals([(checker.get_tvg_id(h), checker.name_of(h)) for h, _ in entries
+                          if checker.get_tvg_id(h)], mappings)
     channels, missing, origins, info = {}, [], {}, {}
     for h, url in entries:
         tid = checker.get_tvg_id(h)
+        tid = back.get((tid, checker.name_of(h)), tid)
         if not tid:
             missing.append(checker.name_of(h))
             continue
@@ -101,13 +138,6 @@ def main(argv=None):
         rec["entries"] += 1
         if origin_region(url):
             origins[tid] = origin_region(url)
-    stored = json.loads((HERE / "epg-mappings.json").read_text())
-    dpath = HERE / "epg-mapping-decisions.json"
-    decisions = json.loads(dpath.read_text()) if dpath.exists() else {}
-    # Reviewed approvals join the stored mappings for the review playlist only;
-    # a stored mapping always wins. Both go through the same revalidation.
-    pending = {t: d for t, d in decisions.get("approve", {}).items() if t not in stored}
-    mappings = {**pending, **stored}
     decided = set(stored) | set(decisions.get("approve", {})) | set(decisions.get("reject", {})) | set(decisions.get("defer", {}))
     vpath = HERE / "epg-validation.json"
     validations = json.loads(vpath.read_text())["channels"] if vpath.exists() else {}
@@ -134,6 +164,15 @@ def main(argv=None):
             r["mapping_source"] = "stored"
         elif tid in pending:
             r["mapping_source"] = "pending"
+    # A guide outage is not evidence against a mapping: when a selected guide is
+    # unusable, a mapping whose only problem is a missing target or listings is
+    # held as it is instead of being reverted.
+    if len(usable) < len(results):
+        defined = set().union(*(g.names for g in usable.values())) if usable else set()
+        for t, r in rows.items():
+            if r.get("rejected") and t in mappings and mappings[t]["target"] not in defined:
+                r["held"] = "target's guide unavailable; mapping left as it was"
+    held = {t for t, r in rows.items() if r.get("held")}
     approved = {t: r["target"] for t, r in rows.items() if r.get("approved")}
     # Ids the review playlist will carry, and which guide's schedule serves each.
     wanted = {}
@@ -144,7 +183,8 @@ def main(argv=None):
     proposed = {t: dict(target=r["target"], names=r["names"], aliases=r["evidence"].get(r["target"], []),
                         method=r["method"], source=r["source"], validation=r["validation"])
                 for t, r in rows.items()
-                if r.get("target") and t not in decided and r["method"] in ("normalized", "display")
+                if len(usable) == len(results)     # no proposals from incomplete evidence
+                and r.get("target") and t not in decided and r["method"] in ("normalized", "display")
                 and r["listed"] and not r["placeholder"] and r["validation"] != "Failed"
                 and (not r.get("origin_region") or r["validation"] == "Confirmed")}
     previous = None
@@ -158,17 +198,23 @@ def main(argv=None):
     print(f"ids {summary['ids']}; available {rep['availability']['available']} "
           f"(placeholder {rep['availability']['placeholder']}); verified (Confirmed) {rep['verification']['Confirmed']}; "
           f"mappings: stored {len(rep['mappings']['stored_approved'])}, pending {len(rep['mappings']['pending_approved'])}, "
-          f"suspended {len(rep['mappings']['suspended'])}, not revalidated {len(rep['mappings']['not_revalidated'])}; "
+          f"suspended {len(rep['mappings']['suspended'])}, not revalidated {len(rep['mappings']['not_revalidated'])}, "
+          f"held {len(rep['mappings']['held'])}; "
           f"new proposals {len(proposed)}")
 
     if a.dry_run:
         print("dry run: nothing written")
         return exit_code
+
     out.mkdir(parents=True, exist_ok=True)
     urls = [r["url"] for r in results if r["guide"] is not None]
-    write_atomic(out / "review.m3u", review_playlist(header, entries, approved, urls))
+    write_atomic(out / "review.m3u", review_playlist(header, entries, approved, urls, back, held))
     paths = [(r["name"], r["path"]) for r in results if r["guide"] is not None]
     n_ch, n_pr = guides.merge(paths, wanted, out / "guide.xml.gz") if paths else (0, 0)
+    # The mapping file to deploy alongside review.m3u. Without a usable guide
+    # nothing could be revalidated, so the stored file is carried over as is.
+    promoted = promote(stored, decisions, rows) if usable else dict(sorted(stored.items()))
+    write_atomic(out / "epg-mappings.json", json.dumps(promoted, indent=2, ensure_ascii=False, sort_keys=True) + "\n")
     generated = now.isoformat(timespec="seconds")
     doc = dict(day=day, generated=generated,
                sources=[{k: v for k, v in r.items() if k != "guide"} for r in results],
@@ -179,6 +225,7 @@ def main(argv=None):
     write_atomic(out / "report.json", json.dumps(doc, indent=1, ensure_ascii=False, sort_keys=True) + "\n")
     write_atomic(out / "report.md", report.markdown(rep, day, generated))
     print(f"wrote {out}/review.m3u ({len(entries)} entries), guide.xml.gz ({n_ch} channels, {n_pr} programmes), "
+          f"epg-mappings.json ({len(promoted)}: +{len(set(promoted) - set(stored))} -{len(set(stored) - set(promoted))}), "
           f"report.json, report.md")
     return exit_code
 

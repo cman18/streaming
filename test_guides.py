@@ -260,6 +260,15 @@ class Workflow(unittest.TestCase):
         self.assertIn((self.d / "tx.xml").as_uri(), m3u)    # header names the usable guide
         self.assertIn('channel="Bounce.TV.us2"', gzip.decompress(first["guide.xml.gz"]).decode())
 
+    def test_rerun_on_deployed_playlist_is_stable(self):
+        self.assertEqual(self.main(), 0)
+        deployed = self.d / "deployed.m3u"
+        deployed.write_bytes((self.d / "out" / "review.m3u").read_bytes())
+        self.playlist = deployed
+        self.assertEqual(self.main(out="out2"), 0)
+        self.assertEqual((self.d / "out" / "review.m3u").read_bytes(), (self.d / "out2" / "review.m3u").read_bytes())
+        self.assertTrue((self.d / "out2" / "epg-mappings.json").exists())
+
     def test_guide_failure_never_removes_streams(self):
         self.write_config((self.d / "missing.xml").as_uri())
         self.assertEqual(self.main(), 2)
@@ -298,6 +307,46 @@ class Mappings(unittest.TestCase):
         self.assertEqual(rows["TMZ.us@SD"]["rejected"], ["playlist names changed"])
         self.assertEqual(rows["FearFactor.us@US"]["rejected"], ["playback validation Failed"])
         self.assertFalse(rows["TMZ.us@SD"]["approved"])
+
+
+class Deployment(unittest.TestCase):
+    MAPS = {"Newsmax-TV.us@HD": dict(target="Newsmax.TV.HD.us2", names=["Newsmax TV (HD)"], aliases=["Newsmax TV HD"]),
+            "A.us@SD": dict(target="plex.tv.A.plex", names=["A (720p)"], aliases=["A"]),
+            "B.us@SD": dict(target="plex.tv.A.plex", names=["A (720p)"], aliases=["A"])}
+
+    def test_originals_traces_mapped_entries_only(self):
+        back = epg.originals([("Newsmax.TV.HD.us2", "Newsmax TV (720p)"),   # native feed, same id
+                              ("Newsmax.TV.HD.us2", "Newsmax TV (HD)"),     # deployed mapping
+                              ("plex.tv.A.plex", "A (720p)"),               # two originals fit
+                              ("Other.us2", "Other")], self.MAPS)
+        self.assertEqual(back, {("Newsmax.TV.HD.us2", "Newsmax TV (HD)"): "Newsmax-TV.us@HD",
+                                ("plex.tv.A.plex", "A (720p)"): "A.us@SD"})
+
+    def test_review_playlist_reverts_mapping_that_stopped_revalidating(self):
+        entries = [(['#EXTINF:-1 tvg-id="Newsmax.TV.HD.us2",Newsmax TV (HD)'], "http://a.invalid/1"),
+                   (['#EXTINF:-1 tvg-id="Newsmax.TV.HD.us2",Newsmax TV (720p)'], "http://a.invalid/2")]
+        back = {("Newsmax.TV.HD.us2", "Newsmax TV (HD)"): "Newsmax-TV.us@HD"}
+        kept = epg_refresh.review_playlist("#EXTM3U", entries, {"Newsmax-TV.us@HD": "Newsmax.TV.HD.us2"}, [], back)
+        self.assertEqual(kept.count('tvg-id="Newsmax.TV.HD.us2"'), 2)
+        reverted = epg_refresh.review_playlist("#EXTM3U", entries, {}, [], back)   # mapping no longer approved
+        self.assertIn('tvg-id="Newsmax-TV.us@HD",Newsmax TV (HD)', reverted)
+        self.assertIn('tvg-id="Newsmax.TV.HD.us2",Newsmax TV (720p)', reverted)
+
+    def test_held_mapping_keeps_current_id(self):
+        entries = [(['#EXTINF:-1 tvg-id="Newsmax.TV.HD.us2",Newsmax TV (HD)'], "http://a.invalid/1")]
+        back = {("Newsmax.TV.HD.us2", "Newsmax TV (HD)"): "Newsmax-TV.us@HD"}
+        out = epg_refresh.review_playlist("#EXTM3U", entries, {}, [], back, held={"Newsmax-TV.us@HD"})
+        self.assertIn('tvg-id="Newsmax.TV.HD.us2"', out)
+
+    def test_promote_rules(self):
+        stored = {"Keep": dict(target="k"), "Susp": dict(target="s"), "Fail": dict(target="f"), "Rej": dict(target="r")}
+        decisions = {"approve": {"New": dict(target="n", names=["N"], aliases=["N"]),
+                                 "Stale": dict(target="x", names=["X"], aliases=["X"])},
+                     "reject": {"Rej": dict(target="r", reason="generic")}}
+        rows = {"Keep": dict(approved=True, validation="Unverified"), "Susp": dict(approved=False, suspended="au"),
+                "Fail": dict(approved=False, validation="Failed"), "Rej": dict(approved=True),
+                "New": dict(approved=True), "Stale": dict(approved=False)}
+        self.assertEqual(sorted(epg_refresh.promote(stored, decisions, rows)), ["Keep", "New", "Susp"])
 
 
 class Reporting(unittest.TestCase):

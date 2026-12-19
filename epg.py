@@ -304,6 +304,29 @@ def resolve(tid, names, guide, prefer=(), compatible=(), rank=None):
     return result('ambiguous' if prefixes else 'unmatched', prefixes)
 
 
+def originals(entries, mappings):
+    """Trace each playlist entry back to the original id a mapping was keyed by.
+
+    `entries` is [(tvg-id, name)]. After deployment the playlist carries mapped
+    target ids; without this, the next run would see them as plain exact
+    matches and never revalidate, suspend or revert them. An entry is traced
+    back only when a mapping targets its id and that mapping's stored names
+    include the entry's name, so a native entry sharing the id (a second
+    Newsmax feed) is left alone. When several originals fit one entry (two ids
+    once mapped to the same target under the same name) the first in sorted
+    order is used. -> {(tvg-id, name): original id}; untraced entries absent.
+    """
+    back = defaultdict(list)
+    for orig, m in sorted(mappings.items()):
+        back[m['target']].append(orig)
+    out = {}
+    for tid, name in entries:
+        cands = [o for o in back.get(tid, ()) if o != tid and name in mappings[o].get('names', ())]
+        if cands:
+            out[(tid, name)] = cands[0]
+    return out
+
+
 def combine(guides):
     union = Guide()
     real = set()
