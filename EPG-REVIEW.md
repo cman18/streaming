@@ -135,7 +135,8 @@ Outputs in `review/`:
 
 - `review.m3u` contains every input entry. The only changes are tvg-ids from approved mappings and an `x-tvg-url` header listing the usable guides in priority order.
 - `guide.xml.gz` is a merged XMLTV file holding only the ids the review playlist uses.
-- `report.json` holds source health, a summary, per-channel evidence, proposed mappings and foreign-origin flags.
+- `epg-mappings.json` is the mapping file to deploy with `review.m3u`: stored mappings minus rejected and Failed ones, plus reviewed approvals that revalidate.
+- `report.json` and `report.md` hold source health, a summary, per-channel evidence, proposed mappings and foreign-origin flags (see Reporting below).
 
 Exit status is 0 when every selected guide is healthy, 1 when degraded and 2 when no guide is usable. The playlist is written in every case.
 
@@ -160,7 +161,7 @@ In earlier research, WHALETVPLUS1 (0 of 139 channels listed) and TBNPLUS1 (1 of 
 
 **Stream origin.** Hosts that name a non-US playout region are recorded as `origin_region`. Examples are `samsung-au`, `samsunguk`, `rakuten-gb`, `-au.samsung.wurl.tv` and `…emea…`. 32 playlist entries have one. A mapping for such an entry is proposed only with a Confirmed validation. The report lists available schedules on these origins that have not been confirmed (20), and approved mappings on them (8: `AreWeThereYet.us@SD`, `DealorNoDeal.us@SD`, `FearFactor.us@US`, `MadeInHollywood.us@SD`, `PeopleAreAwesome.us@SD`, `TrueCrimeNow.us@SD`, `WipeoutXtra.us@SD`, `YuGiOh.us@SD`). Those eight are kept but should be revalidated.
 
-**Persistent mappings** in `epg-mappings.json` are revalidated on every run with the existing rules. Names, aliases, target, listings and method must still agree, and a Failed validation blocks approval. New candidates go to `report.json` under `proposed_mappings`, in the `epg-mappings.json` format. They are never written automatically.
+**Persistent mappings** in `epg-mappings.json` are revalidated on every run with the existing rules. Names, aliases, target, listings and method must still agree, and a Failed validation blocks approval. New candidates go to `report.json` under `proposed_mappings`, in the `epg-mappings.json` format. They are never written automatically, and none are proposed while any guide is unusable.
 
 ### Before and after
 
@@ -242,7 +243,79 @@ Stored mappings: 88 applied, 6 suspended, 2 not revalidated (`MediasetItalia.it@
 - Rejected, 1: `ClassicCinema.us@SD`, a generic name on a 240p, not-24/7 restream.
 - Deferred, 22: every Samsung-target match, because Samsung stays experimental and the matches are name-only. Localish, NBC LX Home and Samsung Wild Life are Confirmed and come first if Samsung is promoted.
 
-**Where approvals take effect.** `epg_refresh.py` applies the 13 approvals to `review/review.m3u` and `review/guide.xml.gz`, after the same revalidation as stored mappings. The production path, `checker.py --apply-epg-map`, reads only `epg-mappings.json` and applies none of them. They reach production only when copied into `epg-mappings.json` at deployment.
+**Where approvals take effect.** `epg_refresh.py` applies the 13 approvals to `review/review.m3u` and `review/guide.xml.gz`, after the same revalidation as stored mappings. The production path, `checker.py --apply-epg-map`, reads only `epg-mappings.json` and applies none of them. They reach production only when `review/epg-mappings.json` is copied over `epg-mappings.json` at deployment (see Operations and deployment).
+
+## Operations and deployment · 19 December 2026
+
+Production is `us-filtered-houston.m3u` and `epg-mappings.json`. Everything else is review tooling. `epg_refresh.py` and `checker.py --apply-epg-map` apply the same revalidation, suspension and rejection rules: on the same guides, `checker.py --apply-epg-map` over a deployed playlist reproduces `review/review.m3u` id for id.
+
+**Default configuration.** TX (primary) and PLEX1 are enabled. Samsung TV Plus US is experimental and used only with `--experimental`. Never deploy a playlist from an `--experimental` run, because its header adds the Samsung guide, which is not approved for production.
+
+**Refresh schedule.** Run `python3 epg_refresh.py` every 6 hours, matching `refresh_hours`; more often only re-checks cache. If Samsung is ever enabled by default, run every 3 hours. Example crontab line (local time, off the hour):
+
+```
+17 */6 * * * cd /path/to/streaming && python3 epg_refresh.py >> .epg-cache/refresh.log 2>&1 || echo "EPG refresh exit $?" >> .epg-cache/alerts.log
+```
+
+A scheduled refresh only writes `review/` and `.epg-cache/`. It never changes production; deployment is a separate, deliberate step.
+
+**Routine checks.**
+
+| Command | Purpose |
+|---|---|
+| `python3 epg_refresh.py --dry-run` | Health and coverage from cache; writes nothing. |
+| `python3 epg_refresh.py --offline` | Rebuild `review/` from cache without network. |
+| `less review/report.md` | Read the headline, guide health, mapping states and changes since the last run. |
+| `python3 -m unittest test_epg test_guides` | Full test suite; run after any code or config change. |
+| `shasum us-filtered-houston.m3u epg-mappings.json` | Record production checksums before and after a deployment. |
+
+**Troubleshooting by exit status.**
+
+- `0`: every selected guide is healthy.
+- `1`: degraded. `report.md` › Guide health names the source and reason (`stale`, `empty`, `malformed`, `unavailable`). The last good cache is kept, stored mappings whose target guide is missing are *held* (their deployed ids are kept, not reverted), and no proposals are made. Do not deploy from a degraded run. If a source stays stale for a day, check its URL in a browser and, if it has moved, update `epg-sources.json`.
+- `2`: no usable guide. The review playlist keeps every id unchanged. Check network access and `.epg-cache/`.
+- A corrupt cache can be cleared with `rm -rf .epg-cache/<NAME>.*`. The next online run downloads it again.
+
+**Approving a mapping.**
+
+1. Find the candidate in `report.md` › Mappings › Proposed, or in `report.json` › `proposed_mappings`.
+2. Check identity (normalized id, or exact display name plus id-prefix agreement) and region (no non-US origin, or Confirmed playback). For a playback check, record the result in `epg-validation.json` with status, target, guide, observed, captured and note.
+3. Record the decision in `epg-mapping-decisions.json` as `approve`, `reject` or `defer`, with a reason.
+4. Re-run `epg_refresh.py`. The approval appears under *approved by review* and in `review/epg-mappings.json` only if it revalidates.
+
+**Suspension and rejection** need no file edits. A mapping on a non-US playout origin stays suspended until `epg-validation.json` has a Confirmed record for its target. A Failed record, or a change in target, listings, names, aliases or method, marks it *not revalidated*, and the next `review/epg-mappings.json` drops Failed and rejected entries. Either way the entry keeps or regains its original id. To lift a suspension, add the Confirmed record and re-run. To withdraw an approved mapping, add a `reject` decision or a Failed record and re-run.
+
+**Reading coverage.** *Available* (a titled programme exists for the id that day) is not *verified* (playback Confirmed). Report the two separately. A placeholder schedule counts as available but carries no programme information. *Held* rows mean an outage, not a bad mapping.
+
+**Deployment.** Only these two files change:
+
+- `us-filtered-houston.m3u`: tvg-ids of 101 entries change. Entry count, order, names, URLs, other attributes and the `x-tvg-url` header are unchanged.
+- `epg-mappings.json`: 107 entries. That is the 96 stored mappings, plus the 13 approved, minus `MediasetItalia.it@USA` and `TrueCrimeNow.us@SD` (Failed). The six suspended foreign-origin mappings stay in the file and stay unapplied.
+
+Steps:
+
+1. Run `python3 epg_refresh.py` online without `--experimental`, and require exit 0.
+2. Read `report.md`. Confirm that no guide is unusable, nothing is held, and the mapping counts are as expected.
+3. Record checksums with `shasum us-filtered-houston.m3u epg-mappings.json > /tmp/predeploy.sha`, and tag the commit with `git tag epg-predeploy-YYYYMMDD`.
+4. Run `cp review/review.m3u us-filtered-houston.m3u` and `cp review/epg-mappings.json epg-mappings.json`.
+5. Check `git diff --stat`, which should show only those two files. Every changed line in `git diff us-filtered-houston.m3u` should differ only in its `tvg-id` value.
+6. Commit, then publish the playlist the usual way.
+7. Re-run `epg_refresh.py --offline`. `review/review.m3u` and `review/epg-mappings.json` must be byte-identical to the deployed files.
+
+**Rollback**, either method restores the pre-deployment checksums (rehearsed):
+
+- `git revert <deploy-commit>`, then confirm with `shasum -c /tmp/predeploy.sha`.
+- `git checkout epg-predeploy-YYYYMMDD -- us-filtered-houston.m3u epg-mappings.json`, then commit.
+
+A rollback needs no change to the tooling. Later refreshes on the rolled-back playlist behave exactly as they do before deployment.
+
+**Client compatibility.**
+
+- The header lists two guide URLs separated by commas. Clients differ in how they handle this, and none was tested. A client that reads only the first URL loses the Plex-sourced listings (90 guide channels serving 103 playlist ids). For those clients, configure PLEX1 by hand, or host `review/guide.xml.gz` (the merged guide, about 165 channels) and point the header at it.
+- Some ids from both guides contain `&`, backticks, curly apostrophes or accented letters (``plex.tv.Women`s.Sports.Network.plex``, `Bon.Appétit.TV.us2`). Clients that match ids byte for byte handle them. Clients that normalize ids may not, and a missing guide is the only effect.
+- Clients that key favourites, recordings or channel history by tvg-id lose those for the 101 changed entries after deployment, and again after a rollback.
+- TX's guide is large (about 5,500 channels). Low-memory devices may time out loading it; the merged guide avoids that.
+- Samsung ids are opaque (`USBA…`). Another reason not to deploy Samsung mappings until they are reviewed.
 
 ## Regeneration and review
 
