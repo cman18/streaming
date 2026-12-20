@@ -5,7 +5,7 @@ from pathlib import Path
 sys.path[:0] = [str(Path(__file__).resolve().parents[1]), str(Path(__file__).resolve().parents[2])]  # epg/, repository root
 from checker import parse, get_chno, is_mpegts
 
-PLAYLIST = Path(__file__).resolve().parents[2] / "us-filtered-houston.m3u"
+PLAYLIST = Path(__file__).resolve().parents[2] / "us-main.m3u"
 
 
 class PlaylistInvariants(unittest.TestCase):

@@ -15,4 +15,4 @@ Outstanding work and known limitations. Remove an item when it is done and recor
 | 15 stored keys absent from `m3u8.m3u` | decision needed | Keep, drop or redirect. |
 | `Newsmax.TV.HD.us2` serves two streams | decision needed | 720p and HD share one tvg-id; consider per-channel ids. |
 | Entries without tvg-id | known gap | 10 empty in the Houston playlist (see `USA-FEED-TRACKING.md`). |
-| Old branches | cleanup | `epg-validation`, `epg-reorg` and `search-sports-round2` are fully merged into `main` and can be deleted. |
+| Player URL after rename | decision needed | Players load `https://raw.githubusercontent.com/cman18/streaming/main/us-filtered-houston.m3u`. After the rename that URL returns 404 once pushed. Options: keep a copy at the old name, or tell every player to switch to `.../main/us-main.m3u`. |

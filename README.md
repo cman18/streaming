@@ -4,21 +4,21 @@
 
 A curated extended M3U playlist centered on Houston-area local television, U.S. sports, and supporting news, weather, business, culture, and free ad-supported streaming channels.
 
-The main playlist is [`us-filtered-houston.m3u`](./us-filtered-houston.m3u). It can be opened by IPTV applications and media players that support extended M3U playlists and HLS streams.
+The main playlist is [`us-main.m3u`](./us-main.m3u). It can be opened by IPTV applications and media players that support extended M3U playlists and HLS streams.
 
 ## How this project works
 
 - The playlist is hand-curated around Houston locals, US sports and free streaming channels.
 - Players read it straight from GitHub, so whatever is on `main` is live.
 - Everything is run by hand; nothing is scheduled.
-- Two files are production: `us-filtered-houston.m3u` and `epg/epg-mappings.json`. Changing either changes what players see, so changes need the owner's approval. The rules for working here are in [AGENTS.md](AGENTS.md).
+- Two files are production: `us-main.m3u` and `epg/epg-mappings.json`. Changing either changes what players see, so changes need the owner's approval. The rules for working here are in [AGENTS.md](AGENTS.md).
 
 ## Use the playlist
 
 Add this URL to your compatible player:
 
 ```text
-https://raw.githubusercontent.com/cman18/streaming/main/us-filtered-houston.m3u
+https://raw.githubusercontent.com/cman18/streaming/main/us-main.m3u
 ```
 
 You can also download the file and open it locally. The playlist header lists two XMLTV guides (the Texas guide and EPGShare's Plex guide), so players with EPG support can match schedule data by `tvg-id`. Some players read only the first guide URL; see [the EPG notes](epg/EPG-REVIEW.md#operations-and-deployment--19-december-2026) for testing steps.
@@ -57,7 +57,7 @@ Entries may include:
 
 | File | Purpose |
 | --- | --- |
-| `us-filtered-houston.m3u` | Primary channel playlist |
+| `us-main.m3u` | Primary channel playlist |
 | `AGENTS.md`, `docs/` | Instructions for AI agents, project map, history and open issues; see [Documentation](#documentation) |
 | `checker.py` | Stream checker: probes every URL and drops dead entries; also applies reviewed EPG mappings |
 | `epg/` | EPG matching code, guide sources, mapping database, review decisions, playback validation records, tests and documentation |

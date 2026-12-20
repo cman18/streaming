@@ -115,7 +115,7 @@ def summarize(rows, total):
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("playlist", nargs="?", default=str(ROOT / "us-filtered-houston.m3u"))
+    ap.add_argument("playlist", nargs="?", default=str(ROOT / "us-main.m3u"))
     ap.add_argument("--config", default=str(HERE / "epg-sources.json"))
     ap.add_argument("--cache", default=str(HERE / ".epg-cache"))
     ap.add_argument("--out-dir", default=str(HERE / "review"))
@@ -130,7 +130,7 @@ def main(argv=None):
     cfg = guides.load_config(a.config)
     out = Path(a.out_dir)
     protected = {Path(a.playlist).resolve(), (HERE / "epg-mappings.json").resolve(),
-                 (ROOT / "us-filtered-houston.m3u").resolve()}
+                 (ROOT / "us-main.m3u").resolve()}
     targets = {out / n for n in ("review.m3u", "guide.xml.gz", "epg-mappings.json", "report.json",
                                  "report.md", "report.previous.json")}
     if any(t.resolve() in protected for t in targets):

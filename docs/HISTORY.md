@@ -2,6 +2,11 @@
 
 Newest first. One entry per piece of work: what changed, why, and the commit ids. Details belong in the linked topic documents.
 
+## 2026-12-19 · Playlist renamed to `us-main.m3u`; search writes feeds straight into it
+
+- Renamed `us-filtered-houston.m3u` to `us-main.m3u` and updated every live reference: `AGENTS.md`, `README.md`, `docs/PROJECT-MAP.md`, `epg/EPG-REVIEW.md`, `epg/epg_refresh.py`, `epg/tests/test_playlist.py` and `search/pipeline.py`. Older history entries and `USA-FEED-TRACKING.md` keep the old name because they describe past work. **The raw GitHub URL players use changes with the file name** (`.../main/us-main.m3u`); see `docs/OPEN-ISSUES.md`.
+- `search/pipeline.py run` now appends the live, new feeds directly to `us-main.m3u` on its run branch, bumps the pinned entry count and commits with a report. `proposed-additions.m3u` and the `apply` command were removed. Feeds are still probed first; their tvg-ids are the agent's and are flagged unverified.
+
 ## 2026-12-19 · `run.sh` now runs the isolated pipeline
 
 - `search/run.sh` is a thin wrapper: with `claude` and `python3` on PATH it execs `search/pipeline.py run <channel> <minutes>`; otherwise it copies the prompt bundle to the clipboard. The in-place search that could write anywhere in the checkout is gone.

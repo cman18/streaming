@@ -1,6 +1,6 @@
 # Houston EPG review · 18 December 2026
 
-> **Layout (19 December 2026).** All EPG code, configuration, mapping data, tests and this document live in `epg/`. Commands below run from the repository root. The playlist stays at `us-filtered-houston.m3u` and `checker.py` stays at the root. Generated output goes to `epg/review/` and cached guides to `epg/.epg-cache/`, both ignored by git. Sections dated before 19 December name files without the `epg/` prefix.
+> **Layout (19 December 2026).** All EPG code, configuration, mapping data, tests and this document live in `epg/`. Commands below run from the repository root. The playlist stays at `us-main.m3u` and `checker.py` stays at the root. Generated output goes to `epg/review/` and cached guides to `epg/.epg-cache/`, both ignored by git. Sections dated before 19 December name files without the `epg/` prefix.
 
 Use TX plus [EPGShare PLEX1](https://epgshare01.online/epgshare01/epg_ripper_PLEX1.xml.gz) for review. Configure both guides in the player if adopting Plex IDs. The checker compares feeds and does not merge or distribute XMLTV schedules.
 
@@ -111,13 +111,13 @@ Current per-entry coverage, 470 `#EXTINF` entries against TX + PLEX1 for 2026-12
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
 | Entries | 245 | 108 | 69 | 17 | 23 | 5 | 0 | 3 |
 
-The old "376 unresolved" figure counted input IDs against the original checker, before the PLEX1 guide and before `identity()`/`fold()` existed. It is not comparable to the table above: 470 entries now include the 880-feed canonical set trimmed to the playlist. `us-filtered-houston.m3u` carried 470 entries at review time; the 880 figure is the count of live streams tracked in `search/feed-review-tables.md`, not the playlist size.
+The old "376 unresolved" figure counted input IDs against the original checker, before the PLEX1 guide and before `identity()`/`fold()` existed. It is not comparable to the table above: 470 entries now include the 880-feed canonical set trimmed to the playlist. `us-main.m3u` carried 470 entries at review time; the 880 figure is the count of live streams tracked in `search/feed-review-tables.md`, not the playlist size.
 
 Update 2026-12-19: the playlist now carries **494 entries** after the round-2 sports block (chno 570–593) was appended — 484 non-empty `tvg-id` values covering **480 distinct ids**. The table above still describes the 470-entry state at review time. Four sports candidates have proposals in `epg-mapping-decisions.json`: UFC, Yahoo! Sports Network and DAZN Ringside approved and backfilled into the playlist (their tvg-ids are now on the entries, keyed by tvg-id); Cricket Gold deferred pending regional evidence and the only decision still keyed by channel number/name.
 
 ### Counting ids and entries
 
-- **Two playlists, two scopes.** `us-filtered-houston.m3u` (the review tooling's default) has 494 `#EXTINF` entries, 484 non-empty `tvg-id` values and 480 distinct ids. `m3u8.m3u` has 424 entries and 413 distinct ids. Quote the scope with any count.
+- **Two playlists, two scopes.** `us-main.m3u` (the review tooling's default) has 494 `#EXTINF` entries, 484 non-empty `tvg-id` values and 480 distinct ids. `m3u8.m3u` has 424 entries and 413 distinct ids. Quote the scope with any count.
 - **Dry-run `ids 481` = 480 + 1.** `originals()` traces stored mappings back to playlist ids. `Newsmax-TV.us@HD` exists only in `m3u8.m3u`, is traced, and gains a row; `Newsmax.TV.HD.us2` is untouched. Not a bug.
 - **Shared stored target.** `NBCNewsNOW.us@SD` and `NBC-News-NOW.us` both map to `plex.tv.NBC.News.NOW.plex`. `originals()` assigns the first sorted original, so `NBCNewsNOW.us@SD` has no row (107 stored keys vs 106 stored-tagged rows).
 - **`stored` vs `pending`.** *Stored* approvals are in `epg-mappings.json`, which is authoritative (100 approved). *Pending* approvals come from `epg-mapping-decisions.json` and are not stored yet. The decisions file holds only 16 approvals, so it is not a mirror of the mapping file.
@@ -260,7 +260,7 @@ Stored mappings: 88 applied, 6 suspended, 2 not revalidated (`MediasetItalia.it@
 
 ## Operations and deployment · 19 December 2026
 
-Production is `us-filtered-houston.m3u` and `epg/epg-mappings.json`. Everything else is review tooling. `epg_refresh.py` and `checker.py --apply-epg-map` apply the same revalidation, suspension and rejection rules: on the same guides, `checker.py --apply-epg-map` over a deployed playlist reproduces `epg/review/review.m3u` id for id.
+Production is `us-main.m3u` and `epg/epg-mappings.json`. Everything else is review tooling. `epg_refresh.py` and `checker.py --apply-epg-map` apply the same revalidation, suspension and rejection rules: on the same guides, `checker.py --apply-epg-map` over a deployed playlist reproduces `epg/review/review.m3u` id for id.
 
 **Default configuration.** TX (primary) and PLEX1 are enabled. Samsung TV Plus US is experimental and used only with `--experimental`. Never deploy a playlist from an `--experimental` run, because its header adds the Samsung guide, which is not approved for production.
 
@@ -280,7 +280,7 @@ A guide is downloaded again only when its cached copy is more than 6 hours old (
 | `python3 epg/epg_refresh.py --offline` | Rebuild `epg/review/` from cache without network. |
 | `less epg/review/report.md` | Read the headline, guide health, mapping states and changes since the last run. |
 | `python3 -m unittest discover -s epg/tests` | Full test suite; run after any code or config change. |
-| `shasum us-filtered-houston.m3u epg/epg-mappings.json` | Record production checksums before and after a deployment. |
+| `shasum us-main.m3u epg/epg-mappings.json` | Record production checksums before and after a deployment. |
 
 **Troubleshooting by exit status.**
 
@@ -302,29 +302,29 @@ A guide is downloaded again only when its cached copy is more than 6 hours old (
 
 **Deployment.** Only these two files change:
 
-- `us-filtered-houston.m3u`: tvg-ids of 101 entries change. Entry count, order, names, URLs, other attributes and the `x-tvg-url` header are unchanged.
+- `us-main.m3u`: tvg-ids of 101 entries change. Entry count, order, names, URLs, other attributes and the `x-tvg-url` header are unchanged.
 - `epg/epg-mappings.json` (at the root before the reorganization): 107 entries. That is the 96 stored mappings, plus the 13 approved, minus `MediasetItalia.it@USA` and `TrueCrimeNow.us@SD` (Failed). The six suspended foreign-origin mappings stay in the file and stay unapplied.
 
 Steps:
 
 1. Run `python3 epg/epg_refresh.py` online without `--experimental`, and require exit 0.
 2. Read `report.md`. Confirm that no guide is unusable, nothing is held, and the mapping counts are as expected.
-3. Record checksums with `shasum us-filtered-houston.m3u epg/epg-mappings.json > /tmp/predeploy.sha`, and tag the commit with `git tag epg-predeploy-YYYYMMDD`.
-4. Run `cp epg/review/review.m3u us-filtered-houston.m3u` and `cp epg/review/epg-mappings.json epg/epg-mappings.json`.
-5. Check `git diff --stat`, which should show only those two files. Every changed line in `git diff us-filtered-houston.m3u` should differ only in its `tvg-id` value.
+3. Record checksums with `shasum us-main.m3u epg/epg-mappings.json > /tmp/predeploy.sha`, and tag the commit with `git tag epg-predeploy-YYYYMMDD`.
+4. Run `cp epg/review/review.m3u us-main.m3u` and `cp epg/review/epg-mappings.json epg/epg-mappings.json`.
+5. Check `git diff --stat`, which should show only those two files. Every changed line in `git diff us-main.m3u` should differ only in its `tvg-id` value.
 6. Commit, then publish the playlist the usual way.
 7. Re-run `python3 epg/epg_refresh.py --offline`. `epg/review/review.m3u` and `epg/review/epg-mappings.json` must be byte-identical to the deployed files.
 
 **Rollback.** The deployment is commit `64c7281`, tagged beforehand as `epg-predeploy-20261219`. Merge `8b09fe5` then brought in the GitHub commits, which removed the logo from one NBC News NOW entry (`tvg-chno="551"`), the same line the deployment re-ids. So `git revert 64c7281` now stops with a conflict on that line. Roll back by restoring both files from the tag and re-applying that one remote edit:
 
 ```sh
-git checkout epg-predeploy-20261219 -- us-filtered-houston.m3u
+git checkout epg-predeploy-20261219 -- us-main.m3u
 git show epg-predeploy-20261219:epg-mappings.json > epg/epg-mappings.json   # the tag predates epg/
-sed -i '' '/tvg-chno="551"/s| tvg-logo="https://i.imgur.com/JZt2qh5.png"||' us-filtered-houston.m3u
-shasum us-filtered-houston.m3u epg/epg-mappings.json
-#   401d1de2fc2054cb3113e7ba623c7a88b86f6a27  us-filtered-houston.m3u
+sed -i '' '/tvg-chno="551"/s| tvg-logo="https://i.imgur.com/JZt2qh5.png"||' us-main.m3u
+shasum us-main.m3u epg/epg-mappings.json
+#   401d1de2fc2054cb3113e7ba623c7a88b86f6a27  us-main.m3u
 #   c87c4b3710af15f250bab88417f75496f959fd29  epg/epg-mappings.json
-git commit -m "Roll back EPG deployment" -- us-filtered-houston.m3u epg/epg-mappings.json
+git commit -m "Roll back EPG deployment" -- us-main.m3u epg/epg-mappings.json
 ```
 
 Only change channel 551. The second NBC News NOW entry keeps the same logo URL. This was rehearsed on the merged history, and again after the move to `epg/`. The rollback changed exactly 101 lines, each only in its `tvg-id`, and kept all 470 URLs in order, the remote logo removal and the 470 header count. The expected checksums above hold only while no later commit changes these files. After a later change, restore from the tag and re-apply every later edit that is not part of the EPG deployment, or revert the later commits first.
@@ -339,11 +339,11 @@ A rollback needs no change to the tooling. After a rollback, `epg_refresh.py` ag
 - Clients that key favourites, recordings or channel history by tvg-id lost those for the 101 entries changed by the deployment, and will again after a rollback.
 - Samsung ids are opaque (`USBA…`). This is another reason not to deploy Samsung mappings until they are reviewed.
 
-**A single merged guide (proposal, not implemented).** `epg/review/guide.xml.gz` holds only the 165 channels the playlist uses: 1.1 MB compressed and 11 MB uncompressed, about 2% of the two source downloads. Hosting it behind one `x-tvg-url` would remove the multi-URL question and the size risk. It would also need a refresh and upload at least daily, which this hand-run project does not do, so the hosted guide would age between sessions. Publishing it needs your approval, because it is generated output. The safest form is a guide built from the production playlist (`python3 epg/epg_refresh.py us-filtered-houston.m3u`), published by a reviewed step, for example as a GitHub release asset or on a separate branch, and never on `main` automatically. Do this only if the player test below shows that the two-URL header is a problem.
+**A single merged guide (proposal, not implemented).** `epg/review/guide.xml.gz` holds only the 165 channels the playlist uses: 1.1 MB compressed and 11 MB uncompressed, about 2% of the two source downloads. Hosting it behind one `x-tvg-url` would remove the multi-URL question and the size risk. It would also need a refresh and upload at least daily, which this hand-run project does not do, so the hosted guide would age between sessions. Publishing it needs your approval, because it is generated output. The safest form is a guide built from the production playlist (`python3 epg/epg_refresh.py us-main.m3u`), published by a reviewed step, for example as a GitHub release asset or on a separate branch, and never on `main` automatically. Do this only if the player test below shows that the two-URL header is a problem.
 
 **Testing in a player.**
 
-1. Add `https://raw.githubusercontent.com/cman18/streaming/main/us-filtered-houston.m3u` as a playlist. Check that the channel count is 470.
+1. Add `https://raw.githubusercontent.com/cman18/streaming/main/us-main.m3u` as a playlist. Check that the channel count is 470.
 2. Leave the EPG source blank or set to "from playlist", and refresh the guide. Note whether the player loaded one URL or both, and how long it took.
 3. Spot-check one channel of each kind:
    - TX exact: `KUHT-DT.us_locals1`, PBS 8 Houston.
@@ -358,7 +358,7 @@ A rollback needs no change to the tooling. After a rollback, `epg_refresh.py` ag
 Prefer `python3 epg/epg_refresh.py` (above). The manual audit below still works, run from the repository root with current guide files. Omit the second guide for a primary-only audit. Omit the date for today's UTC date.
 
 ```sh
-python3 checker.py us-filtered-houston.m3u --epg-only \
+python3 checker.py us-main.m3u --epg-only \
   --epg /tmp/epg/TX.xml.gz --epg /tmp/epg/PLEX1.xml.gz \
   --epg-day 20261218 --epg-map-out /tmp/coverage.json
 ```

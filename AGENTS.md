@@ -4,11 +4,11 @@ Read this first, then [docs/PROJECT-MAP.md](docs/PROJECT-MAP.md). Before finishi
 
 ## What this project is
 
-A hand-curated IPTV playlist, `us-filtered-houston.m3u`, centered on Houston locals, US sports and free streaming channels. The playlist is served to players straight from GitHub (`https://raw.githubusercontent.com/cman18/streaming/main/us-filtered-houston.m3u`), so whatever is on `main` is live. Everything is run by hand; nothing is scheduled.
+A hand-curated IPTV playlist, `us-main.m3u`, centered on Houston locals, US sports and free streaming channels. The playlist is served to players straight from GitHub (`https://raw.githubusercontent.com/cman18/streaming/main/us-main.m3u`), so whatever is on `main` is live. Everything is run by hand; nothing is scheduled.
 
 ## Production files
 
-- `us-filtered-houston.m3u` is the live playlist.
+- `us-main.m3u` is the live playlist.
 - `epg/epg-mappings.json` is the reviewed tvg-id mapping database. It is the only one.
 
 Changing either one changes what players see.
@@ -27,7 +27,7 @@ Changing either one changes what players see.
 Run them from the repository root.
 
 ```sh
-python3 checker.py us-filtered-houston.m3u -o /tmp/checked.m3u   # probe every stream; never write production in place without approval
+python3 checker.py us-main.m3u -o /tmp/checked.m3u   # probe every stream; never write production in place without approval
 python3 epg/epg_refresh.py                 # refresh guides, write a review playlist and report to epg/review/
 python3 epg/epg_refresh.py --dry-run       # report only; writes nothing
 python3 -m unittest discover -s epg/tests  # EPG tests
