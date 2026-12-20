@@ -77,7 +77,7 @@ Entries may include:
 | `USA-FEED-TRACKING.md` | Permanent numbering and status history for USA Network candidates |
 | `search/` | Stream research: plans, prompts, swappable channel selections (`search/channels/`), the `run.sh` runner, harvest results, the searched-sources ledger and the USA Network watchlist |
 
-Channels 570–593 are the round-2 sports block added on 2026-12-19 (24 channels; see [docs/HISTORY.md](docs/HISTORY.md)). Its EPG proposals live in `epg/epg-mapping-decisions.json`: UFC, Yahoo! Sports Network and DAZN Ringside are approved **and their tvg-ids are backfilled into the playlist**, so `epg_refresh.py` revalidates and applies them automatically; Cricket Gold is deferred pending regional evidence and remains the only decision keyed by channel number/name. `epg/tests/test_playlist.py` pins the playlist invariants: 494 entries, ascending unique `tvg-chno`, unique URLs.
+The round-2 sports block (24 channels added on 2026-12-19; see [docs/HISTORY.md](docs/HISTORY.md)) now sits in the Sports section near the top of the guide. Its EPG proposals live in `epg/epg-mapping-decisions.json`: UFC, Yahoo! Sports Network and DAZN Ringside are approved **and their tvg-ids are backfilled into the playlist**, so `epg_refresh.py` revalidates and applies them automatically; Cricket Gold is deferred pending regional evidence and remains the only decision keyed by channel number/name. `epg/tests/test_playlist.py` pins the playlist invariants: 494 entries, ascending unique `tvg-chno`, unique URLs.
 
 ## Documentation
 

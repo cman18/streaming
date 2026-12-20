@@ -2,6 +2,13 @@
 
 Newest first. One entry per piece of work: what changed, why, and the commit ids. Details belong in the linked topic documents.
 
+## 2026-12-19 · Playlist reordered into guide order
+
+- `python3 search/pipeline.py reorder` rebuilt `us-main.m3u`: USA Network feeds (none yet) at `tvg-chno` 1-19, NBCSN (`NBC Sports NOW`) at 20, the other 95 `Sports`-group channels at 40-134 in their old relative order, and all remaining channels from 200, contiguous and in their old order. Sports range is 40-199 so new sports fit. **Every channel number changed;** streams, URLs, names, tvg-ids and all other attributes are identical (494 entries, same URL set, checked).
+- Entries that are sports but sit in another group (for example `Big Ten Network` in `Undefined`) were not moved; only the `Sports` group counts as sports.
+- Re-keyed the deferred Cricket Gold decision from `592 Cricket Gold` to `133 Cricket Gold`.
+- Players that saved channels by number will see different numbers; the stream URLs are unchanged.
+
 ## 2026-12-19 · Search pipeline places new feeds in guide order
 
 - `search/pipeline.py` no longer appends new feeds at the end. Tiers with reserved `tvg-chno` ranges below the existing channels (which start at 100): USA Network 1-19, NBCSN 20-39, other Sports 40-99. A feed takes the next free number in its tier and is inserted in file order, so it shows at the top of the guide; other feeds go after the last channel. A full range is reported and the feed is appended instead. No existing channel is renumbered.

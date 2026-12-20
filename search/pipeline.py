@@ -30,11 +30,11 @@ TOOLS = "WebSearch,WebFetch,Read,Write(search/**),Edit(search/**)"  # no Bash: i
 # Guide order for new feeds: USA Network first, then NBCSN, then the rest of the sports.
 # Each tier has its own tvg-chno range below the existing channels (which start at 100); a new
 # feed takes the next free number in its range and is inserted in file order, so the guide shows it
-# at the top. Anything else is appended after the last channel.
+# at the top. Anything else is appended after the last channel (numbered from 200).
 TIERS = (
     ("USA Network", re.compile(r"\busa\b.*\bnetwork\b|\busa network\b", re.I), 1, 19),
     ("NBCSN", re.compile(r"\bnbcsn\b|\bnbc sports\b", re.I), 20, 39),
-    ("Sports", re.compile(r'group-title="Sports"', re.I), 40, 99),
+    ("Sports", re.compile(r'group-title="Sports"', re.I), 40, 199),
 )
 CHNO = re.compile(r'(tvg-chno|channel-number)="[^"]*"')
 
@@ -100,6 +100,45 @@ def place(text, feeds):
         lines[at:at] = [e, u]
         placed.append((e, note))
     return "\n".join(lines) + "\n", placed
+
+
+def reorder_text(text):
+    """Rebuild a playlist in guide order: USA Network, NBCSN, other Sports, then the rest.
+
+    Order inside a tier is kept. Tiers are numbered from the start of their range, the rest
+    from 200, all contiguous. Streams, URLs and all other lines are untouched.
+    """
+    lines = text.rstrip("\n").split("\n")
+    first = next(i for i, l in enumerate(lines) if l.startswith("#EXTINF"))
+    head, blocks = lines[:first], []
+    for l in lines[first:]:
+        if l.startswith("#EXTINF"):
+            blocks.append([l])
+        else:
+            blocks[-1].append(l)
+    groups = {t[0]: [] for t in TIERS}
+    groups["rest"] = []
+    for b in blocks:
+        t = tier_of(b[0])
+        groups[t[0] if t else "rest"].append(b)
+    out = list(head)
+    for label, lo, hi in (*((t[0], t[2], t[3]) for t in TIERS), ("rest", 200, 10**6)):
+        for n, b in enumerate(groups[label], lo):
+            if n > hi:
+                sys.exit(f"{label} tier overflows its range {lo}-{hi}")
+            out += [CHNO.sub(lambda m: f'{m.group(1)}="{n}"', b[0]), *b[1:]]
+    if sorted(l for l in out if not l.startswith("#EXTINF")) != sorted(l for l in lines if not l.startswith("#EXTINF")):
+        sys.exit("reorder would change non-EXTINF lines")
+    return "\n".join(out) + "\n"
+
+
+def cmd_reorder(a):
+    play = ROOT / PLAYLIST
+    before = entries(play.read_text())
+    play.write_text(reorder_text(play.read_text()))
+    after = entries(play.read_text())
+    assert sorted(u for _, u in before) == sorted(u for _, u in after) and len(before) == len(after)
+    print(f"reordered {len(after)} entries in {play}")
 
 
 def render(pairs):
@@ -241,6 +280,8 @@ def main():
     r.add_argument("channel", nargs="?", default="channel01")
     r.add_argument("minutes", nargs="?", type=int, default=15)
     r.set_defaults(fn=cmd_run)
+    ro = sub.add_parser("reorder", help="rebuild the playlist in guide order (one-off, renumbers channels)")
+    ro.set_defaults(fn=cmd_reorder)
     a = ap.parse_args()
     if a.cmd == "run" and a.minutes < 1:
         ap.error("minutes must be positive")

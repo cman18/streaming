@@ -259,7 +259,7 @@
       "target": "USBD1700009P5",
       "reason": "Target is in the experimental Samsung TV Plus US guide and the match is name-only. Revisit if Samsung becomes a default source."
     },
-    "592 Cricket Gold": {
+    "133 Cricket Gold": {
       "target": "plex.tv.Cricket.Gold.plex",
       "reason": "PLEX1 carries Cricket Gold, but the playlist tvg-id is the regional CricketGold.au; waiting for regional evidence before mapping (docs/OPEN-ISSUES.md). Keyed by channel number/name (recorded 2026-12-19)."
     }
