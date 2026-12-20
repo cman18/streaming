@@ -2,6 +2,14 @@
 
 Newest first. One entry per piece of work: what changed, why, and the commit ids. Details belong in the linked topic documents.
 
+## 2026-12-20: NBC local news streams relabelled
+
+Channels 135-137 are NBC local news streams (Xumo), not the full broadcast
+stations. Renamed them to "NBC Bay Area News", "NBC 5 Chicago News" and
+"NBC DFW News", moved them from Sports to News, and cleared their tvg-ids
+(`NBC.us@KNTV`, `NBC.us@WMAQTV`, `NBC.us@KXASTV`), which point at the broadcast
+stations' guides. URLs, channel numbers and order are unchanged.
+
 ## 2026-12-20: Search runs save to local main by themselves
 
 At the owner's request, `search/pipeline.py` now merges a finished run into the

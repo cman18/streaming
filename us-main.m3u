@@ -205,11 +205,11 @@ http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_xtra_1_hd/index.m3u8
 https://streams2.sofast.tv/ptnr-yupptv/title-cricketgold/v1/master/611d79b11b77e2f571934fd80ca1413453772ac7/b2048bb8-1686-4432-aa50-647245383e0c/manifest.m3u8
 #EXTINF:-1 tvg-id="TNTSportsPremium.cl" group-title="Sports" tvg-chno="134" channel-number="134",TNT Sports Premium ArgentinaHD (1080p) [MPEG-TS]
 http://181.78.79.131:8000/play/a0q9
-#EXTINF:-1 tvg-id="NBC.us@KNTV" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/3/3f/NBC_logo.svg/960px-NBC_logo.svg.png" group-title="Sports" tvg-chno="135" channel-number="135",KNTV-DT1 NBC Bay Area (1080p)
+#EXTINF:-1 tvg-id="" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/3/3f/NBC_logo.svg/960px-NBC_logo.svg.png" group-title="News" tvg-chno="135" channel-number="135",NBC Bay Area News (1080p)
 https://d368vp0qqzvkid.cloudfront.net/11603/88889711/hls/master.m3u8?ads.xumo_channelId=88889711a&ads.xumo_ifaType=&ads.xumo_providerId=3822&ads.xumo_providerName=NBCNBA
-#EXTINF:-1 tvg-id="NBC.us@WMAQTV" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/3/3f/NBC_logo.svg/960px-NBC_logo.svg.png" group-title="Sports" tvg-chno="136" channel-number="136",NBC 5 Chicago Live News (1080p)
+#EXTINF:-1 tvg-id="" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/3/3f/NBC_logo.svg/960px-NBC_logo.svg.png" group-title="News" tvg-chno="136" channel-number="136",NBC 5 Chicago News (1080p)
 https://d368vp0qqzvkid.cloudfront.net/11603/88889704/hls/master.m3u8?ads.xumo_channelId=88889704a&ads.xumo_ifaType=&ads.xumo_providerId=3818&ads.xumo_providerName=NBCNCHI
-#EXTINF:-1 tvg-id="NBC.us@KXASTV" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/3/3f/NBC_logo.svg/960px-NBC_logo.svg.png" group-title="Sports" tvg-chno="137" channel-number="137",KXAS-DT1 NBC DFW (1080p)
+#EXTINF:-1 tvg-id="" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/3/3f/NBC_logo.svg/960px-NBC_logo.svg.png" group-title="News" tvg-chno="137" channel-number="137",NBC DFW News (1080p)
 https://d368vp0qqzvkid.cloudfront.net/11603/88889706/hls/master.m3u8?ads.xumo_channelId=88889706a&ads.xumo_ifaType=&ads.xumo_providerId=3831&ads.xumo_providerName=NBCNDAL
 #EXTINF:-1 tvg-id="SkySp.Action.uk" tvg-logo="https://raw.githubusercontent.com/tv-logo/tv-logos/refs/heads/main/countries/united-kingdom/sky-sports-action-icon-uk.png" group-title="Sports" tvg-chno="138" channel-number="138",Sky Sports Action [Unspecified]
 http://stream.bottledesk.net/p/AQNASgYGemc/index.m3u8
