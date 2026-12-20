@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Stream research pipeline: search, probe, dedupe, add. Works on a branch, never in your checkout.
+"""Stream research pipeline: search, probe, dedupe, add. Saves results to local main, never pushes.
 
     python3 search/pipeline.py run [channel01] [minutes]   # default: channel01, 15
 
@@ -11,7 +11,8 @@ Runs in an isolated git worktree on a new branch `search/<channel>-<stamp>`:
   3. feeds that are live and new are placed in us-main.m3u (in that worktree) by guide order:
      USA Network (tvg-chno 1-19), NBCSN (20-39), other sports (40-99), everything else at the end, with a report under search/runs/<run>/;
   4. the playlist, the pinned entry count in epg/tests/test_playlist.py and the report are
-     committed on the branch. The checkout you work in is not touched.
+     committed on the branch, which is then merged into your local main and removed.
+     If that merge is not possible the branch is kept. Nothing is pushed.
 """
 import argparse
 import re
@@ -183,10 +184,10 @@ def fetch_cap(minutes):
 
 
 def build_prompt(wt, channel, minutes, staging, angle=None):
-    prompt = (wt / "search/prompt.md").read_text()
+    prompt = (ROOT / "search/prompt.md").read_text()
     prompt = re.sub(r"\*\*BUDGET:\*\* \d+ minutes", f"**BUDGET:** {minutes} minutes", prompt)
     prompt = re.sub(r"HARD STOP: \d+ web fetches", f"HARD STOP: {fetch_cap(minutes)} web fetches", prompt)
-    chfile = (wt / f"search/channels/{channel}.md").read_text()
+    chfile = (ROOT / f"search/channels/{channel}.md").read_text()
     rules = (f"**RUN RULES:** Your working directory is an isolated checkout. Write the staging "
              f"playlist to `{staging}` and append to `search/searched-sources.md`. You may create "
              f"or edit files under `search/` only; any change elsewhere is reverted. Do not edit "
@@ -291,6 +292,20 @@ def search(wt, channel, minutes, staging, skip):
     return status, rounds, staged, reverted
 
 
+def merge_into_main(branch, wt):
+    """Merge a finished run into the local main checkout and remove its branch. Never pushes."""
+    if git("branch", "--show-current").strip() != "main":
+        return False
+    try:
+        git("merge", "-q", "--no-edit", branch)
+    except subprocess.CalledProcessError:
+        git("merge", "--abort", check=False)
+        return False
+    git("worktree", "remove", "--force", str(wt), check=False)
+    git("branch", "-q", "-d", branch, check=False)
+    return True
+
+
 def cmd_run(a):
     channel, minutes = a.channel, a.minutes
     stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
@@ -344,20 +359,22 @@ def cmd_run(a):
     if other:
         counts += f" | {other} already known (skipped)"
     alive = [f"ch {chno(e):>3}  {name(e)}" + (f"   [{n}]" if n else "") for e, n in added] or ["(none)"]
-    nxt = [f"1. In the repo root, merge the branch:  git merge {branch}",
-           "2. Rebuild the guide:                    python3 epg/epg_refresh.py   (writes us-main.xml.gz)",
-           "3. Commit and push us-main.m3u and us-main.xml.gz when you approve."]
+    nxt = ["1. Rebuild the guide:  python3 epg/epg_refresh.py   (writes us-main.xml.gz)",
+           "2. Commit and push us-main.m3u and us-main.xml.gz to publish."]
     lines = [f"# Search {channel} {stamp}", "", f"**{counts}**", "", f"Rounds: {rounds}. {status}.", "", "## Alive: how they appear in the playlist", ""]
     lines += [f"- {a}" for a in alive]
     if not staged:
         lines += ["", "The search staged no feeds; nothing added."]
     if reverted:
         lines += ["", "**Reverted changes outside `search/`:** " + ", ".join(f"`{x}`" for x in reverted)]
-    lines += ["", "## Next", ""] + nxt + ["", f"Branch `{branch}`. The agent's tvg-ids are unverified; `epg_refresh.py` reports how they match the guide."]
+    lines += ["", "## Next", ""] + nxt + ["", "The agent's tvg-ids are unverified; `epg_refresh.py` reports how they match the guide."]
     (out / "report.md").write_text("\n".join(lines) + "\n")
 
     git("add", "search", PLAYLIST, "epg/tests/test_playlist.py", cwd=wt)
     git("commit", "-q", "-m", f"Search run {channel} {stamp}: add {len(added)} live feeds", cwd=wt)
+    merged = merge_into_main(branch, wt)
+    if not merged:
+        nxt.insert(0, f"0. Could not merge into main by itself. Run:  git merge {branch}")
     bar = "=" * 64
     print(f"\n{bar}\nSEARCH RESULT  {channel}  ({status})\n{bar}\n{counts}\n")
     print("ALIVE, as they appear in your playlist:")
@@ -365,10 +382,12 @@ def cmd_run(a):
         print(f"  {a_}")
     if reverted:
         print(f"\n! reverted changes outside search/: {', '.join(reverted)}")
+    if merged:
+        print("\nSaved to your local main (not pushed).")
     print("\nNEXT:")
     for n_ in nxt:
         print(f"  {n_}")
-    print(f"\nreport: {out / 'report.md'}\n{bar}")
+    print(f"\nreport: {(ROOT if merged else wt) / rundir / 'report.md'}\n{bar}")
 
 
 def main():

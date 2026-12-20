@@ -2,6 +2,14 @@
 
 Newest first. One entry per piece of work: what changed, why, and the commit ids. Details belong in the linked topic documents.
 
+## 2026-12-20: Search runs save to local main by themselves
+
+At the owner's request, `search/pipeline.py` now merges a finished run into the
+local `main` and removes its branch and worktree. It never pushes. If the merge
+is not possible (not on `main`, or uncommitted changes to a file the run
+changes), the branch is kept and the summary says how to merge. The prompt and
+channel list are now read from the checkout, so uncommitted edits are used.
+
 ## 2026-12-20: Named repositories in the search prompt
 
 `search/prompt.md` now lists repositories to check first (Free-TV/IPTV and

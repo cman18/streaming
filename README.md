@@ -12,10 +12,10 @@ Run from the repository root. Nothing runs on a schedule.
 
 | Command | What it does |
 | --- | --- |
-| `python3 search/pipeline.py run channel01 15` | **Search.** Finds new feeds on the web, drops duplicates, tests every stream, and adds the live ones to `us-main.m3u` in guide order (USA Network, then NBCSN, then other sports). Works on its own git branch; read `search/runs/<run>/report.md`. |
+| `python3 search/pipeline.py run channel01 15` | **Search.** Finds new feeds on the web, drops duplicates, tests every stream, and adds the live ones to `us-main.m3u` in guide order (USA Network, then NBCSN, then other sports). Saves the result to your local `main` without pushing; read `search/runs/<run>/report.md`. |
 | `python3 epg/epg_refresh.py` | **Update `us-main.xml.gz`.** Downloads the TV guides and rebuilds the merged guide used as the player's EPG URL. Commit and push the file to publish it. |
 
-Merging a search branch into `main` and pushing need the owner's approval.
+Pushing needs the owner's approval.
 
 ## How this project works
 
