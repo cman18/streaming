@@ -9,3 +9,5 @@ Networks to find feeds for:
 - NBC Sports
 - NBC Sports 4k
 - NBC
+- Sky Sports
+- Sky Sports+
