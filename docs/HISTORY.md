@@ -9,6 +9,7 @@ local `main` and removes its branch and worktree. It never pushes. If the merge
 is not possible (not on `main`, or uncommitted changes to a file the run
 changes), the branch is kept and the summary says how to merge. The prompt and
 channel list are now read from the checkout, so uncommitted edits are used.
+The next-step commands print without numbering or comments, ready to paste.
 
 ## 2026-12-20: Named repositories in the search prompt
 
