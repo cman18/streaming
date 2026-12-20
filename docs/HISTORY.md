@@ -9,6 +9,15 @@ Newest first. One entry per piece of work: what changed, why, and the commit ids
 - Tested with a stub `claude`: tampering with the playlist was reverted, duplicates and dead URLs were filtered, live feeds were numbered from 594 and applied (tests passed). The sandbox blocks loopback, so the probe's live path was tested with a stubbed probe. A real search run has not been done with this pipeline.
 - `search/run.sh` is unchanged; it is being edited by another agent and still uses the older in-place flow.
 
+## 2026-12-19 · `run.sh` prints each search step to the console
+
+- Problem: `./search/run.sh channel01 5` printed one line and then went silent for the whole run. `claude -p` in its default `text` mode emits only the final answer, so every web search, fetch and file write happened invisibly.
+- Fix: `run.sh` now passes `--output-format stream-json --verbose` and pipes the event stream through a new `search/stream-progress.py`, which prints one line per step as it occurs (`  search <query>`, `  fetch <url>`, `  read <path>`, `  edit/write <path>`, `  run <command>`), flags failed steps with `! step failed:`, and ends with `Search complete — N turn(s).` Lines are flushed immediately, so progress is visible during a multi-minute run rather than after it.
+- `describe()` skips CLI-internal tools (`ToolSearch`) that would add noise. `NARRATE` controls which tools are shown.
+- Added `Read` and `Bash` to `--allowedTools`: a live run showed the agent was using them and failing on approval prompts ("This command requires approval"), wasting turns.
+- The renderer degrades gracefully: with no `python3` on PATH `run.sh` falls back to plain `text` output, and unparseable stream lines are skipped rather than crashing the run.
+- Verified live: channel01 5-minute run narrated all 18 turns (searches, fetches of `iptv-org` issues, gist fetches, ledger and staging-file edits) with no approval failures, and found 13 USA Network candidates.
+
 ## 2026-12-19 · `run.sh` executes the search via the claude CLI
 
 - `search/run.sh` now *runs* the research instead of only copying the prompt to the clipboard: it invokes `claude -p "<bundle>" --allowedTools "WebSearch,WebFetch,Write,Edit"` so the search, staging-file write and ledger append happen in one command. Clipboard copy remains as a fallback when `claude` is not installed.

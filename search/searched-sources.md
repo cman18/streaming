@@ -27,6 +27,17 @@ Sources already searched in previous runs. **Skip anything listed here on subseq
 | iptvcat.net USA Network | 1 proxy URL (list.iptvcat.net redirect to cdnbarinas dupe) | 2026-12-19 | Exhausted |
 | ktpm489/IPTV-2 North_America/USA.m3u8 | No USA Network entry | 2026-12-19 | Exhausted |
 | M3UCurator/IPTV, slmans313/IPTV, Free-IPTV/Countries, tonkiang.us | HTTP 403/451 on all four | 2026-12-19 | Blocked |
+| Free-TV/IPTV playlist_usa.m3u8 | No USA Network entry | 2026-12-19 | Exhausted |
+| flossy07/FlossyIPTV1 USAIPTV.txt | Wowza session-token URL — stale, skipped | 2026-12-19 | Exhausted |
+| smgrey/Countries 04_Usa_TV.m3u | No USA Network entry | 2026-12-19 | Exhausted |
+| golubot/Free-IPTV US01_USA.m3u | `cdnak19.cast4u.info/channels/4/10804.m3u8` labeled "USA" — new candidate ch 602 | 2026-12-19 | Exhausted |
+| shovo127/IPTV-By-Shovo USA.m3u | 404 | 2026-12-19 | Blocked |
+| Romaxa55/world_ip_tv en_US.m3u | 404 | 2026-12-19 | Blocked |
+
+| olivergiangvu/IPTV updated_usa_tv.m3u | `fl2.moveonjoy.com` East feed, source tvg-id="USA.Network.-.East.Feed.us" | 2026-12-19 | Exhausted |
+| CurtisColby/704477172f8d5a1e1348d5a69f6b39be gist | `40.160.24.55/USA_NETWORK` (1080p East) + `40.160.24.55/USA_NETWORK_WEST` (1080p West); source had stub "NET.id" replaced with @East/@West | 2026-12-19 | Exhausted |
+| iptv-org issue #44922 (Add: USA Network) | `gpuserver5.tier1streams.com/USA_NETWORK/index.m3u8`, tvg-id="USANetwork.us", approved + committed 2026-07-15 | 2026-12-19 | Exhausted |
+| iptv-org issue #53077 (Report: USA Network East) | `4.30.180.36:8420` confirmed laggy, removed from iptv-org; ch 594 kept as candidate | 2026-12-19 | Exhausted |
 
 ## Open gaps worth re-searching
 
@@ -36,4 +47,8 @@ Sources already searched in previous runs. **Skip anything listed here on subseq
 - **Dead families with no alternative in `streams.json`** (403/404/timeout everywhere): Sky Sport News/Top Event/Mix/F1/Golf (single host `94.130.48.67:8042`), Olympic Channel(s), ESPN 3/4 HD, ESPN 3/4 Latin America, ESPN Deportes HD, Marquee Sports Network, TNT Sports Premium HD, Arena Sport 1, Azteca Deportes, Fox Sports 2.
 - **USA Network West** (`108.181.20.255:27347/livehttpplay?channel_id=23112`) added as ch 600; TX EPG `USA.Network.HD.(Pacific).us2` is a probable but unverified match.
 - **USA Network TVPass SD** (`tvpass.org/live/USANetworkEast/sd`) added as ch 601; tvpass provider-specific ID, no XMLTV match attempted.
+- **USA Network moveonjoy** (`fl2.moveonjoy.com/USA_Network/index.m3u8`) added as ch 603; source tvg-id "USA.Network.-.East.Feed.us" kept as-is.
+- **USA Network tier1streams** (`gpuserver5.tier1streams.com/USA_NETWORK/index.m3u8`) added as ch 604; iptv-org approved #44922.
+- **USA Network East/West 40.160.24.55** (`40.160.24.55/USA_NETWORK` + `USA_NETWORK_WEST`) added as ch 605–606 (1080p); CurtisColby gist source.
+- ch 594 (`4.30.180.36:8420`) flagged laggy by iptv-org #53077; kept as candidate, needs playback check.
 - Dead: `190.11.225.124:5000/live/usa_hd/playlist.m3u8` — iptv-org issue #53080 confirmed not loading; do not add.

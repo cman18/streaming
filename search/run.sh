@@ -33,7 +33,17 @@ sed "s/\*\*BUDGET:\*\* [0-9][0-9]* minutes/**BUDGET:** ${minutes} minutes/" "$ou
 mv "$out.budget" "$out"
 if command -v claude >/dev/null 2>&1; then
   echo "Running search for $channel with a ${minutes}-minute budget…"
-  claude -p "$(cat "$out")" --allowedTools "WebSearch,WebFetch,Write,Edit"
+  # stream-json + --verbose so each step is printed as it happens; without it
+  # `claude -p` stays silent until the final answer.
+  if command -v python3 >/dev/null 2>&1; then
+    claude -p "$(cat "$out")" \
+      --allowedTools "WebSearch,WebFetch,Read,Bash,Write,Edit" \
+      --output-format stream-json --verbose \
+      | python3 "$root/search/stream-progress.py"
+  else
+    # No python3 to render the stream: fall back to plain text output.
+    claude -p "$(cat "$out")" --allowedTools "WebSearch,WebFetch,Read,Bash,Write,Edit"
+  fi
 else
   pbcopy < "$out"
   echo "claude CLI not found — copied bundle to clipboard instead (${minutes} min): prompt.md + channels/$channel.md"

@@ -4,7 +4,7 @@
 # Channel file: search/channels/channel01.md
 # Target: USA Network
 # Run date: 2026-12-19 (updated)
-# Feeds found: 8 (3 US East, 1 US West, 1 CA, 1 Latin America, 1 SD/unknown-source, 1 SD/TVPass)
+# Feeds found: 13 (4 US East, 2 US West, 1 CA, 1 Latin America, 1 SD/unknown-source, 1 SD/TVPass, 1 SD/cast4u-unknown-region, 1 East/moveonjoy, 1 East/tier1streams)
 # EPG status: all tvg-ids are iptv-org source IDs or provider IDs — no TX/Plex verified match
 # Review required before promoting to production or review.m3u
 #==================================================================================
@@ -30,6 +30,21 @@
 #                           BortKnox/norcaljohnny gist; not standard XMLTV; no
 #                           TX/Plex match attempted. Keep as source ID.
 #
+# USANetwork.us (cast4u)  — golubot/Free-IPTV entry labeled "USA" on cdnak19.cast4u.info
+#                           cast4u.info is a Wowza-based IPTV restream host; region unknown.
+#                           No tvg-id; using USANetwork.us as placeholder. Needs playback check.
+# USA.Network.-.East.Feed.us — source ID from olivergiangvu/IPTV updated_usa_tv.m3u;
+#                           non-standard format, not iptv-org or XMLTV compliant; kept as-is
+#                           per rule (original source ID for unresolved channels).
+# USANetwork.us (tier1streams) — iptv-org source ID; approved and committed issue #44922
+#                           (2026-07-15). Same ID as the generic USANetwork.us entries above.
+# USANetwork.us@East / @West (40.160.24.55) — CurtisColby gist had "NET.id" (stub/wrong);
+#                           replaced with established iptv-org IDs @East / @West for consistency.
+#
+# Note on ch 594 (4.30.180.36:8420): iptv-org issue #53077 confirmed this stream was
+#   removed from upstream due to "constantly interrupts/lagging". Kept as candidate per
+#   prompt rule; flag for playback check.
+#
 # Dead candidate (do not add): http://190.11.225.124:5000/live/usa_hd/playlist.m3u8
 #   — reported not loading in iptv-org issue #53080; removed from upstream.
 #
@@ -52,3 +67,13 @@ https://sra72yz.s.gy/USA_NETWORK_CANADA.m3u8
 http://7aser96.statics-cdnvice.com/live/seyrettv3405/cZKFnm74HQ/115015.m3u8
 #EXTINF:-1 tvg-id="ustv-e05984d6-82d8-4b9a-8955-6462b58e9241" tvg-logo="https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5d/USA_Network_2025_logo.svg/960px-USA_Network_2025_logo.svg.png" group-title="Sports" tvg-chno="601" channel-number="601",USA Network East TVPass (SD)
 https://tvpass.org/live/USANetworkEast/sd
+#EXTINF:-1 tvg-id="USANetwork.us" tvg-logo="https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5d/USA_Network_2025_logo.svg/960px-USA_Network_2025_logo.svg.png" group-title="Sports" tvg-chno="602" channel-number="602",USA Network cast4u (SD)
+http://cdnak19.cast4u.info/channels/4/10804.m3u8
+#EXTINF:-1 tvg-id="USA.Network.-.East.Feed.us" tvg-logo="https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5d/USA_Network_2025_logo.svg/960px-USA_Network_2025_logo.svg.png" group-title="Sports" tvg-chno="603" channel-number="603",USA Network East moveonjoy [Unspecified]
+http://fl2.moveonjoy.com/USA_Network/index.m3u8
+#EXTINF:-1 tvg-id="USANetwork.us" tvg-logo="https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5d/USA_Network_2025_logo.svg/960px-USA_Network_2025_logo.svg.png" group-title="Sports" tvg-chno="604" channel-number="604",USA Network tier1streams [Unspecified]
+https://gpuserver5.tier1streams.com/USA_NETWORK/index.m3u8
+#EXTINF:-1 tvg-id="USANetwork.us@East" tvg-logo="https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5d/USA_Network_2025_logo.svg/960px-USA_Network_2025_logo.svg.png" group-title="Sports" tvg-chno="605" channel-number="605",USA Network East (1080p)
+http://40.160.24.55/USA_NETWORK/index.m3u8
+#EXTINF:-1 tvg-id="USANetwork.us@West" tvg-logo="https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5d/USA_Network_2025_logo.svg/960px-USA_Network_2025_logo.svg.png" group-title="Sports" tvg-chno="606" channel-number="606",USA Network West (1080p)
+http://40.160.24.55/USA_NETWORK_WEST/index.m3u8
