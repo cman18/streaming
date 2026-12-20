@@ -2,6 +2,12 @@
 
 Newest first. One entry per piece of work: what changed, why, and the commit ids. Details belong in the linked topic documents.
 
+## 2026-12-19 · `run.sh` now runs the isolated pipeline
+
+- `search/run.sh` is a thin wrapper: with `claude` and `python3` on PATH it execs `search/pipeline.py run <channel> <minutes>`; otherwise it copies the prompt bundle to the clipboard. The in-place search that could write anywhere in the checkout is gone.
+- `search/pipeline.py` streams the search through `search/stream-progress.py`, so each step prints as it happens, and `Bash` stays disallowed for the search agent.
+- First real run (`search/channel01-20261219-172622`): 6 feeds staged, 5 dead, 1 live and new (USA Network East D, `USA.Network.HD.us2`, proposed tvg-chno 594). Applied on that branch only (495 entries, tests pass); not merged. The tvg-id exists in the TX guide with listings (`USA Network HD`, method exact) but playback is Unverified.
+
 ## 2026-12-19 · Isolated search pipeline (`search/pipeline.py`)
 
 - Added `search/pipeline.py`: one command runs the research in a separate worktree and branch (`search/<channel>-<stamp>`), so the main checkout and the production playlist are never touched. The agent is limited to `WebSearch`, `WebFetch`, `Read` and `Write`/`Edit` under `search/`; a post-run guard reverts any change outside `search/`; the run is killed after the budget plus 5 minutes.

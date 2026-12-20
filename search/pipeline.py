@@ -80,14 +80,24 @@ def build_prompt(wt, channel, minutes, staging):
 
 
 def run_search(wt, prompt, minutes):
+    """Run claude with live one-line-per-step progress; kill it when the time is spent."""
+    limit = (minutes + GRACE_MINUTES) * 60
     try:
-        subprocess.run(["claude", "-p", prompt, "--allowedTools", TOOLS], cwd=wt,
-                       timeout=(minutes + GRACE_MINUTES) * 60)
-        return "finished"
-    except subprocess.TimeoutExpired:
-        return f"killed after {minutes + GRACE_MINUTES} min (budget {minutes} + {GRACE_MINUTES} grace)"
+        claude = subprocess.Popen(["claude", "-p", prompt, "--allowedTools", TOOLS,
+                                   "--output-format", "stream-json", "--verbose"],
+                                  cwd=wt, stdout=subprocess.PIPE)
     except FileNotFoundError:
         sys.exit("claude CLI not found on PATH")
+    render = subprocess.Popen([sys.executable, str(ROOT / "search/stream-progress.py")], stdin=claude.stdout)
+    claude.stdout.close()
+    try:
+        claude.wait(timeout=limit)
+        render.wait(timeout=30)
+        return "finished"
+    except subprocess.TimeoutExpired:
+        claude.kill()
+        render.terminate()
+        return f"killed after {minutes + GRACE_MINUTES} min (budget {minutes} + {GRACE_MINUTES} grace)"
 
 
 def revert_outside_search(wt):
