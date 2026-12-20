@@ -12,12 +12,10 @@ Run from the repository root. Nothing runs on a schedule.
 
 | Command | What it does |
 | --- | --- |
-| `python3 search/pipeline.py run channel01 15` | Searches the web for new feeds (channel list and minutes are optional). On its own git branch it drops duplicates, tests every stream, and adds the live ones to `us-main.m3u` in guide order: USA Network first (`tvg-chno` 1-19), then NBCSN (20-39), then other sports (40-99). Your checkout is not changed; review `search/runs/<run>/report.md`. |
-| `python3 epg/epg_refresh.py` | Downloads the TV guides and writes `us-main.xml.gz` (the merged guide to use as a player's EPG URL) plus a review playlist and report in `epg/review/`. Add `--offline` to use cached guides or `--dry-run` to write nothing. |
-| `python3 checker.py us-main.m3u -o /tmp/checked.m3u` | Tests every stream in the playlist and writes the live ones to a separate file. |
-| `python3 -m unittest discover -s epg/tests` | Runs the test suite. |
+| `python3 search/pipeline.py run channel01 15` | **Search.** Finds new feeds on the web, drops duplicates, tests every stream, and adds the live ones to `us-main.m3u` in guide order (USA Network, then NBCSN, then other sports). Works on its own git branch; read `search/runs/<run>/report.md`. |
+| `python3 epg/epg_refresh.py` | **Update `us-main.xml.gz`.** Downloads the TV guides and rebuilds the merged guide used as the player's EPG URL. Commit and push the file to publish it. |
 
-Merging a search branch into `main` and pushing are separate steps that need the owner's approval.
+Merging a search branch into `main` and pushing need the owner's approval.
 
 ## How this project works
 
