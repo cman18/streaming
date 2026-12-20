@@ -2,6 +2,11 @@
 
 Newest first. One entry per piece of work: what changed, why, and the commit ids. Details belong in the linked topic documents.
 
+## 2026-12-19 · Search results merged: USA Network at channels 1 and 2; guide rebuilt
+
+- Merged search run `channel01-20261219-183042` (13 found, 11 dead, 2 alive): `USA Network East (720p)` at `tvg-chno` 1 (tvg-id `USANetwork.us@East`) and `USA Network Latin America (1080p)` at 2 (`USANetworkLatinAmerica.us@Panregional`). The playlist now has 496 entries; the pinned count in `epg/tests/test_playlist.py` was updated by the run.
+- Rebuilt `us-main.xml.gz` with fresh guides (167 channels, 14,733 programmes). Neither new tvg-id matches a guide channel yet (East: review, Latin America: prefix, no target), so both play but show no schedule. A wrong id is worse than none, so no mapping was added; matching `USA.Network.HD.us2` to the East feed needs edition evidence per `epg/EPG-REVIEW.md`.
+
 ## 2026-12-19 · Search result summary rewritten
 
 - The end-of-run output and `report.md` now lead with `N found | N dead | N alive`, list only the alive feeds as they appear in the playlist (channel number and name), and no longer list dead feeds (they are still recorded in `search/known-dead.tsv` and the run's `dead.txt`). The "Still to do" block is replaced by the real next steps: merge the branch, run `python3 epg/epg_refresh.py` to rebuild `us-main.xml.gz`, then commit and push. Tested with a stub.
