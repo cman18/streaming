@@ -58,6 +58,7 @@ Entries may include:
 | File | Purpose |
 | --- | --- |
 | `us-main.m3u` | Primary channel playlist |
+| `us-main.xml.gz` | Merged guide (XMLTV) for the playlist, written by `epg/epg_refresh.py`; use it as a player's EPG URL once hosted |
 | `AGENTS.md`, `docs/` | Instructions for AI agents, project map, history and open issues; see [Documentation](#documentation) |
 | `checker.py` | Stream checker: probes every URL and drops dead entries; also applies reviewed EPG mappings |
 | `epg/` | EPG matching code, guide sources, mapping database, review decisions, playback validation records, tests and documentation |

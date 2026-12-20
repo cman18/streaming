@@ -2,6 +2,11 @@
 
 Newest first. One entry per piece of work: what changed, why, and the commit ids. Details belong in the linked topic documents.
 
+## 2026-12-19 · Merged guide written beside the playlist
+
+- `epg/epg_refresh.py` now writes the merged guide next to the playlist, named after it (`us-main.m3u` gives `us-main.xml.gz`), instead of `epg/review/guide.xml.gz`. Everything else still goes to `epg/review/`. The guide path is also covered by the overwrite protection. `epg/tests/test_guides.py` and `epg/EPG-REVIEW.md` updated.
+- Generated `us-main.xml.gz` from cached guides (167 channels, 15,470 programmes). It is not committed: hosting it for players needs approval, and it expires with the guide data, so it needs regular refreshes.
+
 ## 2026-12-19 · Playlist renamed to `us-main.m3u`; search writes feeds straight into it
 
 - Renamed `us-filtered-houston.m3u` to `us-main.m3u` and updated every live reference: `AGENTS.md`, `README.md`, `docs/PROJECT-MAP.md`, `epg/EPG-REVIEW.md`, `epg/epg_refresh.py`, `epg/tests/test_playlist.py` and `search/pipeline.py`. Older history entries and `USA-FEED-TRACKING.md` keep the old name because they describe past work. **The raw GitHub URL players use changes with the file name** (`.../main/us-main.m3u`); see `docs/OPEN-ISSUES.md`.

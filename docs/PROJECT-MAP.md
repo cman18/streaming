@@ -10,6 +10,7 @@ Every file and folder, what it is for, and where its details live. Keep this cur
 |---|---|---|---|
 | `us-main.m3u` | production | The playlist players load. Each entry is an `#EXTINF` line and a stream URL. | [README.md](../README.md) |
 | `checker.py` | active | General stream checker. Probes every URL, drops dead streams and renumbers. With `--epg` options it also reports guide coverage and applies reviewed EPG mappings. | Usage in its docstring; EPG use in [epg/EPG-REVIEW.md](../epg/EPG-REVIEW.md) |
+| `us-main.xml.gz` | generated | Merged XMLTV guide for the playlist, written beside it by `epg/epg_refresh.py` (only the ids the review playlist uses, about 1.1 MB). Not committed until hosting it is approved. | [epg/EPG-REVIEW.md](../epg/EPG-REVIEW.md) |
 | `us-main.m3u.dead.txt` | active | Dead-stream report from the last `checker.py` run. | — |
 | `m3u8.m3u` | reference | A separate 424-entry playlist uploaded through GitHub. Not linked from the main playlist. | — |
 | `README.md` | active | Public description, player URL and contribution rules. | — |

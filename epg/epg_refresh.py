@@ -5,8 +5,8 @@
     python3 epg/epg_refresh.py --dry-run        # no network, no writes
     python3 epg/epg_refresh.py --experimental   # include experimental sources
 
-Writes only into --out-dir (default epg/review/): review.m3u, guide.xml.gz,
-epg-mappings.json (the mapping file to deploy with review.m3u), report.json,
+Writes the merged guide beside the playlist (us-main.m3u -> us-main.xml.gz) and, into --out-dir
+(default epg/review/): review.m3u, epg-mappings.json (the mapping file to deploy with review.m3u), report.json,
 report.md (human-readable coverage report) and, from the second run on,
 report.previous.json (the run report.md compares against). The production playlist and epg-mappings.json are read, never
 written. Every playlist entry is kept: EPG problems can change a tvg-id only
@@ -131,8 +131,9 @@ def main(argv=None):
     out = Path(a.out_dir)
     protected = {Path(a.playlist).resolve(), (HERE / "epg-mappings.json").resolve(),
                  (ROOT / "us-main.m3u").resolve()}
-    targets = {out / n for n in ("review.m3u", "guide.xml.gz", "epg-mappings.json", "report.json",
-                                 "report.md", "report.previous.json")}
+    guide_out = Path(a.playlist).with_suffix(".xml.gz")   # us-main.m3u -> us-main.xml.gz, beside the playlist
+    targets = {out / n for n in ("review.m3u", "epg-mappings.json", "report.json",
+                                 "report.md", "report.previous.json")} | {guide_out}
     if any(t.resolve() in protected for t in targets):
         ap.error("outputs would overwrite the playlist or stored mappings")
     lock = None if a.dry_run else acquire_lock(a.cache)
@@ -235,7 +236,7 @@ def main(argv=None):
     urls = [r["url"] for r in results if r["guide"] is not None]
     write_atomic(out / "review.m3u", review_playlist(header, entries, approved, urls, back, held))
     paths = [(r["name"], r["path"]) for r in results if r["guide"] is not None]
-    n_ch, n_pr = guides.merge(paths, wanted, out / "guide.xml.gz") if paths else (0, 0)
+    n_ch, n_pr = guides.merge(paths, wanted, guide_out) if paths else (0, 0)
     # The mapping file to deploy alongside review.m3u. Without a usable guide
     # nothing could be revalidated, so the stored file is carried over as is.
     promoted = promote(stored, decisions, rows) if usable else dict(sorted(stored.items()))
@@ -249,7 +250,7 @@ def main(argv=None):
         write_atomic(out / "report.previous.json", json.dumps(previous, indent=1, ensure_ascii=False, sort_keys=True) + "\n")
     write_atomic(out / "report.json", json.dumps(doc, indent=1, ensure_ascii=False, sort_keys=True) + "\n")
     write_atomic(out / "report.md", report.markdown(rep, day, generated))
-    print(f"wrote {out}/review.m3u ({len(entries)} entries), guide.xml.gz ({n_ch} channels, {n_pr} programmes), "
+    print(f"wrote {out}/review.m3u ({len(entries)} entries), {guide_out} ({n_ch} channels, {n_pr} programmes), "
           f"epg-mappings.json ({len(promoted)}: +{len(set(promoted) - set(stored))} -{len(set(stored) - set(promoted))}), "
           f"report.json, report.md")
     return exit_code

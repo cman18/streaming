@@ -255,9 +255,10 @@ class Workflow(unittest.TestCase):
     def test_refresh_outputs_and_idempotence(self):
         self.assertEqual(self.main(), 0)
         stable = ("review.m3u", "guide.xml.gz")   # reports carry timestamps and comparisons
-        first = {n: (self.d / "out" / n).read_bytes() for n in stable}
+        where = lambda n: self.playlist.with_suffix(".xml.gz") if n == "guide.xml.gz" else self.d / "out" / n
+        first = {n: where(n).read_bytes() for n in stable}
         self.assertEqual(self.main("--offline"), 0)
-        second = {n: (self.d / "out" / n).read_bytes() for n in stable}
+        second = {n: where(n).read_bytes() for n in stable}
         self.assertEqual(first, second)
         m3u = first["review.m3u"].decode()
         self.assertEqual(m3u.count("#EXTINF"), 3)          # every entry kept

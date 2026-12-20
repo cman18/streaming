@@ -147,7 +147,7 @@ python3 checker.py epg/review/review.m3u -o /tmp/checked.m3u   # stream validati
 Outputs in `epg/review/`:
 
 - `review.m3u` contains every input entry. The only changes are tvg-ids from approved mappings and an `x-tvg-url` header listing the usable guides in priority order.
-- `guide.xml.gz` is a merged XMLTV file holding only the ids the review playlist uses.
+- `us-main.xml.gz`, written beside the playlist in the repository root (named after it), is a merged XMLTV file holding only the ids the review playlist uses.
 - `epg-mappings.json` is the mapping file to deploy with `review.m3u`: stored mappings minus rejected and Failed ones, plus reviewed approvals that revalidate.
 - `report.json` and `report.md` hold source health, a summary, per-channel evidence, proposed mappings and foreign-origin flags (see Reporting below).
 
@@ -256,7 +256,7 @@ Stored mappings: 88 applied, 6 suspended, 2 not revalidated (`MediasetItalia.it@
 - Rejected, 1: `ClassicCinema.us@SD`, a generic name on a 240p, not-24/7 restream.
 - Deferred, 22: every Samsung-target match, because Samsung stays experimental and the matches are name-only. Localish, NBC LX Home and Samsung Wild Life are Confirmed and come first if Samsung is promoted.
 
-**Where approvals take effect.** `epg_refresh.py` applies the 13 approvals to `review/review.m3u` and `review/guide.xml.gz`, after the same revalidation as stored mappings. The production path, `checker.py --apply-epg-map`, reads only `epg-mappings.json` and applies none of them. They reach production only when `review/epg-mappings.json` is copied over `epg-mappings.json` at deployment (see Operations and deployment).
+**Where approvals take effect.** `epg_refresh.py` applies the 13 approvals to `review/review.m3u` and `us-main.xml.gz`, after the same revalidation as stored mappings. The production path, `checker.py --apply-epg-map`, reads only `epg-mappings.json` and applies none of them. They reach production only when `review/epg-mappings.json` is copied over `epg-mappings.json` at deployment (see Operations and deployment).
 
 ## Operations and deployment · 19 December 2026
 
@@ -339,7 +339,7 @@ A rollback needs no change to the tooling. After a rollback, `epg_refresh.py` ag
 - Clients that key favourites, recordings or channel history by tvg-id lost those for the 101 entries changed by the deployment, and will again after a rollback.
 - Samsung ids are opaque (`USBA…`). This is another reason not to deploy Samsung mappings until they are reviewed.
 
-**A single merged guide (proposal, not implemented).** `epg/review/guide.xml.gz` holds only the 165 channels the playlist uses: 1.1 MB compressed and 11 MB uncompressed, about 2% of the two source downloads. Hosting it behind one `x-tvg-url` would remove the multi-URL question and the size risk. It would also need a refresh and upload at least daily, which this hand-run project does not do, so the hosted guide would age between sessions. Publishing it needs your approval, because it is generated output. The safest form is a guide built from the production playlist (`python3 epg/epg_refresh.py us-main.m3u`), published by a reviewed step, for example as a GitHub release asset or on a separate branch, and never on `main` automatically. Do this only if the player test below shows that the two-URL header is a problem.
+**A single merged guide (proposal, not implemented).** `us-main.xml.gz` holds only the 165 channels the playlist uses: 1.1 MB compressed and 11 MB uncompressed, about 2% of the two source downloads. Hosting it behind one `x-tvg-url` would remove the multi-URL question and the size risk. It would also need a refresh and upload at least daily, which this hand-run project does not do, so the hosted guide would age between sessions. Publishing it needs your approval, because it is generated output. The safest form is a guide built from the production playlist (`python3 epg/epg_refresh.py us-main.m3u`), published by a reviewed step, for example as a GitHub release asset or on a separate branch, and never on `main` automatically. Do this only if the player test below shows that the two-URL header is a problem.
 
 **Testing in a player.**
 
@@ -350,7 +350,7 @@ A rollback needs no change to the tooling. After a rollback, `epg_refresh.py` ag
    - Plex mapping: `plex.tv.NBC.News.NOW.plex`, NBC News NOW channel 551.
    - Recent approval: TMZ.
    - Suspended: Deal or No Deal, applied; Yu-Gi-Oh!, which should have no guide.
-4. If Plex channels show no guide, add `https://epgshare01.online/epgshare01/epg_ripper_PLEX1.xml.gz` as a second EPG source. If TX fails to load, test the merged guide from a local file: copy `epg/review/guide.xml.gz` to the device or serve it with `python3 -m http.server -d epg/review 8000`, and use `http://<mac-ip>:8000/guide.xml.gz` as the EPG URL.
+4. If Plex channels show no guide, add `https://epgshare01.online/epgshare01/epg_ripper_PLEX1.xml.gz` as a second EPG source. If TX fails to load, test the merged guide from a local file: copy `us-main.xml.gz` to the device or serve it with `python3 -m http.server -d epg/review 8000`, and use `http://<mac-ip>:8000/guide.xml.gz` as the EPG URL.
 5. Record the player, its version and the results in this document before claiming compatibility.
 
 ## Regeneration and review
