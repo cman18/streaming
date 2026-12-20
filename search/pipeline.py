@@ -16,6 +16,7 @@ Runs in an isolated git worktree on a new branch `search/<channel>-<stamp>`:
 """
 import argparse
 import re
+import shlex
 import subprocess
 import sys
 import tempfile
@@ -359,22 +360,23 @@ def cmd_run(a):
     if other:
         counts += f" | {other} already known (skipped)"
     alive = [f"ch {chno(e):>3}  {name(e)}" + (f"   [{n}]" if n else "") for e, n in added] or ["(none)"]
-    nxt = ["python3 epg/epg_refresh.py",
-           'git commit -m "Update guide" us-main.m3u us-main.xml.gz; git push']
+    # one line, so it can be pasted into a terminal as is
+    nxt = (f"cd {shlex.quote(str(ROOT))} && python3 epg/epg_refresh.py && "
+           "{ git commit -m 'Update guide' us-main.m3u us-main.xml.gz; git push; }")
     lines = [f"# Search {channel} {stamp}", "", f"**{counts}**", "", f"Rounds: {rounds}. {status}.", "", "## Alive: how they appear in the playlist", ""]
     lines += [f"- {a}" for a in alive]
     if not staged:
         lines += ["", "The search staged no feeds; nothing added."]
     if reverted:
         lines += ["", "**Reverted changes outside `search/`:** " + ", ".join(f"`{x}`" for x in reverted)]
-    lines += ["", "## Next", "", "```sh"] + nxt + ["```", "", "The agent's tvg-ids are unverified; `epg_refresh.py` reports how they match the guide."]
+    lines += ["", "## Next", "", "```sh", nxt, "```", "", "The agent's tvg-ids are unverified; `epg_refresh.py` reports how they match the guide."]
     (out / "report.md").write_text("\n".join(lines) + "\n")
 
     git("add", "search", PLAYLIST, "epg/tests/test_playlist.py", cwd=wt)
     git("commit", "-q", "-m", f"Search run {channel} {stamp}: add {len(added)} live feeds", cwd=wt)
     merged = merge_into_main(branch, wt)
     if not merged:
-        nxt.insert(0, f"git merge {branch}")
+        nxt = nxt.replace(" && ", f" && git merge {branch} && ", 1)
     bar = "=" * 64
     print(f"\n{bar}\nSEARCH RESULT  {channel}  ({status})\n{bar}\n{counts}\n")
     print("ALIVE, as they appear in your playlist:")
@@ -384,9 +386,9 @@ def cmd_run(a):
         print(f"\n! reverted changes outside search/: {', '.join(reverted)}")
     if merged:
         print("\nSaved to your local main (not pushed).")
-    print("\nNEXT, copy and paste (the push makes it live):\n")
-    print("\n".join(nxt))
     print(f"\nreport: {(ROOT if merged else wt) / rundir / 'report.md'}\n{bar}")
+    print("NEXT: paste the last line to rebuild the guide and publish (goes live).\n")
+    print(nxt)
 
 
 def main():
