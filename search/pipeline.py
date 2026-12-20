@@ -388,7 +388,7 @@ def cmd_run(a):
         print("\nSaved to your local main (not pushed).")
     print(f"\nreport: {(ROOT if merged else wt) / rundir / 'report.md'}\n{bar}")
     print("NEXT: paste the last line to rebuild the guide and publish (goes live).\n")
-    print(nxt)
+    print(f"###########\n\n{nxt}\n\n###########\n\n")
 
 
 def main():
