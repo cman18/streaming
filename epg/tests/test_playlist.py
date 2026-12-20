@@ -25,7 +25,7 @@ class PlaylistInvariants(unittest.TestCase):
         self.assertTrue(self.header.startswith("#EXTM3U"))
 
     def test_entry_count(self):
-        self.assertEqual(len(self.entries), 500)
+        self.assertEqual(len(self.entries), 504)
 
     def test_chno_ascending_and_unique(self):
         chnos = [get_chno(lines) for lines, _ in self.entries]

@@ -51,14 +51,25 @@ Sources already searched in previous runs. **Skip anything listed here on subseq
 | OpenPLi/hanssettings GitLab userbouquet.stream_usa.tv | NBC News Now xumo-drct (`xumo-drct-nbcnn-ir8ze.fast.nbcuni.com`); NBC Sports dupe of ch 20; no NBCSN | 2026-12-20 | Exhausted |
 | iptvcat.net United States NBC | NBC Sports NOW confirmed live; local NBC affiliates listed (no direct m3u8); no NBCSN | 2026-12-20 | Exhausted |
 | FancyCoolerGuy2283/Free-TV-IPTV issue #130 | USA Network Canada (`etvserv.xyz:55337`) — embedded credentials, skipped | 2026-12-20 | Exhausted (credential URL rejected) |
+| s1mbo/NBCSN-S1MBO (github.com/s1mbo/NBCSN-S1MBO) | Empty repo — license file only; no stream URLs | 2026-12-20 | Exhausted |
+| InstaTechHD/m3u8 1-IPTV Sports Free M3u Channels.m3u | NBC Sports Network HD `absher-tv.com:8080/live/Ghulam/1111/146205.m3u8` — embedded credentials, skipped | 2026-12-20 | Exhausted (credential URL rejected) |
+| InstaTechHD/m3u8 4-IPTV Sports Free M3u Channels.m3u | NBC Sports Network HD `iptv.deluxeplay.live:80/live/kgmwuozc/k91M8rvhY6/7319.m3u8` — embedded credentials, skipped | 2026-12-20 | Exhausted (credential URL rejected) |
+| snake-git/IPTV-2026 (github.com/snake-git/IPTV-2026) | Repo structure only visible; raw playlist 404; no target channel entries confirmed | 2026-12-20 | Exhausted |
+| bamagenius/iptvusaminium (github.com/bamagenius/iptvusaminium) | Local NBC affiliates only (Bay Area, Pittsburgh); no USA Network, NBC Sports, NBCSN | 2026-12-20 | Exhausted |
+| codeberg.org/neilpatrick0/IP-TV usa_sports_custom.m3u | 36 Tubi/Amagi US sports FAST channels; no USA Network, NBC Sports, NBCSN, Sky Sports | 2026-12-20 | Exhausted |
+| codeberg.org/BuddyChewChew/live sd1/en/sd1.m3u | USA Network entry points to offline placeholder `fyough/watch/offline.mp4`; no Sky Sports | 2026-12-20 | Exhausted (offline placeholder) |
+| iptvcat.net United States Sports | NBC Sports NOW 100% uptime (dupe of Pluto ch 600); no NBCSN, USA Network, Sky Sports | 2026-12-20 | Exhausted |
+| iptvcat.net United States USA | USA Network Latin America 1080p 90% uptime — LatAm feed, not US; proxy URL only, no direct m3u8 | 2026-12-20 | Exhausted |
+| doms9/iptv M3U8/base.m3u8 (github.com/doms9/iptv) | USA Network `tvsen7.aynaott.com/USA/index.m3u8` tvg-id=USA.Network.HD.us2; Sky Sports 10 variants (Action/Cricket/F1/Football/Golf/Main Event/Mix/Premier League/Racing/Tennis) via bottledesk.net (tokenless) and cdnlivetv.tv (tokens expire ~2026-12-21) | 2026-12-20 | Exhausted |
+| osamasharf/d6ac14497216d3eac44f45c8ac292137 gist (Sport.m3u) | NBC Sports NOW tvg-id=NBC.Sports.Now.us2; no USA Network, NBCSN, Sky Sports | 2026-12-20 | Exhausted |
 
 ## Open gaps worth re-searching
 
 - ~~A working **US TNT Sports** feed~~ → round 3 closed it with **TNT Sports Premium ArgentinaHD** (`181.78.79.131:8000/play/a0q9`, raw MPEG-TS, not HLS; the only survivor of round 3).
 - ~~Additional **FOX Sports** variants~~ → **FOX Sports** (CloudFront) and **Fox Sports en Espanol** (Tubi) added.
 - A second distinct **NHL** feed → **NHL AntenaPlay** added, but the existing entry is still a third copy of the same `nhl-firetv.amagi.tv` stream; only a *US* NHL feed would fully close this.
-- **Dead families with no alternative in `streams.json`** (403/404/timeout everywhere): Sky Sport News/Top Event/Mix/F1/Golf (single host `94.130.48.67:8042`), Olympic Channel(s), ESPN 3/4 HD, ESPN 3/4 Latin America, ESPN Deportes HD, Marquee Sports Network, TNT Sports Premium HD, Arena Sport 1, Azteca Deportes, Fox Sports 2.
-- **NBCSN/NBC Sports Network**: relaunched 2025-11-17 as pay-cable (YouTube TV, Xfinity, Fubo). No free stream found. RedRobocon06 playlist has the entry but no URL. Re-check GitHub/IPTV lists after community adds catch up.
+- **Dead families with no alternative in `streams.json`** (403/404/timeout everywhere): Sky Sport News/Top Event/Mix/F1/Golf (single host `94.130.48.67:8042`), Olympic Channel(s), ESPN 3/4 HD, ESPN 3/4 Latin America, ESPN Deportes HD, Marquee Sports Network, TNT Sports Premium HD, Arena Sport 1, Azteca Deportes, Fox Sports 2. Sky Sports Action/Cricket/F1/Football/Golf/Main Event/Mix/Premier League/Racing/Tennis candidates added ch 608–617 from doms9/iptv (bottledesk.net tokenless + cdnlivetv.tv tokens expire ~2026-12-21); need playback check.
+- **NBCSN/NBC Sports Network**: relaunched 2025-11-17 as pay-cable (YouTube TV, Xfinity, Fubo). No free stream found. Confirmed again 2026-12-20 — no community add has appeared; all NBCSN m3u8 hits have embedded credentials. Continue to hold.
 - **NBCSN Extra**: not found anywhere; likely never had a persistent free stream.
 - **NBC Sports 4K**: no free IPTV stream found; Xumo Play confirmed does not carry 4K.
 - **NBC national (cammonitorplus)**: ch 601–602 (`stream.cammonitorplus.net/1785`, `/1800`) added; unverified playback, single point of failure.
@@ -72,4 +83,6 @@ Sources already searched in previous runs. **Skip anything listed here on subseq
 - **USA Network tier1streams** (`gpuserver5.tier1streams.com/USA_NETWORK/index.m3u8`) added as ch 604; iptv-org approved #44922.
 - **USA Network East/West 40.160.24.55** (`40.160.24.55/USA_NETWORK` + `USA_NETWORK_WEST`) added as ch 605–606 (1080p); CurtisColby gist source.
 - ch 594 (`4.30.180.36:8420`) flagged laggy by iptv-org #53077; kept as candidate, needs playback check.
+- **USA Network aynaott** (`tvsen7.aynaott.com/USA/index.m3u8`) added as ch 607; source doms9/iptv, tvg-id=USA.Network.HD.us2; unverified playback.
+- **Sky Sports+**: no linear m3u8 feed found — it is a Sky streaming-only tier (no traditional broadcast stream).
 - Dead: `190.11.225.124:5000/live/usa_hd/playlist.m3u8` — iptv-org issue #53080 confirmed not loading; do not add.
