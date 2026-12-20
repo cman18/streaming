@@ -8,8 +8,8 @@ Runs in an isolated git worktree on a new branch `search/<channel>-<stamp>`:
      post-run guard that reverts anything else), and is killed when the budget plus a grace
      period is spent;
   2. staged feeds are deduped against the playlists and probed with checker.py;
-  3. feeds that are live and new get the next free tvg-chno and are appended to us-main.m3u
-     in that worktree, with a report under search/runs/<run>/;
+  3. feeds that are live and new are placed in us-main.m3u (in that worktree) by guide order:
+     USA Network (tvg-chno 1-19), NBCSN (20-39), other sports (40-99), everything else at the end, with a report under search/runs/<run>/;
   4. the playlist, the pinned entry count in epg/tests/test_playlist.py and the report are
      committed on the branch. The checkout you work in is not touched.
 """
@@ -27,6 +27,15 @@ OTHER_PLAYLISTS = ("m3u8.m3u",)
 GRACE_MINUTES = 5
 PROBE_TIMEOUT = 900
 TOOLS = "WebSearch,WebFetch,Read,Write(search/**),Edit(search/**)"  # no Bash: it would bypass the path limit
+# Guide order for new feeds: USA Network first, then NBCSN, then the rest of the sports.
+# Each tier has its own tvg-chno range below the existing channels (which start at 100); a new
+# feed takes the next free number in its range and is inserted in file order, so the guide shows it
+# at the top. Anything else is appended after the last channel.
+TIERS = (
+    ("USA Network", re.compile(r"\busa\b.*\bnetwork\b|\busa network\b", re.I), 1, 19),
+    ("NBCSN", re.compile(r"\bnbcsn\b|\bnbc sports\b", re.I), 20, 39),
+    ("Sports", re.compile(r'group-title="Sports"', re.I), 40, 99),
+)
 CHNO = re.compile(r'(tvg-chno|channel-number)="[^"]*"')
 
 
@@ -59,6 +68,38 @@ def tvgid(extinf):
 
 def name(extinf):
     return extinf.rsplit(",", 1)[-1].strip()
+
+
+def tier_of(extinf):
+    """The first matching tier (label, low, high) for an entry, or None. Name beats group."""
+    title = name(extinf)
+    for label, rx, lo, hi in TIERS:
+        if rx.search(title if label != "Sports" else extinf):
+            return label, lo, hi
+    return None
+
+
+def place(text, feeds):
+    """Insert feeds into playlist text by tier; return (new text, [(extinf, note)])."""
+    lines = text.rstrip("\n").split("\n")
+    placed = []
+    for e, u in feeds:
+        used = {chno(l) for l in lines if l.startswith("#EXTINF")}
+        tier = tier_of(e)
+        number, note = None, ""
+        if tier:
+            free = [n for n in range(tier[1], tier[2] + 1) if n not in used]
+            if free:
+                number, note = free[0], tier[0]
+            else:
+                note = f"{tier[0]} range {tier[1]}-{tier[2]} is full; appended at the end"
+        if number is None:
+            number = max(used) + 1
+        e = CHNO.sub(lambda m: f'{m.group(1)}="{number}"', e)
+        at = next((i for i, l in enumerate(lines) if l.startswith("#EXTINF") and chno(l) > number), len(lines))
+        lines[at:at] = [e, u]
+        placed.append((e, note))
+    return "\n".join(lines) + "\n", placed
 
 
 def render(pairs):
@@ -159,11 +200,10 @@ def cmd_run(a):
     dead = [(e, u) for e, u in fresh if u not in live]
 
     play = wt / PLAYLIST
-    start = max(chno(e) for e, _ in entries(play.read_text())) + 1
-    added = [(CHNO.sub(lambda m: f'{m.group(1)}="{start + i}"', e), u)
-             for i, (e, u) in enumerate(live_feeds)]
-    if added:
-        play.write_text(play.read_text().rstrip("\n") + "\n" + render(added))
+    added = []
+    if live_feeds:
+        new_text, added = place(play.read_text(), live_feeds)
+        play.write_text(new_text)
         test = wt / "epg/tests/test_playlist.py"
         total = len(entries(play.read_text()))
         test.write_text(re.sub(r"(len\(self\.entries\), )\d+\)", rf"\g<1>{total})", test.read_text()))
@@ -179,8 +219,9 @@ def cmd_run(a):
         lines.append(f"- No staging file at `{staging}`; nothing added.")
     if reverted:
         lines.append("- **Reverted changes outside `search/`:** " + ", ".join(f"`{p}`" for p in reverted))
-    lines += ["", f"## Added to `{PLAYLIST}` (tvg-chno {start}+)", ""]
-    lines += [f"- {chno(e)} · {name(e)} · tvg-id `{tvgid(e)}` (unverified)" for e, _ in added] or ["_none_"]
+    lines += ["", f"## Added to `{PLAYLIST}`", ""]
+    lines += [f"- {chno(e)} · {name(e)} · tvg-id `{tvgid(e)}` (unverified)" + (f" · {n}" if n else "")
+              for e, n in added] or ["_none_"]
     lines += ["", "## Dead", ""] + ([f"- {name(e)}" for e, _ in dead] or ["_none_"])
     lines += ["", "## Still to do", "",
               "- tvg-ids are the agent's: check them with `python3 epg/epg_refresh.py` and `epg/EPG-REVIEW.md`.",

@@ -2,6 +2,11 @@
 
 Newest first. One entry per piece of work: what changed, why, and the commit ids. Details belong in the linked topic documents.
 
+## 2026-12-19 · Search pipeline places new feeds in guide order
+
+- `search/pipeline.py` no longer appends new feeds at the end. Tiers with reserved `tvg-chno` ranges below the existing channels (which start at 100): USA Network 1-19, NBCSN 20-39, other Sports 40-99. A feed takes the next free number in its tier and is inserted in file order, so it shows at the top of the guide; other feeds go after the last channel. A full range is reported and the feed is appended instead. No existing channel is renumbered.
+- Existing sports channels (for example `NBC Sports NOW` at 100) stay where they are; moving them into the top block would renumber channels players may have saved and is a separate decision.
+
 ## 2026-12-19 · Merged guide written beside the playlist
 
 - `epg/epg_refresh.py` now writes the merged guide next to the playlist, named after it (`us-main.m3u` gives `us-main.xml.gz`), instead of `epg/review/guide.xml.gz`. Everything else still goes to `epg/review/`. The guide path is also covered by the overwrite protection. `epg/tests/test_guides.py` and `epg/EPG-REVIEW.md` updated.
