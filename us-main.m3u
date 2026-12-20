@@ -5,6 +5,10 @@
 # Total Channels: 494
 # Priority: Third-Party, Free, Legal (FTA)
 # --- RED BULL & FIFA+ (Freecasthub) ---
+#EXTINF:-1 tvg-id="USANetwork.us@East" tvg-logo="https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5d/USA_Network_2025_logo.svg/960px-USA_Network_2025_logo.svg.png" group-title="Sports" tvg-chno="1" channel-number="1",USA Network East (720p)
+http://4.30.180.36:8420/usa/index.m3u8?token=test
+#EXTINF:-1 tvg-id="USANetworkLatinAmerica.us@Panregional" tvg-logo="https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5d/USA_Network_2025_logo.svg/960px-USA_Network_2025_logo.svg.png" group-title="Sports" tvg-chno="2" channel-number="2",USA Network Latin America (1080p)
+https://cdnbarinas.tvzamora.com/usanetwork/index.m3u8
 #EXTINF:-1 tvg-id="NBC.Sports.Now.us2" tvg-logo="https://i.imgur.com/EzNf2Yx.png" group-title="Sports" tvg-chno="20" channel-number="20",NBC Sports NOW (1080p)
 https://d4whmvwm0rdvi.cloudfront.net/10007/99993008/hls/master.m3u8?ads.xumo_channelId=99993008
 #EXTINF:-1 tvg-id="KRIV-DT.us_locals1" group-title="Sports" tvg-chno="40" channel-number="40",FOX 26 Houston KRIV (1080p)

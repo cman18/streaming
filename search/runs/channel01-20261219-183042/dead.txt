@@ -1,0 +1,11 @@
+USA Network East Alt1 (720p)	http://200.32.231.178/USA_NETWORK/index.m3u8	RemoteDisconnected: Remote end closed connection without response
+USA Network East Alt2 (720p)	http://190.197.41.183/USA_NETWORK/index.m3u8	RemoteDisconnected: Remote end closed connection without response
+USA Network West (720p)	http://108.181.20.255:27347/livehttpplay?channel_id=23112	URLError: <urlopen error [Errno 61] Connection refused>
+USA Network CA (1080p)	https://sra72yz.s.gy/USA_NETWORK_CANADA.m3u8	HTTPError: HTTP Error 403: Forbidden
+USA Network (SD)	http://7aser96.statics-cdnvice.com/live/seyrettv3405/cZKFnm74HQ/115015.m3u8	URLError: <urlopen error [Errno 8] nodename nor servname provided, or not known>
+USA Network East TVPass (SD)	https://tvpass.org/live/USANetworkEast/sd	URLError: <urlopen error [Errno 8] nodename nor servname provided, or not known>
+USA Network cast4u (SD)	http://cdnak19.cast4u.info/channels/4/10804.m3u8	URLError: <urlopen error [Errno 8] nodename nor servname provided, or not known>
+USA Network East moveonjoy [Unspecified]	http://fl2.moveonjoy.com/USA_Network/index.m3u8	HTTPError: HTTP Error 404: Not Found
+USA Network tier1streams [Unspecified]	https://gpuserver5.tier1streams.com/USA_NETWORK/index.m3u8	HTTPError: HTTP Error 404: Not Found
+USA Network East (1080p)	http://40.160.24.55/USA_NETWORK/index.m3u8	HTTPError: HTTP Error 404: Not Found
+USA Network West (1080p)	http://40.160.24.55/USA_NETWORK_WEST/index.m3u8	HTTPError: HTTP Error 404: Not Found
