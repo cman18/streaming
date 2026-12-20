@@ -16,7 +16,6 @@ Runs in an isolated git worktree on a new branch `search/<channel>-<stamp>`:
 """
 import argparse
 import re
-import shlex
 import subprocess
 import sys
 import tempfile
@@ -361,7 +360,7 @@ def cmd_run(a):
         counts += f" | {other} already known (skipped)"
     alive = [f"ch {chno(e):>3}  {name(e)}" + (f"   [{n}]" if n else "") for e, n in added] or ["(none)"]
     # one line, so it can be pasted into a terminal as is
-    nxt = (f"cd {shlex.quote(str(ROOT))} && python3 epg/epg_refresh.py && "
+    nxt = ("python3 epg/epg_refresh.py && "
            "{ git commit -m 'Update guide' us-main.m3u us-main.xml.gz; git push; }")
     lines = [f"# Search {channel} {stamp}", "", f"**{counts}**", "", f"Rounds: {rounds}. {status}.", "", "## Alive: how they appear in the playlist", ""]
     lines += [f"- {a}" for a in alive]
@@ -376,7 +375,7 @@ def cmd_run(a):
     git("commit", "-q", "-m", f"Search run {channel} {stamp}: add {len(added)} live feeds", cwd=wt)
     merged = merge_into_main(branch, wt)
     if not merged:
-        nxt = nxt.replace(" && ", f" && git merge {branch} && ", 1)
+        nxt = f"git merge {branch} && {nxt}"
     bar = "=" * 64
     print(f"\n{bar}\nSEARCH RESULT  {channel}  ({status})\n{bar}\n{counts}\n")
     print("ALIVE, as they appear in your playlist:")
