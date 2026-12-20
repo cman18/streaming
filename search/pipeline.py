@@ -18,13 +18,15 @@ import re
 import subprocess
 import sys
 import tempfile
-from datetime import datetime
+from datetime import date, datetime
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 PLAYLIST = "us-main.m3u"
 OTHER_PLAYLISTS = ("m3u8.m3u",)
 GRACE_MINUTES = 5
+DEAD_FILE = "search/known-dead.tsv"   # url, date last found dead, name
+RETRY_DAYS = 30                       # a dead feed is not probed again until this many days pass
 PROBE_TIMEOUT = 900
 TOOLS = "WebSearch,WebFetch,Read,Write(search/**),Edit(search/**)"  # no Bash: it would bypass the path limit
 # Guide order for new feeds: USA Network first, then NBCSN, then the rest of the sports.
@@ -141,6 +143,24 @@ def cmd_reorder(a):
     print(f"reordered {len(after)} entries in {play}")
 
 
+def load_dead(wt):
+    path = wt / DEAD_FILE
+    out = {}
+    if path.exists():
+        for line in path.read_text().splitlines():
+            parts = line.split("\t")
+            if len(parts) >= 2 and not line.startswith("#"):
+                out[parts[0]] = (parts[1], parts[2] if len(parts) > 2 else "")
+    return out
+
+
+def save_dead(wt, db):
+    rows = sorted(db.items(), key=lambda kv: (kv[1][0], kv[0]))
+    (wt / DEAD_FILE).write_text("# url<TAB>date last found dead<TAB>name. Skipped by pipeline.py until "
+                                f"{RETRY_DAYS} days have passed.\n" +
+                                "".join(f"{u}\t{d}\t{n}\n" for u, (d, n) in rows))
+
+
 def render(pairs):
     return "".join(f"{e}\n{u}\n" for e, u in pairs)
 
@@ -231,12 +251,21 @@ def cmd_run(a):
         seen.add(u)
 
     tmp = Path(tempfile.mkdtemp(prefix="probe-"))
+    dead_db, today = load_dead(wt), date.today()
+    recent = {u for u, (d, _) in dead_db.items() if (today - date.fromisoformat(d)).days < RETRY_DAYS}
+    skipped = [(e, u) for e, u in fresh if u in recent]
+    fresh = [(e, u) for e, u in fresh if u not in recent]
     live, dead_report = (set(), "")
     if fresh:
-        print(f"probing {len(fresh)} new feeds...")
+        print(f"probing {len(fresh)} new feeds ({len(skipped)} skipped as known dead)...")
         live, dead_report = probe(fresh, tmp)
     live_feeds = [(e, u) for e, u in fresh if u in live]
     dead = [(e, u) for e, u in fresh if u not in live]
+    for e, u in live_feeds:
+        dead_db.pop(u, None)
+    for e, u in dead:
+        dead_db[u] = (today.isoformat(), name(e))
+    save_dead(wt, dead_db)
 
     play = wt / PLAYLIST
     added = []
@@ -253,7 +282,7 @@ def cmd_run(a):
     lines = [f"# Search run {channel} {stamp}", "",
              f"- Search: {status}", f"- Branch: `{branch}`",
              f"- Staged by agent: {len(staged)}; already in a playlist or repeated: {len(duplicate)}; "
-             f"probed: {len(fresh)}; **live and added: {len(added)}**; dead: {len(dead)}"]
+             f"skipped as known dead: {len(skipped)}; probed: {len(fresh)}; **live and added: {len(added)}**; dead: {len(dead)}"]
     if not staged:
         lines.append(f"- No staging file at `{staging}`; nothing added.")
     if reverted:

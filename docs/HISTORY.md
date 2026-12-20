@@ -2,6 +2,13 @@
 
 Newest first. One entry per piece of work: what changed, why, and the commit ids. Details belong in the linked topic documents.
 
+## 2026-12-19 · Pipeline remembers dead feeds
+
+- `search/pipeline.py` keeps `search/known-dead.tsv` (url, date, name). A staged feed found dead is skipped for 30 days instead of being probed again; after that it is retried, and a feed that comes back is removed from the list. The report counts how many were skipped.
+- Source-level skipping is unchanged: the ledger `search/searched-sources.md` tells the agent which sites to skip, but it is only a prompt instruction.
+- Seeded with the one dead URL the ledger records (iptv-org #53080). The four dead USA Network URLs from the discarded run were not recorded and will be probed once more.
+- Tested with a stub: a recently dead feed was skipped, a 40-day-old one was retried, and dates refreshed.
+
 ## 2026-12-19 · Playlist reordered into guide order
 
 - `python3 search/pipeline.py reorder` rebuilt `us-main.m3u`: USA Network feeds (none yet) at `tvg-chno` 1-19, NBCSN (`NBC Sports NOW`) at 20, the other 95 `Sports`-group channels at 40-134 in their old relative order, and all remaining channels from 200, contiguous and in their old order. Sports range is 40-199 so new sports fit. **Every channel number changed;** streams, URLs, names, tvg-ids and all other attributes are identical (494 entries, same URL set, checked).
