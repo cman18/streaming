@@ -39,12 +39,33 @@ Sources already searched in previous runs. **Skip anything listed here on subseq
 | iptv-org issue #44922 (Add: USA Network) | `gpuserver5.tier1streams.com/USA_NETWORK/index.m3u8`, tvg-id="USANetwork.us", approved + committed 2026-07-15 | 2026-12-19 | Exhausted |
 | iptv-org issue #53077 (Report: USA Network East) | `4.30.180.36:8420` confirmed laggy, removed from iptv-org; ch 594 kept as candidate | 2026-12-19 | Exhausted |
 
+| Free-TV/IPTV playlist.m3u8 (round 2) | No USA Network, NBC Sports, NBCSN, or NBC entries found | 2026-12-20 | Exhausted |
+| iptv-org/iptv streams/us.m3u | NBC national East/West (`cammonitorplus.net`), NBC affiliates KNTV/WMAQ/KXAS (`d368vp0qqzvkid.cloudfront.net`); no NBCSN or USA Network | 2026-12-20 | Exhausted |
+| iptv-org/iptv streams/us_xumo.m3u | Full Xumo US channel list; NBC Sports/NBC Comedy Vault/NBC News Now/NBC LX Home — all already in production; no NBCSN | 2026-12-20 | Exhausted |
+| iptv-org/iptv streams/us_pluto.m3u | NBC Sports NOW (Pluto `jmp2.uk/plu-6549306c83595c000815a696`) + NBC News NOW (Pluto `jmp2.uk/plu-5df97894467dfa00091c873c`); no NBCSN | 2026-12-20 | Exhausted |
+| aquilAAurum/7faaa23113162285092774c3ee2640d3 gist | NBC Sports (`xumo-xumoent-vc-122-sjv70`, dupe of ch 20), USA Network (`fl3.moveonjoy.com/USA_NETWORK`) — new fl3 host | 2026-12-20 | Exhausted |
+| LassuIsten/818f773e4eb0ad8e8ded0fedcf04e952 gist | NBC Sports NOW CloudFront (`d4whmvwm0rdvi.cloudfront.net/10007/99993008`) only | 2026-12-20 | Exhausted |
+| RedRobocon06/Live-TV-Stream-Files National Broadcast TV.m3u | NBCSN entry with logo but no URL (relaunched Nov 2025); NBC national no URL; NBC True CRMZ Akamai (`pb-kdyzf3w51y7oz.akamaized.net`) | 2026-12-20 | Exhausted |
+| maulvi/20769ea538f74bd9ac0d928e643657f4 gist | tv4.live NBC Sports regional URLs with embedded credentials — skipped | 2026-12-20 | Exhausted (credential URLs rejected) |
+| JeanCarlosChavarriaHughes/81526d05908061f1a2733d313a1e1ec1 gist | iptv.wtf NBCSN/NBC Sports regional URLs with embedded credentials — skipped | 2026-12-20 | Exhausted (credential URLs rejected) |
+| OpenPLi/hanssettings GitLab userbouquet.stream_usa.tv | NBC News Now xumo-drct (`xumo-drct-nbcnn-ir8ze.fast.nbcuni.com`); NBC Sports dupe of ch 20; no NBCSN | 2026-12-20 | Exhausted |
+| iptvcat.net United States NBC | NBC Sports NOW confirmed live; local NBC affiliates listed (no direct m3u8); no NBCSN | 2026-12-20 | Exhausted |
+| FancyCoolerGuy2283/Free-TV-IPTV issue #130 | USA Network Canada (`etvserv.xyz:55337`) — embedded credentials, skipped | 2026-12-20 | Exhausted (credential URL rejected) |
+
 ## Open gaps worth re-searching
 
 - ~~A working **US TNT Sports** feed~~ → round 3 closed it with **TNT Sports Premium ArgentinaHD** (`181.78.79.131:8000/play/a0q9`, raw MPEG-TS, not HLS; the only survivor of round 3).
 - ~~Additional **FOX Sports** variants~~ → **FOX Sports** (CloudFront) and **Fox Sports en Espanol** (Tubi) added.
 - A second distinct **NHL** feed → **NHL AntenaPlay** added, but the existing entry is still a third copy of the same `nhl-firetv.amagi.tv` stream; only a *US* NHL feed would fully close this.
 - **Dead families with no alternative in `streams.json`** (403/404/timeout everywhere): Sky Sport News/Top Event/Mix/F1/Golf (single host `94.130.48.67:8042`), Olympic Channel(s), ESPN 3/4 HD, ESPN 3/4 Latin America, ESPN Deportes HD, Marquee Sports Network, TNT Sports Premium HD, Arena Sport 1, Azteca Deportes, Fox Sports 2.
+- **NBCSN/NBC Sports Network**: relaunched 2025-11-17 as pay-cable (YouTube TV, Xfinity, Fubo). No free stream found. RedRobocon06 playlist has the entry but no URL. Re-check GitHub/IPTV lists after community adds catch up.
+- **NBCSN Extra**: not found anywhere; likely never had a persistent free stream.
+- **NBC Sports 4K**: no free IPTV stream found; Xumo Play confirmed does not carry 4K.
+- **NBC national (cammonitorplus)**: ch 601–602 (`stream.cammonitorplus.net/1785`, `/1800`) added; unverified playback, single point of failure.
+- **NBC affiliates (d368vp0qqzvkid CloudFront)**: KNTV/WMAQ/KXAS added as ch 603–605; iptv-org approved; no KPRC Houston equivalent found in iptv-org or any searched source.
+- **USA Network moveonjoy fl3** (`fl3.moveonjoy.com/USA_NETWORK`) added as ch 598; prior staging had fl2 at ch 603. Different subdomain, no verification.
+- **USA Network 200.32.231.178** (`200.32.231.178/USA_NETWORK/index.m3u8`) added as ch 599; raw IP, source iptv-org issues search, no verification.
+- **NBC Sports NOW (Pluto)** (`jmp2.uk/plu-6549306c83595c000815a696`) added as ch 600; Pluto FAST channel, confirmed in iptv-org Pluto list.
 - **USA Network West** (`108.181.20.255:27347/livehttpplay?channel_id=23112`) added as ch 600; TX EPG `USA.Network.HD.(Pacific).us2` is a probable but unverified match.
 - **USA Network TVPass SD** (`tvpass.org/live/USANetworkEast/sd`) added as ch 601; tvpass provider-specific ID, no XMLTV match attempted.
 - **USA Network moveonjoy** (`fl2.moveonjoy.com/USA_Network/index.m3u8`) added as ch 603; source tvg-id "USA.Network.-.East.Feed.us" kept as-is.

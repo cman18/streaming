@@ -1,0 +1,3 @@
+USA Network (Unspecified)	http://fl3.moveonjoy.com/USA_NETWORK/index.m3u8	URLError: <urlopen error [Errno 8] nodename nor servname provided, or not known>
+NBC (1080p)	http://stream.cammonitorplus.net/1785/index.m3u8	RemoteDisconnected: Remote end closed connection without response
+NBC West (720p)	http://stream.cammonitorplus.net/1800/index.m3u8	RemoteDisconnected: Remote end closed connection without response
