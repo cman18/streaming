@@ -1,0 +1,2 @@
+NBC Sports NOW CloudFront [Unspecified]	https://d4whmvwm0rdvi.cloudfront.net/10007/99993008/hls/master.m3u8	HTTPError: HTTP Error 400: Bad Request
+NBC Sports Bay Area (1080p) [Geo-blocked]	https://messi.damitv.st/papi/ts/nbc-sports-bayarea/playlist.m3u8	HTTPError: HTTP Error 410: Gone

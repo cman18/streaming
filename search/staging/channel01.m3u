@@ -1,23 +1,45 @@
 #EXTM3U
-#EXTINF:-1 tvg-id="USA.Network.HD.us2" tvg-logo="https://logos.json.schedulesdirect.org/stationLogos/s11207_dark_360w_270h.png" group-title="Sports" tvg-chno="607" channel-number="607",USA Network [Unspecified]
-https://tvsen7.aynaott.com/USA/index.m3u8
-#EXTINF:-1 tvg-id="SkySp.Action.uk" tvg-logo="https://raw.githubusercontent.com/tv-logo/tv-logos/refs/heads/main/countries/united-kingdom/sky-sports-action-icon-uk.png" group-title="Sports" tvg-chno="608" channel-number="608",Sky Sports Action [Unspecified]
-http://stream.bottledesk.net/p/AQNASgYGemc/index.m3u8
-#EXTINF:-1 tvg-id="SkySp.Cricket.uk" tvg-logo="https://raw.githubusercontent.com/tv-logo/tv-logos/refs/heads/main/countries/united-kingdom/sky-sports-cricket-icon-uk.png" group-title="Sports" tvg-chno="609" channel-number="609",Sky Sports Cricket [Unspecified]
+#EXTINF:-1 tvg-id="USANetwork.us@East" tvg-logo="https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5d/USA_Network_2025_logo.svg/960px-USA_Network_2025_logo.svg.png" group-title="Sports" tvg-chno="598" channel-number="598",USA Network East fl3 [Unspecified]
+http://fl3.moveonjoy.com/USA_NETWORK/index.m3u8
+#EXTINF:-1 tvg-id="USANetwork.us@East" tvg-logo="https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5d/USA_Network_2025_logo.svg/960px-USA_Network_2025_logo.svg.png" group-title="Sports" tvg-chno="599" channel-number="599",USA Network East 200.32 [Unspecified]
+http://200.32.231.178/USA_NETWORK/index.m3u8
+#EXTINF:-1 tvg-id="USANetwork.us@East" tvg-logo="https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5d/USA_Network_2025_logo.svg/960px-USA_Network_2025_logo.svg.png" group-title="Sports" tvg-chno="600" channel-number="600",USA Network East 190.197 [Unspecified]
+http://190.197.41.183/USA_NETWORK/index.m3u8
+#EXTINF:-1 tvg-id="USANetwork.us@West" tvg-logo="https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5d/USA_Network_2025_logo.svg/960px-USA_Network_2025_logo.svg.png" group-title="Sports" tvg-chno="601" channel-number="601",USA Network West 108.181 [Unspecified]
+http://108.181.20.255:27347/livehttpplay?channel_id=23112
+#EXTINF:-1 tvg-id="USA.Network.-.East.Feed.us" tvg-logo="https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5d/USA_Network_2025_logo.svg/960px-USA_Network_2025_logo.svg.png" group-title="Sports" tvg-chno="602" channel-number="602",USA Network East moveonjoy fl2 [Unspecified]
+http://fl2.moveonjoy.com/USA_Network/index.m3u8
+#EXTINF:-1 tvg-id="USANetwork.us" tvg-logo="https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5d/USA_Network_2025_logo.svg/960px-USA_Network_2025_logo.svg.png" group-title="Sports" tvg-chno="603" channel-number="603",USA Network tier1streams [Unspecified]
+https://gpuserver5.tier1streams.com/USA_NETWORK/index.m3u8
+#EXTINF:-1 tvg-id="USANetwork.us@East" tvg-logo="https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5d/USA_Network_2025_logo.svg/960px-USA_Network_2025_logo.svg.png" group-title="Sports" tvg-chno="604" channel-number="604",USA Network East 40.160 (1080p)
+http://40.160.24.55/USA_NETWORK/index.m3u8
+#EXTINF:-1 tvg-id="USANetwork.us@West" tvg-logo="https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5d/USA_Network_2025_logo.svg/960px-USA_Network_2025_logo.svg.png" group-title="Sports" tvg-chno="605" channel-number="605",USA Network West 40.160 (1080p)
+http://40.160.24.55/USA_NETWORK_WEST/index.m3u8
+#EXTINF:-1 tvg-id="USANetwork.us" tvg-logo="https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5d/USA_Network_2025_logo.svg/960px-USA_Network_2025_logo.svg.png" group-title="Sports" tvg-chno="606" channel-number="606",USA Network cast4u (SD)
+http://cdnak19.cast4u.info/channels/4/10804.m3u8
+#EXTINF:-1 tvg-id="ustv-e05984d6-82d8-4b9a-8955-6462b58e9241" tvg-logo="https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5d/USA_Network_2025_logo.svg/960px-USA_Network_2025_logo.svg.png" group-title="Sports" tvg-chno="607" channel-number="607",USA Network East TVPass (SD)
+https://tvpass.org/live/USANetworkEast/sd
+#EXTINF:-1 tvg-id="NBC.us@East" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/3/3f/NBC_logo.svg/960px-NBC_logo.svg.png" group-title="News" tvg-chno="608" channel-number="608",NBC national East (1080p)
+http://stream.cammonitorplus.net/1785/index.m3u8
+#EXTINF:-1 tvg-id="NBC.us@West" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/3/3f/NBC_logo.svg/960px-NBC_logo.svg.png" group-title="News" tvg-chno="609" channel-number="609",NBC national West [Unspecified]
+http://stream.cammonitorplus.net/1800/index.m3u8
+#EXTINF:-1 tvg-id="NBCSportsNOW.us@SD" tvg-logo="https://i.imgur.com/EzNf2Yx.png" group-title="Sports" tvg-chno="610" channel-number="610",NBC Sports NOW Pluto (720p)
+https://jmp2.uk/plu-6549306c83595c000815a696.m3u8
+#EXTINF:-1 tvg-id="plex.tv.NBC.Sports.NOW.plex" tvg-logo="https://i.imgur.com/EzNf2Yx.png" group-title="Sports" tvg-chno="611" channel-number="611",NBC Sports NOW CloudFront [Unspecified]
+https://d4whmvwm0rdvi.cloudfront.net/10007/99993008/hls/master.m3u8
+#EXTINF:-1 tvg-id="NBCSportsBayArea.us@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/3/3f/NBC_logo.svg/960px-NBC_logo.svg.png" group-title="Sports" tvg-chno="612" channel-number="612",NBC Sports Bay Area (1080p) [Geo-blocked]
+https://messi.damitv.st/papi/ts/nbc-sports-bayarea/playlist.m3u8
+#EXTINF:-1 tvg-id="SkySp.Cricket.uk" tvg-logo="https://raw.githubusercontent.com/tv-logo/tv-logos/refs/heads/main/countries/united-kingdom/sky-sports-cricket-icon-uk.png" group-title="Sports" tvg-chno="613" channel-number="613",Sky Sports Cricket [Unspecified]
 https://cdnlivetv.tv/secure/api/v1/6add40ae2d4a99e07363c860/playlist.m3u8?token=NmFkZDQwYWUyZDRhOTllMDczNjNjODYwOjE3OTc3ODc4MDU0NTU6Y2RubGl2ZXR2LnR2OjJlMGRkM2UyMTU4ODQwYzYuNTg2ZmYwNWQyMGIyNGVhNDdkN2IwNzQ5NTMwNGM3YmJlNWY3MWRkMjU3NjIwMWNlOWYzYTUzOWM5NGRlZDIzNA
-#EXTINF:-1 tvg-id="SkySp.F1.uk" tvg-logo="https://raw.githubusercontent.com/tv-logo/tv-logos/refs/heads/main/countries/united-kingdom/sky-sports-f1-icon-uk.png" group-title="Sports" tvg-chno="610" channel-number="610",Sky Sports F1 [Unspecified]
-http://stream.bottledesk.net/p/AwZGQwwEZA/index.m3u8
-#EXTINF:-1 tvg-id="SkySp.Fball.uk" tvg-logo="https://raw.githubusercontent.com/tv-logo/tv-logos/refs/heads/main/countries/united-kingdom/sky-sports-football-icon-uk.png" group-title="Sports" tvg-chno="611" channel-number="611",Sky Sports Football [Unspecified]
+#EXTINF:-1 tvg-id="SkySp.Fball.uk" tvg-logo="https://raw.githubusercontent.com/tv-logo/tv-logos/refs/heads/main/countries/united-kingdom/sky-sports-football-icon-uk.png" group-title="Sports" tvg-chno="614" channel-number="614",Sky Sports Football [Unspecified]
 https://cdnlivetv.tv/secure/api/v1/6add40ae2d4a99e07363c88c/playlist.m3u8?token=NmFkZDQwYWUyZDRhOTllMDczNjNjODhjOjE3OTc3ODc4MDU2NDk6Y2RubGl2ZXR2LnR2OjcyMjg5MjM5NTIwYWQ1ZDYuMzE5NDczMDg4YjMzNWQ3Yjk2YmIyMWVhZmU1MGNmOGQzMTdiOWEyMDQwOWJmODY0MGMyMDUwYjk4NTk4MThhNQ
-#EXTINF:-1 tvg-id="SkySp.Golf.uk" tvg-logo="https://raw.githubusercontent.com/tv-logo/tv-logos/refs/heads/main/countries/united-kingdom/sky-sports-golf-icon-uk.png" group-title="Sports" tvg-chno="612" channel-number="612",Sky Sports Golf [Unspecified]
+#EXTINF:-1 tvg-id="SkySp.Golf.uk" tvg-logo="https://raw.githubusercontent.com/tv-logo/tv-logos/refs/heads/main/countries/united-kingdom/sky-sports-golf-icon-uk.png" group-title="Sports" tvg-chno="615" channel-number="615",Sky Sports Golf [Unspecified]
 https://cdnlivetv.tv/secure/api/v1/6add40ae2d4a99e07363c864/playlist.m3u8?token=NmFkZDQwYWUyZDRhOTllMDczNjNjODY0OjE3OTc3ODc4MDU4NTU6Y2RubGl2ZXR2LnR2OmU4MzcyYTUzNGYxY2ZkNDIuOTRmMzkxNjViMDc5NmNjY2U2NjE3NzU1ODYyMjE5ZWZlOTc0YjYzZGI4ZTIzODE4M2VmNTcwN2U0NjJkYjU4Zg
-#EXTINF:-1 tvg-id="SkySpMainEvHD.uk" tvg-logo="https://raw.githubusercontent.com/tv-logo/tv-logos/refs/heads/main/countries/united-kingdom/sky-sports-main-event-icon-uk.png" group-title="Sports" tvg-chno="613" channel-number="613",Sky Sports Main Event [Unspecified]
+#EXTINF:-1 tvg-id="SkySpMainEvHD.uk" tvg-logo="https://raw.githubusercontent.com/tv-logo/tv-logos/refs/heads/main/countries/united-kingdom/sky-sports-main-event-icon-uk.png" group-title="Sports" tvg-chno="616" channel-number="616",Sky Sports Main Event [Unspecified]
 https://cdnlivetv.tv/secure/api/v1/6add40ae2d4a99e07363c855/playlist.m3u8?token=NmFkZDQwYWUyZDRhOTllMDczNjNjODU1OjE3OTc3ODc4MDYwNTc6Y2RubGl2ZXR2LnR2OjYxN2JhZmFiZThlODZkNWIuNjZhYWE5NjQ3MTA2ZjA5NWEyZjE5YjE5MWNiMWU3OTc1ZGVlNmZmZTczMWUyZjQ4NGU4MDk5ZDM1MDM5NzdjZA
-#EXTINF:-1 tvg-id="SkySp.Mix.HD.uk" tvg-logo="https://raw.githubusercontent.com/tv-logo/tv-logos/refs/heads/main/countries/united-kingdom/sky-sports-mix-icon-uk.png" group-title="Sports" tvg-chno="614" channel-number="614",Sky Sports Mix [Unspecified]
+#EXTINF:-1 tvg-id="SkySp.Mix.HD.uk" tvg-logo="https://raw.githubusercontent.com/tv-logo/tv-logos/refs/heads/main/countries/united-kingdom/sky-sports-mix-icon-uk.png" group-title="Sports" tvg-chno="617" channel-number="617",Sky Sports Mix [Unspecified]
 https://cdnlivetv.tv/secure/api/v1/6add40ae2d4a99e07363c873/playlist.m3u8?token=NmFkZDQwYWUyZDRhOTllMDczNjNjODczOjE3OTc3ODc4MDYyNjM6Y2RubGl2ZXR2LnR2OmViYWFiYTc5YzgwM2VlNzQuYjFiYTYxYzQzMTllMWRiNzkxNWRiOTZkZDZlM2UxYWVlMjE4Njk4NTFiOGY0YTk5NzkyMWIyMjIxM2M3ZTdlNA
-#EXTINF:-1 tvg-id="SkySp.PL.HD.uk" tvg-logo="https://raw.githubusercontent.com/tv-logo/tv-logos/refs/heads/main/countries/united-kingdom/sky-sports-premier-league-icon-uk.png" group-title="Sports" tvg-chno="615" channel-number="615",Sky Sports Premier League [Unspecified]
-http://stream.bottledesk.net/p/AAxBRQEBc2c/index.m3u8
-#EXTINF:-1 tvg-id="SkySp.Racing.HD.uk" tvg-logo="https://raw.githubusercontent.com/tv-logo/tv-logos/refs/heads/main/countries/united-kingdom/sky-sports-racing-icon-uk.png" group-title="Sports" tvg-chno="616" channel-number="616",Sky Sports Racing [Unspecified]
+#EXTINF:-1 tvg-id="SkySp.Racing.HD.uk" tvg-logo="https://raw.githubusercontent.com/tv-logo/tv-logos/refs/heads/main/countries/united-kingdom/sky-sports-racing-icon-uk.png" group-title="Sports" tvg-chno="618" channel-number="618",Sky Sports Racing [Unspecified]
 https://cdnlivetv.tv/secure/api/v1/6add40ae2d4a99e07363c87b/playlist.m3u8?token=NmFkZDQwYWUyZDRhOTllMDczNjNjODdiOjE3OTc3ODc4MDY0Njc6Y2RubGl2ZXR2LnR2OmY5ZjE0NTdmNzI1OTg2YmEuYmI0YmQyNzE3NGMwMTRjMTA1YmNiODdmOGJkMWViMzQ1OGZmZDg3MGY0NmY5ZWE2ZDNmZmZlOWI5YjNlNzExYg
-#EXTINF:-1 tvg-id="SkySp.Tennis.HD.uk" tvg-logo="https://raw.githubusercontent.com/tv-logo/tv-logos/refs/heads/main/countries/united-kingdom/sky-sports-tennis-icon-uk.png" group-title="Sports" tvg-chno="617" channel-number="617",Sky Sports Tennis [Unspecified]
+#EXTINF:-1 tvg-id="SkySp.Tennis.HD.uk" tvg-logo="https://raw.githubusercontent.com/tv-logo/tv-logos/refs/heads/main/countries/united-kingdom/sky-sports-tennis-icon-uk.png" group-title="Sports" tvg-chno="619" channel-number="619",Sky Sports Tennis [Unspecified]
 https://cdnlivetv.tv/secure/api/v1/6add40ae2d4a99e07363c867/playlist.m3u8?token=NmFkZDQwYWUyZDRhOTllMDczNjNjODY3OjE3OTc3ODc4MDY2Njc6Y2RubGl2ZXR2LnR2OmEzMmQ2ODQ2YjExNjViM2UuNWJkMmM3N2M3MTU3NWUwNzc4YTk4ZDNkM2I0ZDQ4NmUwZWNmYzBkOTI5MjJkYjViNzE5ZGUyNzMyYzY2OTg0Yw
