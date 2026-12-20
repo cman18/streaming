@@ -298,8 +298,18 @@ def cmd_run(a):
 
     git("add", "search", PLAYLIST, "epg/tests/test_playlist.py", cwd=wt)
     git("commit", "-q", "-m", f"Search run {channel} {stamp}: add {len(added)} live feeds", cwd=wt)
-    print("\n".join(lines))
-    print(f"\nplaylist: {play}\nreport:   {out / 'report.md'}")
+    bar = "=" * 60
+    print(f"\n{bar}\nSEARCH SUMMARY  {channel}  ({status})\n{bar}")
+    print(f"staged {len(staged)} | already known {len(duplicate)} | known dead {len(skipped)} | "
+          f"probed {len(fresh)} | LIVE & ADDED {len(added)} | dead {len(dead)}")
+    for e, n in added:
+        print(f"  + ch {chno(e):>3}  {name(e)}  [{tvgid(e)}]")
+    if not added:
+        print("  (no new live feeds)")
+    if reverted:
+        print(f"  ! reverted changes outside search/: {', '.join(reverted)}")
+    print(f"\nbranch:   {branch}\nplaylist: {play}\nreport:   {out / 'report.md'}")
+    print(f"review:   git -C {wt} show --stat HEAD\n{bar}")
 
 
 def main():

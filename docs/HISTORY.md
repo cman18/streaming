@@ -2,6 +2,10 @@
 
 Newest first. One entry per piece of work: what changed, why, and the commit ids. Details belong in the linked topic documents.
 
+## 2026-12-19 · Search run ends with a summary block
+
+- `search/pipeline.py run` now finishes with a short `SEARCH SUMMARY`: counts (staged, already known, known dead, probed, live and added, dead), each added channel with its number and tvg-id, the branch, playlist and report paths, and a review command. Tested with a stub.
+
 ## 2026-12-19 · Pipeline remembers dead feeds
 
 - `search/pipeline.py` keeps `search/known-dead.tsv` (url, date, name). A staged feed found dead is skipped for 30 days instead of being probed again; after that it is retried, and a feed that comes back is removed from the list. The report counts how many were skipped.
