@@ -6,6 +6,19 @@ A curated extended M3U playlist centered on Houston-area local television, U.S. 
 
 The main playlist is [`us-main.m3u`](./us-main.m3u). It can be opened by IPTV applications and media players that support extended M3U playlists and HLS streams.
 
+## Commands
+
+Run from the repository root. Nothing runs on a schedule.
+
+| Command | What it does |
+| --- | --- |
+| `python3 search/pipeline.py run channel01 15` | Searches the web for new feeds (channel list and minutes are optional). On its own git branch it drops duplicates, tests every stream, and adds the live ones to `us-main.m3u` in guide order: USA Network first (`tvg-chno` 1-19), then NBCSN (20-39), then other sports (40-99). Your checkout is not changed; review `search/runs/<run>/report.md`. |
+| `python3 epg/epg_refresh.py` | Downloads the TV guides and writes `us-main.xml.gz` (the merged guide to use as a player's EPG URL) plus a review playlist and report in `epg/review/`. Add `--offline` to use cached guides or `--dry-run` to write nothing. |
+| `python3 checker.py us-main.m3u -o /tmp/checked.m3u` | Tests every stream in the playlist and writes the live ones to a separate file. |
+| `python3 -m unittest discover -s epg/tests` | Runs the test suite. |
+
+Merging a search branch into `main` and pushing are separate steps that need the owner's approval.
+
 ## How this project works
 
 - The playlist is hand-curated around Houston locals, US sports and free streaming channels.
