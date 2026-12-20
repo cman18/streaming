@@ -2,6 +2,10 @@
 
 Newest first. One entry per piece of work: what changed, why, and the commit ids. Details belong in the linked topic documents.
 
+## 2026-12-19 · Fetch cap scales with the search budget
+
+- `search/pipeline.py` now rewrites the prompt's `HARD STOP: N web fetches` to `max(20, 2 x minutes)`, so a 5-minute run keeps 20, a 15-minute run now allows 30 (was 20) and a 240-minute overnight run allows 480. The wording in `search/prompt.md` is unchanged (it still says 20 as the default) and the number is substituted at run time.
+
 ## 2026-12-19 · Search results merged: USA Network at channels 1 and 2; guide rebuilt
 
 - Merged search run `channel01-20261219-183042` (13 found, 11 dead, 2 alive): `USA Network East (720p)` at `tvg-chno` 1 (tvg-id `USANetwork.us@East`) and `USA Network Latin America (1080p)` at 2 (`USANetworkLatinAmerica.us@Panregional`). The playlist now has 496 entries; the pinned count in `epg/tests/test_playlist.py` was updated by the run.

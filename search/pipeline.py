@@ -165,9 +165,15 @@ def render(pairs):
     return "".join(f"{e}\n{u}\n" for e, u in pairs)
 
 
+def fetch_cap(minutes):
+    """Web-fetch limit written into the prompt: 2 per budget minute, never below 20."""
+    return max(20, 2 * minutes)
+
+
 def build_prompt(wt, channel, minutes, staging):
     prompt = (wt / "search/prompt.md").read_text()
     prompt = re.sub(r"\*\*BUDGET:\*\* \d+ minutes", f"**BUDGET:** {minutes} minutes", prompt)
+    prompt = re.sub(r"HARD STOP: \d+ web fetches", f"HARD STOP: {fetch_cap(minutes)} web fetches", prompt)
     chfile = (wt / f"search/channels/{channel}.md").read_text()
     rules = (f"**RUN RULES:** Your working directory is an isolated checkout. Write the staging "
              f"playlist to `{staging}` and append to `search/searched-sources.md`. You may create "
