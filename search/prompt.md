@@ -31,6 +31,9 @@
 > streams, not restreams of paid cable channels.
 > - https://github.com/Free-TV/IPTV
 > - https://github.com/iptv-org/iptv
+> Also search other code hosts, with the same limit: GitLab (gitlab.com),
+> Codeberg (codeberg.org), Bitbucket (bitbucket.org), SourceForge
+> (sourceforge.net), Gitee (gitee.com) and GitFlic (gitflic.ru).
 
 > **MANDATORY M3U STRUCTURE:** #EXTINF:-1 tvg-id="[Verified XMLTV ID or
 > original source ID]" tvg-logo="[Logo_URL]" group-title="[Group]"

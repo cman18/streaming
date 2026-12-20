@@ -7,6 +7,8 @@ Newest first. One entry per piece of work: what changed, why, and the commit ids
 `search/prompt.md` now lists repositories to check first (Free-TV/IPTV and
 iptv-org/iptv), limited to free-to-air, free ad-supported and official
 broadcaster streams.
+It also names other code hosts to search (GitLab, Codeberg, Bitbucket,
+SourceForge, Gitee, GitFlic).
 
 ## 2026-12-19 · Long searches run in rounds; looser source rules
 
