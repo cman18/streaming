@@ -15,7 +15,8 @@
 > manifest where available and `Unknown` otherwise.
 
 > **SOURCE LEDGER:** Read `search/searched-sources.md` first and skip sources
-> listed there. Append every new source consulted before finishing.
+> listed there. Append every new source consulted to that file directly,
+> before finishing — do not just print the rows.
 
 > **MANDATORY M3U STRUCTURE:** #EXTINF:-1 tvg-id="[Verified XMLTV ID or
 > original source ID]" tvg-logo="[Logo_URL]" group-title="[Group]"

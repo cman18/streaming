@@ -1,6 +1,7 @@
 #!/bin/sh
-# Bundle a research prompt with a channel selection file and copy it to the
-# clipboard (falls back to printing when pbcopy is unavailable).
+# Build the research prompt (prompt.md + channel selection file, with this
+# run's time budget substituted in) and run the search with the claude CLI.
+# Falls back to copying the bundle to the clipboard when claude is absent.
 #
 # Usage: ./search/run.sh [channel01|channel02|...] [minutes]
 #        (default: channel01, 15 minutes)
@@ -30,10 +31,11 @@ out="/tmp/search-prompt-$$.md"
 # Write this run's time budget into the prompt (swaps the default number in).
 sed "s/\*\*BUDGET:\*\* [0-9][0-9]* minutes/**BUDGET:** ${minutes} minutes/" "$out" > "$out.budget"
 mv "$out.budget" "$out"
-if command -v pbcopy >/dev/null 2>&1; then
-  pbcopy < "$out"
-  echo "Copied to clipboard: prompt.md (${minutes} min) + channels/$channel.md"
+if command -v claude >/dev/null 2>&1; then
+  echo "Running search for $channel with a ${minutes}-minute budget…"
+  claude -p "$(cat "$out")" --allowedTools "WebSearch,WebFetch,Write,Edit"
 else
-  cat "$out"
+  pbcopy < "$out"
+  echo "claude CLI not found — copied bundle to clipboard instead (${minutes} min): prompt.md + channels/$channel.md"
 fi
 rm -f "$out"

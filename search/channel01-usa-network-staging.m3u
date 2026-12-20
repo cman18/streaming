@@ -1,0 +1,54 @@
+#EXTM3U x-tvg-url="https://vcicio.github.io/US-EPG/states/TX.xml.gz,https://epgshare01.online/epgshare01/epg_ripper_PLEX1.xml.gz"
+#==================================================================================
+# IPTV Aggregator — Staging Output
+# Channel file: search/channels/channel01.md
+# Target: USA Network
+# Run date: 2026-12-19 (updated)
+# Feeds found: 8 (3 US East, 1 US West, 1 CA, 1 Latin America, 1 SD/unknown-source, 1 SD/TVPass)
+# EPG status: all tvg-ids are iptv-org source IDs or provider IDs — no TX/Plex verified match
+# Review required before promoting to production or review.m3u
+#==================================================================================
+#
+# EPG REVIEW NOTES (per epg/EPG-REVIEW.md)
+# -----------------------------------------
+# USANetwork.us@East      — iptv-org source ID; no TX or Plex match confirmed.
+#                           TX has USA.Network.HD.(Pacific).us2 (mentioned in
+#                           EPG-REVIEW.md as a false fuzzy-match target, confirming
+#                           the ID exists); East equivalent USA.Network.HD.(East).us2
+#                           inferred but NOT verified — do not promote without evidence.
+# USANetwork.us@West      — iptv-org source ID (issue #45156, approved 2026-07);
+#                           TX USA.Network.HD.(Pacific).us2 is a probable match
+#                           but requires timing/content verification before adoption.
+# USANetworkLatinAmerica.us@Panregional — iptv-org source ID; international feed;
+#                           no TX/Plex match; include per prompt rule (intl where US
+#                           coverage lacks a verified alternative).
+# USANetwork.us@CA        — iptv-org source ID; rejected by iptv-org (#52877,
+#                           "stream cuts out"); keep as candidate only.
+# USANetwork.us           — unknown source (7aser96.statics-cdnvice.com); 640x360 SD;
+#                           dubious origin; lowest priority.
+# ustv-e05984d6-82d8-4b9a-8955-6462b58e9241 — TVPass provider-specific ID from
+#                           BortKnox/norcaljohnny gist; not standard XMLTV; no
+#                           TX/Plex match attempted. Keep as source ID.
+#
+# Dead candidate (do not add): http://190.11.225.124:5000/live/usa_hd/playlist.m3u8
+#   — reported not loading in iptv-org issue #53080; removed from upstream.
+#
+# Streams below use sequential channel numbers from 594 (after last review.m3u entry 593).
+#==================================================================================
+
+#EXTINF:-1 tvg-id="USANetwork.us@East" tvg-logo="https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5d/USA_Network_2025_logo.svg/960px-USA_Network_2025_logo.svg.png" group-title="Sports" tvg-chno="594" channel-number="594",USA Network East (720p)
+http://4.30.180.36:8420/usa/index.m3u8?token=test
+#EXTINF:-1 tvg-id="USANetwork.us@East" tvg-logo="https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5d/USA_Network_2025_logo.svg/960px-USA_Network_2025_logo.svg.png" group-title="Sports" tvg-chno="595" channel-number="595",USA Network East Alt1 (720p)
+http://200.32.231.178/USA_NETWORK/index.m3u8
+#EXTINF:-1 tvg-id="USANetwork.us@East" tvg-logo="https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5d/USA_Network_2025_logo.svg/960px-USA_Network_2025_logo.svg.png" group-title="Sports" tvg-chno="596" channel-number="596",USA Network East Alt2 (720p)
+http://190.197.41.183/USA_NETWORK/index.m3u8
+#EXTINF:-1 tvg-id="USANetwork.us@West" tvg-logo="https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5d/USA_Network_2025_logo.svg/960px-USA_Network_2025_logo.svg.png" group-title="Sports" tvg-chno="600" channel-number="600",USA Network West (720p)
+http://108.181.20.255:27347/livehttpplay?channel_id=23112
+#EXTINF:-1 tvg-id="USANetworkLatinAmerica.us@Panregional" tvg-logo="https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5d/USA_Network_2025_logo.svg/960px-USA_Network_2025_logo.svg.png" group-title="Sports" tvg-chno="597" channel-number="597",USA Network Latin America (1080p)
+https://cdnbarinas.tvzamora.com/usanetwork/index.m3u8
+#EXTINF:-1 tvg-id="USANetwork.us@CA" tvg-logo="https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5d/USA_Network_2025_logo.svg/960px-USA_Network_2025_logo.svg.png" group-title="Sports" tvg-chno="598" channel-number="598",USA Network CA (1080p)
+https://sra72yz.s.gy/USA_NETWORK_CANADA.m3u8
+#EXTINF:-1 tvg-id="USANetwork.us" tvg-logo="https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5d/USA_Network_2025_logo.svg/960px-USA_Network_2025_logo.svg.png" group-title="Sports" tvg-chno="599" channel-number="599",USA Network (SD)
+http://7aser96.statics-cdnvice.com/live/seyrettv3405/cZKFnm74HQ/115015.m3u8
+#EXTINF:-1 tvg-id="ustv-e05984d6-82d8-4b9a-8955-6462b58e9241" tvg-logo="https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5d/USA_Network_2025_logo.svg/960px-USA_Network_2025_logo.svg.png" group-title="Sports" tvg-chno="601" channel-number="601",USA Network East TVPass (SD)
+https://tvpass.org/live/USANetworkEast/sd

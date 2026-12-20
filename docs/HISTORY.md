@@ -2,6 +2,13 @@
 
 Newest first. One entry per piece of work: what changed, why, and the commit ids. Details belong in the linked topic documents.
 
+## 2026-12-19 · `run.sh` executes the search via the claude CLI
+
+- `search/run.sh` now *runs* the research instead of only copying the prompt to the clipboard: it invokes `claude -p "<bundle>" --allowedTools "WebSearch,WebFetch,Write,Edit"` so the search, staging-file write and ledger append happen in one command. Clipboard copy remains as a fallback when `claude` is not installed.
+- Findings that drove it: in headless mode web search silently degrades to training knowledge unless tools are explicitly allowed, and the prompt argument must precede `--allowedTools` or `--print` rejects the invocation.
+- `search/prompt.md`: ledger rule made explicit ("append to the file directly… do not just print the rows") — the agent was printing rows instead of writing them.
+- Verified with live runs: channel01 and channel02 searches complete end-to-end (results to stdout, `channel01-usa-network-staging.m3u` written, `searched-sources.md` updated).
+
 ## 2026-12-19 · `run.sh` minutes argument + channel02
 
 - `search/run.sh` now takes a second argument: `./search/run.sh [channel0X] [minutes]` (default 15). It validates the number and substitutes it into the bundled prompt's BUDGET line, so each run carries its own time limit without editing `prompt.md`. `search/prompt.md`'s BUDGET note now points at the argument as the override.

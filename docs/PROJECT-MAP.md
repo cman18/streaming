@@ -24,7 +24,8 @@ Every file and folder, what it is for, and where its details live. Keep this cur
 | `plan.md` | active | Brief for the sports channel and feed discovery research. |
 | `prompt.md` | active | Concise research prompt: points at a channel selection file (default `channels/channel01.md`), carries one editable time budget plus a hard fetch-count stop, and keeps the ledger rule and mandatory M3U output format. |
 | `channels/` | active | Channel selection files (`channel01.md`, …). Each lists the networks one research run should hunt for; `channel01.md` is USA Network, `channel02.md` is the original sports line-up (ESPN, FOX Sports, NBCSN, DAZN, CBS Sports, Sky Sports, HLN, TNT Sports). Pick one per run and name it in the prompt. |
-| `run.sh` | active | Runner: bundles `prompt.md` with a channel selection file (default `channel01`) and copies the combined prompt to the clipboard, with the time budget substituted in. Usage: `./search/run.sh [channel0X] [minutes]` (default 15). |
+| `run.sh` | active | Runner: bundles `prompt.md` with a channel selection file (default `channel01`) and runs the search itself via the `claude` CLI (`claude -p` with `WebSearch,WebFetch,Write,Edit` allowed), printing results to stdout and appending to the ledger. Falls back to a clipboard copy when `claude` is not installed. Usage: `./search/run.sh [channel0X] [minutes]` (default 15). |
+| `channel01-usa-network-staging.m3u` | staging | Staging M3U written by a `run.sh` search (the agent's draft output, e.g. found USA Network candidates). Not production; review before merging into `us-filtered-houston.m3u`. |
 | `prompt-remote-upload.md` | reference | Variant of `prompt.md` uploaded separately through GitHub, kept when the two were merged. |
 | `prompt2.md`–`prompt4.md` | reference | Earlier sports-feed search prompts. |
 | `feed-review-tables.md` | reference | Results of the 29 Aug 2026 feed harvest and probing. |

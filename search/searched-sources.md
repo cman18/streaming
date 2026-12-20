@@ -20,9 +20,20 @@ Sources already searched in previous runs. **Skip anything listed here on subseq
 | yupptv on SoFast (`streams2.sofast.tv`) | Cricket Gold | 2026-12-19 | Exhausted |
 | Regional/odd hosts (`dash4.antik.sk`, `stream1.antenaplay.ro`, `181.78.79.131:8000`) | Golf Channel, NHL AntenaPlay, TNT Sports Premium ArgentinaHD | 2026-12-19 | Exhausted |
 
+| iptv-org issues #53080, #53935, #54336, #51013, #61178, #45156 (USA Network variants) | East ×3 (all dupes), West (108.181.20.255), LatAm (dupe), report of dead 190.11.225.124 | 2026-12-19 | Exhausted |
+| BortKnox/norcaljohnny gist (usa-tv-next.m3u) | tvpass.org/live/USANetworkEast/sd (SD candidate, provider ID) | 2026-12-19 | Exhausted |
+| Arkina1234/IPTV cable.m3u | tvnow.best URL with embedded credentials — skipped | 2026-12-19 | Exhausted (credential URL rejected) |
+| CODERX24/tv USANETWORK.m3u8 | 7aser96.statics-cdnvice.com (dupe) | 2026-12-19 | Exhausted |
+| iptvcat.net USA Network | 1 proxy URL (list.iptvcat.net redirect to cdnbarinas dupe) | 2026-12-19 | Exhausted |
+| ktpm489/IPTV-2 North_America/USA.m3u8 | No USA Network entry | 2026-12-19 | Exhausted |
+| M3UCurator/IPTV, slmans313/IPTV, Free-IPTV/Countries, tonkiang.us | HTTP 403/451 on all four | 2026-12-19 | Blocked |
+
 ## Open gaps worth re-searching
 
 - ~~A working **US TNT Sports** feed~~ → round 3 closed it with **TNT Sports Premium ArgentinaHD** (`181.78.79.131:8000/play/a0q9`, raw MPEG-TS, not HLS; the only survivor of round 3).
 - ~~Additional **FOX Sports** variants~~ → **FOX Sports** (CloudFront) and **Fox Sports en Espanol** (Tubi) added.
 - A second distinct **NHL** feed → **NHL AntenaPlay** added, but the existing entry is still a third copy of the same `nhl-firetv.amagi.tv` stream; only a *US* NHL feed would fully close this.
 - **Dead families with no alternative in `streams.json`** (403/404/timeout everywhere): Sky Sport News/Top Event/Mix/F1/Golf (single host `94.130.48.67:8042`), Olympic Channel(s), ESPN 3/4 HD, ESPN 3/4 Latin America, ESPN Deportes HD, Marquee Sports Network, TNT Sports Premium HD, Arena Sport 1, Azteca Deportes, Fox Sports 2.
+- **USA Network West** (`108.181.20.255:27347/livehttpplay?channel_id=23112`) added as ch 600; TX EPG `USA.Network.HD.(Pacific).us2` is a probable but unverified match.
+- **USA Network TVPass SD** (`tvpass.org/live/USANetworkEast/sd`) added as ch 601; tvpass provider-specific ID, no XMLTV match attempted.
+- Dead: `190.11.225.124:5000/live/usa_hd/playlist.m3u8` — iptv-org issue #53080 confirmed not loading; do not add.
