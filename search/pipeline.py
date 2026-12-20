@@ -279,37 +279,36 @@ def cmd_run(a):
     out = wt / rundir
     out.mkdir(parents=True)
     (out / "dead.txt").write_text(dead_report or "\n".join(f"{name(e)}\t{u}" for e, u in dead) + "\n")
-    lines = [f"# Search run {channel} {stamp}", "",
-             f"- Search: {status}", f"- Branch: `{branch}`",
-             f"- Staged by agent: {len(staged)}; already in a playlist or repeated: {len(duplicate)}; "
-             f"skipped as known dead: {len(skipped)}; probed: {len(fresh)}; **live and added: {len(added)}**; dead: {len(dead)}"]
+    other = len(duplicate) + len(skipped)
+    counts = f"{len(staged)} found | {len(dead)} dead | {len(added)} alive"
+    if other:
+        counts += f" | {other} already known (skipped)"
+    alive = [f"ch {chno(e):>3}  {name(e)}" + (f"   [{n}]" if n else "") for e, n in added] or ["(none)"]
+    nxt = [f"1. In the repo root, merge the branch:  git merge {branch}",
+           "2. Rebuild the guide:                    python3 epg/epg_refresh.py   (writes us-main.xml.gz)",
+           "3. Commit and push us-main.m3u and us-main.xml.gz when you approve."]
+    lines = [f"# Search {channel} {stamp}", "", f"**{counts}**", "", "## Alive: how they appear in the playlist", ""]
+    lines += [f"- {a}" for a in alive]
     if not staged:
-        lines.append(f"- No staging file at `{staging}`; nothing added.")
+        lines += ["", f"No staging file at `{staging}`; nothing added."]
     if reverted:
-        lines.append("- **Reverted changes outside `search/`:** " + ", ".join(f"`{p}`" for p in reverted))
-    lines += ["", f"## Added to `{PLAYLIST}`", ""]
-    lines += [f"- {chno(e)} · {name(e)} · tvg-id `{tvgid(e)}` (unverified)" + (f" · {n}" if n else "")
-              for e, n in added] or ["_none_"]
-    lines += ["", "## Dead", ""] + ([f"- {name(e)}" for e, _ in dead] or ["_none_"])
-    lines += ["", "## Still to do", "",
-              "- tvg-ids are the agent's: check them with `python3 epg/epg_refresh.py` and `epg/EPG-REVIEW.md`.",
-              "- Record new USA Network feeds in `USA-FEED-TRACKING.md`; numbers are never reused."]
+        lines += ["", "**Reverted changes outside `search/`:** " + ", ".join(f"`{x}`" for x in reverted)]
+    lines += ["", "## Next", ""] + nxt + ["", f"Branch `{branch}`. The agent's tvg-ids are unverified; `epg_refresh.py` reports how they match the guide."]
     (out / "report.md").write_text("\n".join(lines) + "\n")
 
     git("add", "search", PLAYLIST, "epg/tests/test_playlist.py", cwd=wt)
     git("commit", "-q", "-m", f"Search run {channel} {stamp}: add {len(added)} live feeds", cwd=wt)
-    bar = "=" * 60
-    print(f"\n{bar}\nSEARCH SUMMARY  {channel}  ({status})\n{bar}")
-    print(f"staged {len(staged)} | already known {len(duplicate)} | known dead {len(skipped)} | "
-          f"probed {len(fresh)} | LIVE & ADDED {len(added)} | dead {len(dead)}")
-    for e, n in added:
-        print(f"  + ch {chno(e):>3}  {name(e)}  [{tvgid(e)}]")
-    if not added:
-        print("  (no new live feeds)")
+    bar = "=" * 64
+    print(f"\n{bar}\nSEARCH RESULT  {channel}  ({status})\n{bar}\n{counts}\n")
+    print("ALIVE, as they appear in your playlist:")
+    for a_ in alive:
+        print(f"  {a_}")
     if reverted:
-        print(f"  ! reverted changes outside search/: {', '.join(reverted)}")
-    print(f"\nbranch:   {branch}\nplaylist: {play}\nreport:   {out / 'report.md'}")
-    print(f"review:   git -C {wt} show --stat HEAD\n{bar}")
+        print(f"\n! reverted changes outside search/: {', '.join(reverted)}")
+    print("\nNEXT:")
+    for n_ in nxt:
+        print(f"  {n_}")
+    print(f"\nreport: {out / 'report.md'}\n{bar}")
 
 
 def main():

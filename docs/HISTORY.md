@@ -2,6 +2,10 @@
 
 Newest first. One entry per piece of work: what changed, why, and the commit ids. Details belong in the linked topic documents.
 
+## 2026-12-19 · Search result summary rewritten
+
+- The end-of-run output and `report.md` now lead with `N found | N dead | N alive`, list only the alive feeds as they appear in the playlist (channel number and name), and no longer list dead feeds (they are still recorded in `search/known-dead.tsv` and the run's `dead.txt`). The "Still to do" block is replaced by the real next steps: merge the branch, run `python3 epg/epg_refresh.py` to rebuild `us-main.xml.gz`, then commit and push. Tested with a stub.
+
 ## 2026-12-19 · Search run ends with a summary block
 
 - `search/pipeline.py run` now finishes with a short `SEARCH SUMMARY`: counts (staged, already known, known dead, probed, live and added, dead), each added channel with its number and tvg-id, the branch, playlist and report paths, and a review command. Tested with a stub.
