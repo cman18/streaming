@@ -2,6 +2,12 @@
 
 Newest first. One entry per piece of work: what changed, why, and the commit ids. Details belong in the linked topic documents.
 
+## 2026-12-20: Named repositories in the search prompt
+
+`search/prompt.md` now lists repositories to check first (Free-TV/IPTV and
+iptv-org/iptv), limited to free-to-air, free ad-supported and official
+broadcaster streams.
+
 ## 2026-12-19 · Long searches run in rounds; looser source rules
 
 - An overnight `channel01 240` run on the mac-mini ended after 18 turns with nothing new: a run was one `claude` session, which stops when the agent thinks it is done. `search/pipeline.py` now splits budgets over 30 minutes into rounds with different starting angles, until the time is spent, 3 rounds in a row find nothing new, or `claude` fails. Results from all rounds are probed together at the end.

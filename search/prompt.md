@@ -26,6 +26,12 @@
 > pages, and non-English searches. Do not report that nothing was found until you
 > have tried at least 15 different searches or the budget is spent.
 
+> **REPOSITORIES TO SCRAPE:** Check these first, then search beyond them.
+> From them, take only free-to-air, free ad-supported or official broadcaster
+> streams, not restreams of paid cable channels.
+> - https://github.com/Free-TV/IPTV
+> - https://github.com/iptv-org/iptv
+
 > **MANDATORY M3U STRUCTURE:** #EXTINF:-1 tvg-id="[Verified XMLTV ID or
 > original source ID]" tvg-logo="[Logo_URL]" group-title="[Group]"
 > tvg-chno="[No]" channel-number="[No]",[Channel Name (Resolution)] [M3U8_URL]
