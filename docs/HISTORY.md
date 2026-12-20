@@ -2,6 +2,13 @@
 
 Newest first. One entry per piece of work: what changed, why, and the commit ids. Details belong in the linked topic documents.
 
+## 2026-12-19 · Long searches run in rounds; looser source rules
+
+- An overnight `channel01 240` run on the mac-mini ended after 18 turns with nothing new: a run was one `claude` session, which stops when the agent thinks it is done. `search/pipeline.py` now splits budgets over 30 minutes into rounds with different starting angles, until the time is spent, 3 rounds in a row find nothing new, or `claude` fails. Results from all rounds are probed together at the end.
+- `search/prompt.md`: ledger entries expire after 7 days and cover a page, not a whole site; suggested places to look without restricting to them; at least 15 searches before reporting nothing.
+- Fixed the report line that said "No staging file" when the staging file existed but had no feeds.
+- Tested with a stub `claude` only; no real search run.
+
 ## 2026-12-19 · Fetch cap scales with the search budget
 
 - `search/pipeline.py` now rewrites the prompt's `HARD STOP: N web fetches` to `max(20, 2 x minutes)`, so a 5-minute run keeps 20, a 15-minute run now allows 30 (was 20) and a 240-minute overnight run allows 480. The wording in `search/prompt.md` is unchanged (it still says 20 as the default) and the number is substituted at run time.

@@ -14,9 +14,17 @@
 > regardless of playback status; use a published direct stream URL or
 > manifest where available and `Unknown` otherwise.
 
-> **SOURCE LEDGER:** Read `search/searched-sources.md` first and skip sources
-> listed there. Append every new source consulted to that file directly,
-> before finishing — do not just print the rows.
+> **SOURCE LEDGER:** Read `search/searched-sources.md` first. Skip a page only if
+> it was checked in the last 7 days. The ledger lists pages, not whole sites:
+> other pages, files and newer commits on a listed site are open, and
+> "Exhausted" describes that page on that date. Append every new source
+> consulted to that file directly, before finishing — do not just print the rows.
+
+> **FINDING SOURCES:** You are not limited to any site; follow leads wherever
+> they go. Useful places include recently updated GitHub repositories and gists,
+> forums and Reddit, free ad-supported streaming services, network and affiliate
+> pages, and non-English searches. Do not report that nothing was found until you
+> have tried at least 15 different searches or the budget is spent.
 
 > **MANDATORY M3U STRUCTURE:** #EXTINF:-1 tvg-id="[Verified XMLTV ID or
 > original source ID]" tvg-logo="[Logo_URL]" group-title="[Group]"

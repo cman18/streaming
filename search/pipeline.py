@@ -18,6 +18,7 @@ import re
 import subprocess
 import sys
 import tempfile
+import time
 from datetime import date, datetime
 from pathlib import Path
 
@@ -28,6 +29,17 @@ GRACE_MINUTES = 5
 DEAD_FILE = "search/known-dead.tsv"   # url, date last found dead, name
 RETRY_DAYS = 30                       # a dead feed is not probed again until this many days pass
 PROBE_TIMEOUT = 900
+ROUND_MINUTES = 30      # a budget longer than this is split into rounds
+EMPTY_ROUNDS = 3        # stop after this many rounds in a row find nothing new
+# Where each round starts looking. Suggestions, not limits.
+ANGLES = (
+    "recently updated GitHub repositories and gists (look at commit dates, not only well-known lists)",
+    "forums, Reddit and community pages where people post working stream links",
+    "free ad-supported streaming services and their public playlists",
+    "official network, affiliate and broadcaster pages that expose a public stream",
+    "non-English searches and regional playlists that carry US or Canadian feeds",
+    "IPTV aggregator and channel directory sites",
+)
 TOOLS = "WebSearch,WebFetch,Read,Write(search/**),Edit(search/**)"  # no Bash: it would bypass the path limit
 # Guide order for new feeds: USA Network first, then NBCSN, then the rest of the sports.
 # Each tier has its own tvg-chno range below the existing channels (which start at 100); a new
@@ -170,7 +182,7 @@ def fetch_cap(minutes):
     return max(20, 2 * minutes)
 
 
-def build_prompt(wt, channel, minutes, staging):
+def build_prompt(wt, channel, minutes, staging, angle=None):
     prompt = (wt / "search/prompt.md").read_text()
     prompt = re.sub(r"\*\*BUDGET:\*\* \d+ minutes", f"**BUDGET:** {minutes} minutes", prompt)
     prompt = re.sub(r"HARD STOP: \d+ web fetches", f"HARD STOP: {fetch_cap(minutes)} web fetches", prompt)
@@ -179,6 +191,9 @@ def build_prompt(wt, channel, minutes, staging):
              f"playlist to `{staging}` and append to `search/searched-sources.md`. You may create "
              f"or edit files under `search/` only; any change elsewhere is reverted. Do not edit "
              f"`{PLAYLIST}`. Use the next free tvg-chno placeholders; the pipeline renumbers.")
+    if angle:
+        rules += (f" This is one of several rounds. Start with: {angle}. You may go wherever the "
+                  f"leads take you. Sources earlier rounds added to the ledger are done.")
     return f"{prompt}\n\n---\n\n{chfile}\n\n---\n\n{rules}\n"
 
 
@@ -194,9 +209,9 @@ def run_search(wt, prompt, minutes):
     render = subprocess.Popen([sys.executable, str(ROOT / "search/stream-progress.py")], stdin=claude.stdout)
     claude.stdout.close()
     try:
-        claude.wait(timeout=limit)
+        code = claude.wait(timeout=limit)
         render.wait(timeout=30)
-        return "finished"
+        return "finished" if code == 0 else f"failed (claude exit {code})"
     except subprocess.TimeoutExpired:
         claude.kill()
         render.terminate()
@@ -233,6 +248,49 @@ def probe(candidates, tmp):
     return {u for _, u in entries(alive.read_text())}, (dead.read_text() if dead.exists() else "")
 
 
+def search(wt, channel, minutes, staging, skip):
+    """Run one search round, or several until the budget is spent or rounds stop finding anything.
+
+    `skip` holds URLs already in a playlist or known dead; they do not count as new.
+    Returns (status, rounds run, staged entries, reverted paths).
+    """
+    deadline = time.monotonic() + minutes * 60
+    found, reverted, rounds, empty, status = {}, [], 0, 0, "finished"
+    staged_file = wt / staging
+    while True:
+        left = int((deadline - time.monotonic()) // 60)
+        if rounds and left < 5:
+            status = "time budget spent"
+            break
+        many = minutes > ROUND_MINUTES
+        length = max(1, min(ROUND_MINUTES, left)) if many else minutes
+        angle = ANGLES[rounds % len(ANGLES)] if many else None
+        rounds += 1
+        if many:
+            print(f"\n--- round {rounds} ({length} min): {angle}", flush=True)
+        staged_file.unlink(missing_ok=True)
+        status = run_search(wt, build_prompt(wt, channel, length, staging, angle), length)
+        reverted += [p for p in revert_outside_search(wt) if p not in reverted]
+        new = 0
+        for e, u in entries(staged_file.read_text()) if staged_file.exists() else []:
+            new += u not in found and u not in skip
+            found.setdefault(u, (e, u))
+        if not many:
+            break
+        print(f"--- round {rounds} done: {new} new", flush=True)
+        if status.startswith("failed"):
+            break
+        empty = 0 if new else empty + 1
+        if empty >= EMPTY_ROUNDS:
+            status = f"stopped early: {EMPTY_ROUNDS} rounds in a row found nothing new"
+            break
+    # The staging file left behind holds everything from every round.
+    staged = list(found.values())
+    if staged:
+        staged_file.write_text("#EXTM3U\n" + render(staged))
+    return status, rounds, staged, reverted
+
+
 def cmd_run(a):
     channel, minutes = a.channel, a.minutes
     stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
@@ -244,13 +302,9 @@ def cmd_run(a):
     print(f"worktree {wt}\nbranch   {branch}\nsearching for {minutes} min (+{GRACE_MINUTES} grace)...")
     staging = f"search/staging/{channel}.m3u"
     (wt / "search/staging").mkdir(exist_ok=True)
-    status = run_search(wt, build_prompt(wt, channel, minutes, staging), minutes)
-    reverted = revert_outside_search(wt)
-
-    staged_file = wt / staging
-    staged = entries(staged_file.read_text()) if staged_file.exists() else []
     known = {u for p in (PLAYLIST, *OTHER_PLAYLISTS) if (wt / p).exists()
              for _, u in entries((wt / p).read_text())}
+    status, rounds, staged, reverted = search(wt, channel, minutes, staging, known | set(load_dead(wt)))
     seen, fresh, duplicate = set(), [], []
     for e, u in staged:
         (duplicate if u in known or u in seen else fresh).append((e, u))
@@ -293,10 +347,10 @@ def cmd_run(a):
     nxt = [f"1. In the repo root, merge the branch:  git merge {branch}",
            "2. Rebuild the guide:                    python3 epg/epg_refresh.py   (writes us-main.xml.gz)",
            "3. Commit and push us-main.m3u and us-main.xml.gz when you approve."]
-    lines = [f"# Search {channel} {stamp}", "", f"**{counts}**", "", "## Alive: how they appear in the playlist", ""]
+    lines = [f"# Search {channel} {stamp}", "", f"**{counts}**", "", f"Rounds: {rounds}. {status}.", "", "## Alive: how they appear in the playlist", ""]
     lines += [f"- {a}" for a in alive]
     if not staged:
-        lines += ["", f"No staging file at `{staging}`; nothing added."]
+        lines += ["", "The search staged no feeds; nothing added."]
     if reverted:
         lines += ["", "**Reverted changes outside `search/`:** " + ", ".join(f"`{x}`" for x in reverted)]
     lines += ["", "## Next", ""] + nxt + ["", f"Branch `{branch}`. The agent's tvg-ids are unverified; `epg_refresh.py` reports how they match the guide."]
