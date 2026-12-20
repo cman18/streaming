@@ -2,6 +2,13 @@
 
 Newest first. One entry per piece of work: what changed, why, and the commit ids. Details belong in the linked topic documents.
 
+## 2026-12-19 · Isolated search pipeline (`search/pipeline.py`)
+
+- Added `search/pipeline.py`: one command runs the research in a separate worktree and branch (`search/<channel>-<stamp>`), so the main checkout and the production playlist are never touched. The agent is limited to `WebSearch`, `WebFetch`, `Read` and `Write`/`Edit` under `search/`; a post-run guard reverts any change outside `search/`; the run is killed after the budget plus 5 minutes.
+- After the search it dedupes staged feeds against `us-filtered-houston.m3u` and `m3u8.m3u`, probes the new ones with `checker.py`, and writes `proposed-additions.m3u` (next free `tvg-chno`) and `report.md` under `search/runs/`, committed on the branch. `apply <worktree>` appends the additions to the playlist on that branch and updates the entry count pinned in `epg/tests/test_playlist.py`. Merging and pushing remain separate owner approvals.
+- Tested with a stub `claude`: tampering with the playlist was reverted, duplicates and dead URLs were filtered, live feeds were numbered from 594 and applied (tests passed). The sandbox blocks loopback, so the probe's live path was tested with a stubbed probe. A real search run has not been done with this pipeline.
+- `search/run.sh` is unchanged; it is being edited by another agent and still uses the older in-place flow.
+
 ## 2026-12-19 · `run.sh` executes the search via the claude CLI
 
 - `search/run.sh` now *runs* the research instead of only copying the prompt to the clipboard: it invokes `claude -p "<bundle>" --allowedTools "WebSearch,WebFetch,Write,Edit"` so the search, staging-file write and ledger append happen in one command. Clipboard copy remains as a fallback when `claude` is not installed.
