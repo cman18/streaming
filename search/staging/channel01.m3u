@@ -1,64 +1,17 @@
-#EXTM3U x-tvg-url="https://vcicio.github.io/US-EPG/states/TX.xml.gz,https://epgshare01.online/epgshare01/epg_ripper_PLEX1.xml.gz"
-#==================================================================================
-# IPTV Aggregator — Staging Output
-# Channel file: search/channels/channel01.md
-# Target: USA Network
-# Run date: 2026-12-19
-# Feeds found: 13 (1 network: USA Network)
-#   4 US East (3× HD/720p, 1× 1080p), 2 US West (1× 720p, 1× 1080p),
-#   1 CA, 1 Latin America, 1 SD/unknown-source, 1 SD/TVPass,
-#   1 SD/cast4u-unknown-region, 1 East/moveonjoy, 1 East/tier1streams
-# EPG status: all tvg-ids are iptv-org source IDs or provider IDs —
-#             no TX/Plex verified match; review required
-# Source ledger: search/searched-sources.md (all sources exhausted)
-# tvg-chno: sequential from 598 (next free after main playlist ch 597);
-#           pipeline renumbers on merge
-#==================================================================================
-#
-# EPG REVIEW NOTES (per epg/EPG-REVIEW.md)
-# -----------------------------------------
-# USANetwork.us@East      — iptv-org source ID; TX USA.Network.HD.(East).us2
-#                           inferred but NOT verified — do not promote without evidence.
-# USANetwork.us@West      — iptv-org source ID (issue #45156);
-#                           TX USA.Network.HD.(Pacific).us2 probable but unverified.
-# USANetworkLatinAmerica.us@Panregional — iptv-org source ID; international feed.
-# USANetwork.us@CA        — iptv-org source ID; rejected upstream (#52877,
-#                           "stream cuts out"); keep as candidate only.
-# USANetwork.us           — generic fallback ID for feeds with no better match.
-# ustv-e05984d6-82d8-4b9a-8955-6462b58e9241 — TVPass provider-specific ID;
-#                           not standard XMLTV; keep as source ID.
-# USA.Network.-.East.Feed.us — source ID from olivergiangvu/IPTV; non-standard
-#                           format; kept per rule (original source ID for unresolved).
-#
-# ch 598 (4.30.180.36:8420): iptv-org #53077 confirmed laggy/removed upstream;
-#         kept as candidate — flag for playback check.
-# Dead (do not add): http://190.11.225.124:5000/live/usa_hd/playlist.m3u8
-#   — iptv-org #53080 confirmed not loading.
-#==================================================================================
-
-#EXTINF:-1 tvg-id="USANetwork.us@East" tvg-logo="https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5d/USA_Network_2025_logo.svg/960px-USA_Network_2025_logo.svg.png" group-title="Sports" tvg-chno="598" channel-number="598",USA Network East (720p)
-http://4.30.180.36:8420/usa/index.m3u8?token=test
-#EXTINF:-1 tvg-id="USANetwork.us@East" tvg-logo="https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5d/USA_Network_2025_logo.svg/960px-USA_Network_2025_logo.svg.png" group-title="Sports" tvg-chno="599" channel-number="599",USA Network East Alt1 (720p)
+#EXTM3U
+#EXTINF:-1 tvg-id="USANetwork.us@East" tvg-logo="https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5d/USA_Network_2025_logo.svg/960px-USA_Network_2025_logo.svg.png" group-title="Sports" tvg-chno="598" channel-number="598",USA Network (Unspecified)
+http://fl3.moveonjoy.com/USA_NETWORK/index.m3u8
+#EXTINF:-1 tvg-id="USANetwork.us@East" tvg-logo="https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5d/USA_Network_2025_logo.svg/960px-USA_Network_2025_logo.svg.png" group-title="Sports" tvg-chno="599" channel-number="599",USA Network (Unspecified)
 http://200.32.231.178/USA_NETWORK/index.m3u8
-#EXTINF:-1 tvg-id="USANetwork.us@East" tvg-logo="https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5d/USA_Network_2025_logo.svg/960px-USA_Network_2025_logo.svg.png" group-title="Sports" tvg-chno="600" channel-number="600",USA Network East Alt2 (720p)
-http://190.197.41.183/USA_NETWORK/index.m3u8
-#EXTINF:-1 tvg-id="USANetwork.us@West" tvg-logo="https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5d/USA_Network_2025_logo.svg/960px-USA_Network_2025_logo.svg.png" group-title="Sports" tvg-chno="601" channel-number="601",USA Network West (720p)
-http://108.181.20.255:27347/livehttpplay?channel_id=23112
-#EXTINF:-1 tvg-id="USANetworkLatinAmerica.us@Panregional" tvg-logo="https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5d/USA_Network_2025_logo.svg/960px-USA_Network_2025_logo.svg.png" group-title="Sports" tvg-chno="602" channel-number="602",USA Network Latin America (1080p)
-https://cdnbarinas.tvzamora.com/usanetwork/index.m3u8
-#EXTINF:-1 tvg-id="USANetwork.us@CA" tvg-logo="https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5d/USA_Network_2025_logo.svg/960px-USA_Network_2025_logo.svg.png" group-title="Sports" tvg-chno="603" channel-number="603",USA Network CA (1080p)
-https://sra72yz.s.gy/USA_NETWORK_CANADA.m3u8
-#EXTINF:-1 tvg-id="USANetwork.us" tvg-logo="https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5d/USA_Network_2025_logo.svg/960px-USA_Network_2025_logo.svg.png" group-title="Sports" tvg-chno="604" channel-number="604",USA Network (SD)
-http://7aser96.statics-cdnvice.com/live/seyrettv3405/cZKFnm74HQ/115015.m3u8
-#EXTINF:-1 tvg-id="ustv-e05984d6-82d8-4b9a-8955-6462b58e9241" tvg-logo="https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5d/USA_Network_2025_logo.svg/960px-USA_Network_2025_logo.svg.png" group-title="Sports" tvg-chno="605" channel-number="605",USA Network East TVPass (SD)
-https://tvpass.org/live/USANetworkEast/sd
-#EXTINF:-1 tvg-id="USANetwork.us" tvg-logo="https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5d/USA_Network_2025_logo.svg/960px-USA_Network_2025_logo.svg.png" group-title="Sports" tvg-chno="606" channel-number="606",USA Network cast4u (SD)
-http://cdnak19.cast4u.info/channels/4/10804.m3u8
-#EXTINF:-1 tvg-id="USA.Network.-.East.Feed.us" tvg-logo="https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5d/USA_Network_2025_logo.svg/960px-USA_Network_2025_logo.svg.png" group-title="Sports" tvg-chno="607" channel-number="607",USA Network East moveonjoy [Unspecified]
-http://fl2.moveonjoy.com/USA_Network/index.m3u8
-#EXTINF:-1 tvg-id="USANetwork.us" tvg-logo="https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5d/USA_Network_2025_logo.svg/960px-USA_Network_2025_logo.svg.png" group-title="Sports" tvg-chno="608" channel-number="608",USA Network tier1streams [Unspecified]
-https://gpuserver5.tier1streams.com/USA_NETWORK/index.m3u8
-#EXTINF:-1 tvg-id="USANetwork.us@East" tvg-logo="https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5d/USA_Network_2025_logo.svg/960px-USA_Network_2025_logo.svg.png" group-title="Sports" tvg-chno="609" channel-number="609",USA Network East (1080p)
-http://40.160.24.55/USA_NETWORK/index.m3u8
-#EXTINF:-1 tvg-id="USANetwork.us@West" tvg-logo="https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5d/USA_Network_2025_logo.svg/960px-USA_Network_2025_logo.svg.png" group-title="Sports" tvg-chno="610" channel-number="610",USA Network West (1080p)
-http://40.160.24.55/USA_NETWORK_WEST/index.m3u8
+#EXTINF:-1 tvg-id="NBCSportsNOW.us@SD" tvg-logo="https://i.imgur.com/EzNf2Yx.png" group-title="Sports" tvg-chno="600" channel-number="600",NBC Sports NOW (720p)
+https://jmp2.uk/plu-6549306c83595c000815a696.m3u8
+#EXTINF:-1 tvg-id="NBC.us@East" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/3/3f/NBC_logo.svg/960px-NBC_logo.svg.png" group-title="Sports" tvg-chno="601" channel-number="601",NBC (1080p)
+http://stream.cammonitorplus.net/1785/index.m3u8
+#EXTINF:-1 tvg-id="NBC.us@West" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/3/3f/NBC_logo.svg/960px-NBC_logo.svg.png" group-title="Sports" tvg-chno="602" channel-number="602",NBC West (720p)
+http://stream.cammonitorplus.net/1800/index.m3u8
+#EXTINF:-1 tvg-id="NBC.us@KNTV" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/3/3f/NBC_logo.svg/960px-NBC_logo.svg.png" group-title="Sports" tvg-chno="603" channel-number="603",KNTV-DT1 NBC Bay Area (1080p)
+https://d368vp0qqzvkid.cloudfront.net/11603/88889711/hls/master.m3u8?ads.xumo_channelId=88889711a&ads.xumo_ifaType=&ads.xumo_providerId=3822&ads.xumo_providerName=NBCNBA
+#EXTINF:-1 tvg-id="NBC.us@WMAQTV" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/3/3f/NBC_logo.svg/960px-NBC_logo.svg.png" group-title="Sports" tvg-chno="604" channel-number="604",NBC 5 Chicago Live News (1080p)
+https://d368vp0qqzvkid.cloudfront.net/11603/88889704/hls/master.m3u8?ads.xumo_channelId=88889704a&ads.xumo_ifaType=&ads.xumo_providerId=3818&ads.xumo_providerName=NBCNCHI
+#EXTINF:-1 tvg-id="NBC.us@KXASTV" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/3/3f/NBC_logo.svg/960px-NBC_logo.svg.png" group-title="Sports" tvg-chno="605" channel-number="605",KXAS-DT1 NBC DFW (1080p)
+https://d368vp0qqzvkid.cloudfront.net/11603/88889706/hls/master.m3u8?ads.xumo_channelId=88889706a&ads.xumo_ifaType=&ads.xumo_providerId=3831&ads.xumo_providerName=NBCNDAL
