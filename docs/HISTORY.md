@@ -2,6 +2,22 @@
 
 Newest first. One entry per piece of work: what changed, why, and the commit ids. Details belong in the linked topic documents.
 
+## 2026-12-23: Search runs keep searching
+
+A 30-minute run on 2026-12-23 made no web searches: the agent read the previous
+staging file out of git, copied its 22 old feeds back, and stopped after 14
+turns. Changes to `search/pipeline.py`:
+
+- `claude` runs with the shell blocked (`--disallowedTools Bash`), and the prompt
+  says to start from an empty staging file and stage only feeds found in this run.
+- Budgets over 10 minutes run as 10-minute rounds (was 30), each with a new
+  starting angle.
+- The pipeline counts web searches per round. A round that stops before 10 is
+  sent back with a "keep searching" note while time is left, and does not count
+  toward the 3-empty-rounds stop.
+
+Tested with a stub `claude` and a simulated clock; no real search run.
+
 ## 2026-12-20: NBC local news streams relabelled
 
 Channels 135-137 are NBC local news streams (Xumo), not the full broadcast

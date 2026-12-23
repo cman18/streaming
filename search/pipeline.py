@@ -19,6 +19,7 @@ import re
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 from datetime import date, datetime
 from pathlib import Path
@@ -30,7 +31,8 @@ GRACE_MINUTES = 5
 DEAD_FILE = "search/known-dead.tsv"   # url, date last found dead, name
 RETRY_DAYS = 30                       # a dead feed is not probed again until this many days pass
 PROBE_TIMEOUT = 900
-ROUND_MINUTES = 30      # a budget longer than this is split into rounds
+ROUND_MINUTES = 10      # a budget longer than this is split into rounds
+MIN_SEARCHES = 10       # a round that stops before this many web searches is sent back to keep going
 EMPTY_ROUNDS = 3        # stop after this many rounds in a row find nothing new
 # Where each round starts looking. Suggestions, not limits.
 ANGLES = (
@@ -42,6 +44,7 @@ ANGLES = (
     "IPTV aggregator and channel directory sites",
 )
 TOOLS = "WebSearch,WebFetch,Read,Write(search/**),Edit(search/**)"  # no Bash: it would bypass the path limit
+BLOCKED = "Bash"  # also block read-only shell commands, so old results cannot be dug out of git
 # Guide order for new feeds: USA Network first, then NBCSN, then the rest of the sports.
 # Each tier has its own tvg-chno range below the existing channels (which start at 100); a new
 # feed takes the next free number in its range and is inserted in file order, so the guide shows it
@@ -183,7 +186,7 @@ def fetch_cap(minutes):
     return max(20, 2 * minutes)
 
 
-def build_prompt(wt, channel, minutes, staging, angle=None):
+def build_prompt(wt, channel, minutes, staging, angle=None, short=None):
     prompt = (ROOT / "search/prompt.md").read_text()
     prompt = re.sub(r"\*\*BUDGET:\*\* \d+ minutes", f"**BUDGET:** {minutes} minutes", prompt)
     prompt = re.sub(r"HARD STOP: \d+ web fetches", f"HARD STOP: {fetch_cap(minutes)} web fetches", prompt)
@@ -191,32 +194,65 @@ def build_prompt(wt, channel, minutes, staging, angle=None):
     rules = (f"**RUN RULES:** Your working directory is an isolated checkout. Write the staging "
              f"playlist to `{staging}` and append to `search/searched-sources.md`. You may create "
              f"or edit files under `search/` only; any change elsewhere is reverted. Do not edit "
-             f"`{PLAYLIST}`. Use the next free tvg-chno placeholders; the pipeline renumbers.")
+             f"`{PLAYLIST}`. Use the next free tvg-chno placeholders; the pipeline renumbers. "
+             f"Start from an empty staging file: do not copy feeds from earlier runs, old staging "
+             f"files or git history; every feed you stage must come from a web search or fetch in "
+             f"this run. Make at least {MIN_SEARCHES} web searches before you finish.")
     if angle:
         rules += (f" This is one of several rounds. Start with: {angle}. You may go wherever the "
                   f"leads take you. Sources earlier rounds added to the ledger are done.")
+    if short is not None:
+        rules += (f" The last round stopped after only {short} web searches. Keep searching: try "
+                  f"new queries and sources, and stage what you find.")
     return f"{prompt}\n\n---\n\n{chfile}\n\n---\n\n{rules}\n"
 
 
 def run_search(wt, prompt, minutes):
-    """Run claude with live one-line-per-step progress; kill it when the time is spent."""
+    """Run claude with live one-line-per-step progress; kill it when the time is spent.
+
+    Returns (status, number of web searches made).
+    """
     limit = (minutes + GRACE_MINUTES) * 60
     try:
         claude = subprocess.Popen(["claude", "-p", prompt, "--allowedTools", TOOLS,
+                                   "--disallowedTools", BLOCKED,
                                    "--output-format", "stream-json", "--verbose"],
                                   cwd=wt, stdout=subprocess.PIPE)
     except FileNotFoundError:
         sys.exit("claude CLI not found on PATH")
-    render = subprocess.Popen([sys.executable, str(ROOT / "search/stream-progress.py")], stdin=claude.stdout)
-    claude.stdout.close()
-    try:
-        code = claude.wait(timeout=limit)
-        render.wait(timeout=30)
-        return "finished" if code == 0 else f"failed (claude exit {code})"
-    except subprocess.TimeoutExpired:
+    render = subprocess.Popen([sys.executable, str(ROOT / "search/stream-progress.py")],
+                              stdin=subprocess.PIPE)
+    killed = threading.Event()
+
+    def kill():
+        killed.set()
         claude.kill()
-        render.terminate()
-        return f"killed after {minutes + GRACE_MINUTES} min (budget {minutes} + {GRACE_MINUTES} grace)"
+
+    timer = threading.Timer(limit, kill)
+    timer.start()
+    searches = 0
+    try:
+        for line in claude.stdout:
+            searches += line.count(b'"name":"WebSearch"') + line.count(b'"name": "WebSearch"')
+            try:
+                render.stdin.write(line)
+                render.stdin.flush()
+            except BrokenPipeError:
+                pass
+        code = claude.wait()
+    finally:
+        timer.cancel()
+        try:
+            render.stdin.close()
+        except BrokenPipeError:
+            pass
+        try:
+            render.wait(timeout=30)
+        except subprocess.TimeoutExpired:
+            render.terminate()
+    if killed.is_set():
+        return f"killed after {minutes + GRACE_MINUTES} min (budget {minutes} + {GRACE_MINUTES} grace)", searches
+    return ("finished" if code == 0 else f"failed (claude exit {code})"), searches
 
 
 def revert_outside_search(wt):
@@ -257,29 +293,33 @@ def search(wt, channel, minutes, staging, skip):
     """
     deadline = time.monotonic() + minutes * 60
     found, reverted, rounds, empty, status = {}, [], 0, 0, "finished"
+    many, short = minutes > ROUND_MINUTES, None
     staged_file = wt / staging
     while True:
         left = int((deadline - time.monotonic()) // 60)
         if rounds and left < 5:
             status = "time budget spent"
             break
-        many = minutes > ROUND_MINUTES
-        length = max(1, min(ROUND_MINUTES, left)) if many else minutes
+        length = max(1, min(ROUND_MINUTES, left if rounds else minutes))
         angle = ANGLES[rounds % len(ANGLES)] if many else None
         rounds += 1
-        if many:
-            print(f"\n--- round {rounds} ({length} min): {angle}", flush=True)
+        if many or short is not None:
+            print(f"\n--- round {rounds} ({length} min): {angle or 'keep searching'}", flush=True)
         staged_file.unlink(missing_ok=True)
-        status = run_search(wt, build_prompt(wt, channel, length, staging, angle), length)
+        status, searches = run_search(wt, build_prompt(wt, channel, length, staging, angle, short), length)
         reverted += [p for p in revert_outside_search(wt) if p not in reverted]
         new = 0
         for e, u in entries(staged_file.read_text()) if staged_file.exists() else []:
             new += u not in found and u not in skip
             found.setdefault(u, (e, u))
-        if not many:
-            break
-        print(f"--- round {rounds} done: {new} new", flush=True)
+        print(f"--- round {rounds} done: {searches} web searches, {new} new", flush=True)
         if status.startswith("failed"):
+            break
+        # A round that gave up early is sent back while time is left; it does not count as empty.
+        short = searches if searches < MIN_SEARCHES and not status.startswith("killed") else None
+        if short is not None:
+            continue
+        if not many:
             break
         empty = 0 if new else empty + 1
         if empty >= EMPTY_ROUNDS:
