@@ -2,6 +2,27 @@
 
 Newest first. One entry per piece of work: what changed, why, and the commit ids. Details belong in the linked topic documents.
 
+## 2026-12-23: A second search agent — stdlib `nvagent` — and its first live run
+
+`claude` is session limited: it now exits 1 after a single turn, and sometimes
+answers in prose instead of using its tools, so a round made no web searches.
+`search/nvllm.py` (streaming client for the NVIDIA OpenAI-compatible endpoint),
+`search/searchback.py` (DuckDuckGo/Bing/RSS providers, stdlib only) and
+`search/nvagent.py` (tool-calling agent: search, fetch, read, write, edit)
+implement the same research round with no dependencies beyond the standard
+library. `run_search()` in `search/pipeline.py` tries `claude` first and falls
+back to `nvagent.run` when it is missing, out of sessions or makes no search;
+`search/run.sh` treats an `NVIDIA_API` key in `.env` as sufficient to run.
+`search/tests/` covers the stream reassembly, argument parsing, budgets and
+caps, and one end-to-end run in a temporary worktree — 46 tests.
+
+The key is read from `.env`, so `.gitignore` now ignores it.
+
+Live run 2026-12-23 (`run.sh channel02 8`, commit `6cf98ae`): 30 turns, 11 web
+searches, 11 feeds staged, 7 dead, 4 alive and added to `us-main.m3u` —
+Premier Sports 1/2 (ch 141/142) and ITV1 London/ITV4 (ch 600/601). Tool
+calling, the fetch cap and the merge all worked end to end.
+
 ## 2026-12-23: Two more NBC local news streams relabelled
 
 Channels 598 and 599, added by a search run, are NBC local news streams

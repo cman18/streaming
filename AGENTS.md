@@ -31,6 +31,7 @@ python3 checker.py us-main.m3u -o /tmp/checked.m3u   # probe every stream; never
 python3 epg/epg_refresh.py                 # refresh guides, write a review playlist and report to epg/review/
 python3 epg/epg_refresh.py --dry-run       # report only; writes nothing
 python3 -m unittest discover -s epg/tests  # EPG tests
+python3 -m unittest discover -s search/tests  # search agent tests (46)
 ```
 
 ## Keeping docs current

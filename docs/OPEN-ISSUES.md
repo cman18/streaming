@@ -4,6 +4,9 @@ Outstanding work and known limitations. Remove an item when it is done and recor
 
 | Issue | Status | Notes |
 |---|---|---|
+| TNT Sports feeds not found | open | The Turner CDN streams are geo-blocked from this machine, so a run cannot probe them. Find a US alternative (or a proxy) before the next sports run. |
+| `claude` session limit | mitigated | The CLI exits 1 after one turn, so rounds fell back to `search/nvagent.py` (see HISTORY, 2026-12-23). Keep `nvagent` as the working path until sessions return. |
+| Search providers | open | `search/searchback.py` has DuckDuckGo HTML, Bing and RSS. Consider adding Mojeek and DDG-lite when a run gets no usable results. |
 | Fox Deportes mapping proposal | waiting for review | `FoxDeportes.us` to `Fox.Deportes.HD.us2` (TX, normalized id). Approve or reject in `epg/epg-mapping-decisions.json`. |
 | Guide coverage for the 24 round-2 sports channels | known gap | Only Fox Deportes matched on the 2026-12-19 EPG pass. Proposals recorded in `epg/epg-mapping-decisions.json`: UFC, Yahoo! Sports Network and DAZN Ringside approved and their tvg-ids backfilled into the playlist (so `epg_refresh.py` applies them); Cricket Gold (`CricketGold.au`) and Golf Channel (`.cz`) deferred pending regional evidence. Cricket Gold is the only decision still keyed by channel number/name. 10 entries still have an empty tvg-id (chno 537, 539, 540, 571, 574, 577, 578, 582, 588, 589). |
 | Player compatibility | not tested | Run the player test steps in [epg/EPG-REVIEW.md](../epg/EPG-REVIEW.md) and record the results. Some players may read only the first guide URL. |

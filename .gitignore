@@ -3,3 +3,6 @@ __pycache__/
 # EPG workflow outputs (epg/review/, epg/.epg-cache/ and any legacy copies at the root)
 .epg-cache/
 review/
+
+# Local secrets: the NVIDIA key and any other credentials
+.env

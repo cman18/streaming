@@ -4,9 +4,10 @@
     python3 search/pipeline.py run [channel01] [minutes]   # default: channel01, 15
 
 Runs in an isolated git worktree on a new branch `search/<channel>-<stamp>`:
-  1. the claude CLI searches the web; it may only write under search/ (tool rules, then a
-     post-run guard that reverts anything else), and is killed when the budget plus a grace
-     period is spent;
+  1. the search runs — with the claude CLI when it is installed and still has session
+     left, otherwise with `search/nvagent.py`, a stdlib tool-calling agent that talks to
+     the NVIDIA endpoint; either way it may only write under search/, a post-run guard
+     reverts anything else, and it is killed when the budget plus a grace period is spent;
   2. staged feeds are deduped against the playlists and probed with checker.py;
   3. feeds that are live and new are placed in us-main.m3u (in that worktree) by guide order:
      USA Network (tvg-chno 1-19), NBCSN (20-39), other sports (40-99), everything else at the end, with a report under search/runs/<run>/;
@@ -16,6 +17,7 @@ Runs in an isolated git worktree on a new branch `search/<channel>-<stamp>`:
 """
 import argparse
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -25,6 +27,8 @@ from datetime import date, datetime
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "search"))  # so nvagent/nvllm import when pipeline is used as a module
+import nvagent
 PLAYLIST = "us-main.m3u"
 OTHER_PLAYLISTS = ("m3u8.m3u",)
 GRACE_MINUTES = 5
@@ -208,6 +212,23 @@ def build_prompt(wt, channel, minutes, staging, angle=None, short=None):
 
 
 def run_search(wt, prompt, minutes):
+    """Run one research round: the claude CLI when it works, otherwise the NVIDIA agent.
+
+    The claude CLI is session limited. When the limit is hit it exits 1 after a single
+    turn, and now and then it answers in prose instead of using its tools; either way the
+    round makes no web searches, so `nvagent.run` runs it instead.
+
+    Returns (status, number of web searches made).
+    """
+    if shutil.which("claude"):
+        status, searches = run_claude(wt, prompt, minutes)
+        if searches:
+            return status, searches
+        print("claude made no web search (%s); retrying with the NVIDIA agent" % status, flush=True)
+    return nvagent.run(wt, prompt, minutes)
+
+
+def run_claude(wt, prompt, minutes):
     """Run claude with live one-line-per-step progress; kill it when the time is spent.
 
     Returns (status, number of web searches made).
