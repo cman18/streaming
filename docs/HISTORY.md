@@ -2,6 +2,14 @@
 
 Newest first. One entry per piece of work: what changed, why, and the commit ids. Details belong in the linked topic documents.
 
+## 2026-12-23: Two more NBC local news streams relabelled
+
+Channels 598 and 599, added by a search run, are NBC local news streams
+(`nbculocallive`), not the broadcast stations. Renamed them to "NBC 7 San Diego
+News" and "NBC 6 Miami News" and cleared their tvg-ids (`KNSDDT1.us@SD`,
+`WTVJ-DT1.us@SD`), which point at the stations' broadcast guides. URLs, numbers
+and order are unchanged.
+
 ## 2026-12-23: Search runs keep searching
 
 A 30-minute run on 2026-12-23 made no web searches: the agent read the previous
