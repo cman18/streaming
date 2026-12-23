@@ -19,6 +19,8 @@ http://40.160.24.55/USA_NETWORK_WEST/index.m3u8
 http://cdnak19.cast4u.info/channels/4/10804.m3u8
 #EXTINF:-1 tvg-id="ustv-e05984d6-82d8-4b9a-8955-6462b58e9241" tvg-logo="https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5d/USA_Network_2025_logo.svg/960px-USA_Network_2025_logo.svg.png" group-title="Sports" tvg-chno="607" channel-number="607",USA Network East TVPass (SD)
 https://tvpass.org/live/USANetworkEast/sd
+#EXTINF:-1 tvg-id="USA.Network.HD.us2" tvg-logo="https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5d/USA_Network_2025_logo.svg/960px-USA_Network_2025_logo.svg.png" group-title="Sports" tvg-chno="620" channel-number="620",USA Network aynaott [Unspecified]
+http://tvsen7.aynaott.com/USA/index.m3u8
 #EXTINF:-1 tvg-id="NBC.us@East" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/3/3f/NBC_logo.svg/960px-NBC_logo.svg.png" group-title="News" tvg-chno="608" channel-number="608",NBC national East (1080p)
 http://stream.cammonitorplus.net/1785/index.m3u8
 #EXTINF:-1 tvg-id="NBC.us@West" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/3/3f/NBC_logo.svg/960px-NBC_logo.svg.png" group-title="News" tvg-chno="609" channel-number="609",NBC national West [Unspecified]

@@ -11,6 +11,8 @@ http://4.30.180.36:8420/usa/index.m3u8?token=test
 https://cdnbarinas.tvzamora.com/usanetwork/index.m3u8
 #EXTINF:-1 tvg-id="USA.Network.HD.us2" tvg-logo="https://logos.json.schedulesdirect.org/stationLogos/s11207_dark_360w_270h.png" group-title="Sports" tvg-chno="3" channel-number="3",USA Network [Unspecified]
 https://tvsen7.aynaott.com/USA/index.m3u8
+#EXTINF:-1 tvg-id="USA.Network.HD.us2" tvg-logo="https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5d/USA_Network_2025_logo.svg/960px-USA_Network_2025_logo.svg.png" group-title="Sports" tvg-chno="4" channel-number="4",USA Network aynaott [Unspecified]
+http://tvsen7.aynaott.com/USA/index.m3u8
 #EXTINF:-1 tvg-id="NBC.Sports.Now.us2" tvg-logo="https://i.imgur.com/EzNf2Yx.png" group-title="Sports" tvg-chno="20" channel-number="20",NBC Sports NOW (1080p)
 https://d4whmvwm0rdvi.cloudfront.net/10007/99993008/hls/master.m3u8?ads.xumo_channelId=99993008
 #EXTINF:-1 tvg-id="NBCSportsNOW.us@SD" tvg-logo="https://i.imgur.com/EzNf2Yx.png" group-title="Sports" tvg-chno="21" channel-number="21",NBC Sports NOW (720p)

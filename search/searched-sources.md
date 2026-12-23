@@ -99,3 +99,7 @@ Sources already searched in previous runs. **Skip anything listed here on subseq
 - **USA Network cast4u**: ch 606 (SD); golubot/Free-IPTV source.
 - **USA Network TVPass SD**: ch 607; tvpass provider ID, no XMLTV match.
 - Dead: `190.11.225.124:5000/live/usa_hd/playlist.m3u8` — iptv-org issue #53080 confirmed not loading; do not add.
+- **USA Network aynaott**: ch 620; `tvsen7.aynaott.com/USA/index.m3u8` tvg-id=USA.Network.HD.us2; found in doms9/iptv search 2026-12-20, staged 2026-12-23; unverified.
+- **Sky Sports Cricket/Football/Golf/Main Event/Mix/Racing/Tennis** (ch 613–619): cdnlivetv.tv tokens expired 2026-12-21; entries retained as candidates, tokens need replacement.
+
+| doms9/iptv base.m3u8 round 2 — USA Network aynaott | `tvsen7.aynaott.com/USA/index.m3u8` tvg-id=USA.Network.HD.us2 — staged as ch 620 | 2026-12-23 | Exhausted |
