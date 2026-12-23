@@ -1,0 +1,2 @@
+NBC East (fl1 moveonjoy) [Unspecified]	http://fl1.moveonjoy.com/NBC_EAST/index.m3u8	RemoteDisconnected: Remote end closed connection without response
+Golf Channel (fl2 moveonjoy) [Unspecified]	http://fl2.moveonjoy.com/GOLF_CHANNEL/index.m3u8	HTTPError: HTTP Error 404: Not Found

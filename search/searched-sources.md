@@ -149,3 +149,15 @@ Sources already searched in previous runs. **Skip anything listed here on subseq
 | k33n26/iptv master/XUMO.TV.m3u | 32 XUMO entertainment channels; no target networks | 2026-12-23 | Exhausted |
 | Alstruit/iptv2 master/streams/us_xumo.m3u | **NBC 4 Los Angeles (KNBC)** `amg00884-nbcuniversal-nbcla-pcr-xumo-ksnf2.amagi.tv/playlist.m3u8` — new, staged ch 629; **NBC 4 New York (WNBC)** `.../nbcny-pcr-xumo-isw50...` — new, staged ch 630; **NBC 4 Washington DC (WRC)** `.../wanews-xumo-oamde...` — new, staged ch 631; **NBC 10 Boston (WBTS)** `.../nbcbos-pcr-xumo-9xxph...` — new, staged ch 632; **NBC 10 Philadelphia (WCAU)** `.../nbcpa-pcr-xumo-q61uw...` — new, staged ch 633; **NBC 30 Hartford (WVIT)** `.../ctnews-xumo-cdfzg...` — new, staged ch 634; marked [Geo-blocked]. KNSD (ch 626 target station on alt CDN), KNTV/WMAQ/KXAS (ch 135–137 prod), NBC News Now + NBC Sports Xumo dupes skipped | 2026-12-23 | Exhausted |
 | Eghost1/cdae6249795e033e7d14c49d41590b26 gist (canales.m3u) | 7 NBC Sports regional (Bay Area/Boston/California/Chicago/Network/Philly/Washington) + 7 Sky Sports UK variants all on `fortv.cc:8080/live/A5aaXj/235081/...` Xtream credentials — skipped | 2026-12-23 | Exhausted (credential URL rejected) |
+| GameBuilder320/IPTV MoveOnJoy.m3u8 (github.com/GameBuilder320/IPTV) | **NBC East** (`fl1.moveonjoy.com/NBC_EAST/index.m3u8`) — new host vs ch 622 (fl3), staged ch 635; **Golf Channel** (`fl2.moveonjoy.com/GOLF_CHANNEL/index.m3u8`) — new host vs ch 623 (fl3), staged ch 636; USA Network fl2 dupe of ch 602 | 2026-12-23 | Exhausted |
+| iptvjs/m3u Moveonjoy.m3u (github.com/iptvjs/m3u) | Local NBC affiliates on `fl1.moveonjoy.com` (WMAQ Chicago, WNBC NY) — already in production ch 135–137 or equivalent hosts; no national USA/NBC Sports/NBCSN/Sky | 2026-12-23 | Exhausted |
+| EkoFire4/Multi Moveonjoy.m3u (github.com/EkoFire4/Multi) | Local NBC affiliates on `fl41.moveonjoy.com` (WMAQ, WNBC, WDIV) — equivalent to prod/ledger entries; no national targets | 2026-12-23 | Exhausted |
+| gitlab.com/free-iptv/tv playlist.m3u8 | Spacetoon-only playlist; no target networks | 2026-12-23 | Exhausted |
+| rush2sk8/9553546f1b20cca85c6bc674d3ebd02e gist (show.m3u) | BBC America East (bcovlive akamaihd) only; no target networks | 2026-12-23 | Exhausted |
+| onigetoc/8f69c978bf64f3f91e25d40cc4599da6 gist | No target networks | 2026-12-23 | Exhausted |
+| app2tv/M3U8 ustv.m3u / All(2).m3u (github.com/app2tv/M3U8) | HTTP 404 on both paths | 2026-12-23 | Blocked |
+| Sphinxroot/IPTVM3U USA.m3u (github.com/Sphinxroot/IPTVM3U) | HTTP 404 on both .m3u and .m3u8 paths | 2026-12-23 | Blocked |
+| nsdevaraj/48239b1a55a1df69be38126ed1092e13 gist (combined_playlist.m3u) | Animation/comedy/movie channels only; no target networks | 2026-12-23 | Exhausted |
+| robsoncustodio/ec5fb155d099c08a3f80b306c033d1c5 gist (minhalist.m3u) | DAZN/UFC/MLB/entertainment only; no target networks | 2026-12-23 | Exhausted |
+| MONIRULLIVETV/2026 (github.com/MONIRULLIVETV/2026) | HTTP 404 — README not found at main branch | 2026-12-23 | Blocked |
+| codeberg.org/scottrix/EasyPlayTV playlist.m3u | HTTP 404 | 2026-12-23 | Blocked |
