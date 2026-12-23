@@ -219,6 +219,10 @@ http://stream.bottledesk.net/p/AQNASgYGemc/index.m3u8
 http://stream.bottledesk.net/p/AwZGQwwEZA/index.m3u8
 #EXTINF:-1 tvg-id="SkySp.PL.HD.uk" tvg-logo="https://raw.githubusercontent.com/tv-logo/tv-logos/refs/heads/main/countries/united-kingdom/sky-sports-premier-league-icon-uk.png" group-title="Sports" tvg-chno="140" channel-number="140",Sky Sports Premier League [Unspecified]
 http://stream.bottledesk.net/p/AAxBRQEBc2c/index.m3u8
+#EXTINF:-1 tvg-id="PremierSports1.ie@SD" tvg-logo="" group-title="Sports" tvg-chno="141" channel-number="141",Premier Sports 1 (SD)
+http://edge02.cdn.omxx.net/live/en/uk/unit/premier_sports/index.m3u8
+#EXTINF:-1 tvg-id="PremierSports2.ie@SD" tvg-logo="" group-title="Sports" tvg-chno="142" channel-number="142",Premier Sports 2 HD (HD)
+http://edge02.cdn.omxx.net/live/en/uk/unit/premier_sports_2_hd/index.m3u8
 #EXTINF:-1 tvg-id="Big.Ten.Network.HD.us2" tvg-logo="https://upload.wikimedia.org/wikipedia/en/thumb/3/39/Big_Ten_Network_Logo.svg/960px-Big_Ten_Network_Logo.svg.png" group-title="Undefined" tvg-chno="200" channel-number="200",Big Ten Network (720p)
 http://23.237.104.106:8080/USA_BTN/index.m3u8
 #EXTINF:-1 tvg-id="Fox.Business.HD.us2" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/8/8a/Fox_Business.svg/960px-Fox_Business.svg.png" group-title="Business" tvg-chno="201" channel-number="201",Fox Business Network (480p)
@@ -1022,3 +1026,7 @@ https://toy.vcdn.fyi/placid/index.m3u8
 https://nbculocallive.akamaized.net/hls/live/2037098/sandiego/stream1/master.m3u8
 #EXTINF:-1 tvg-id="" tvg-logo="" group-title="News" tvg-chno="599" channel-number="599",NBC 6 Miami News (1080p)
 https://nbculocallive.akamaized.net/hls/live/2037498/miami/stream1/master.m3u8
+#EXTINF:-1 tvg-id="ITV1.uk@London" tvg-logo="" group-title="UK Regional" tvg-chno="600" channel-number="600",ITV1 London (Unspecified)
+http://85.237.89.70:9590/uk-s/ITV-1/index.m3u8
+#EXTINF:-1 tvg-id="ITV4.uk@SD" tvg-logo="" group-title="UK Regional" tvg-chno="601" channel-number="601",ITV4 (SD)
+http://85.237.89.70:9590/uk-s/ITV-4/index.m3u8

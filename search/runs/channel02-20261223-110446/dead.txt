@@ -1,0 +1,7 @@
+BBC One HD London (720p)	https://vs-hls-push-uk-live.akamaized.net/x=4/i=urn:bbc:pips:service:bbc_one_hd/pc_hd_abr_v2.m3u8	HTTPError: HTTP Error 410: Gone
+BBC Scotland HD (720p)	https://vs-hls-pushb-uk-live.akamaized.net/x=3/i=urn:bbc:pips:service:bbc_scotland_hd/mobile_wifi_main_sd_abr_v2_akamai_hls_live_http.m3u8	HTTPError: HTTP Error 404: Not Found
+BBC ALBA (720p)	https://vs-hls-pushb-uk-live.akamaized.net/x=3/i=urn:bbc:pips:service:bbc_alba/mobile_wifi_main_sd_abr_v2_akamai_hls_live_http.m3u8	HTTPError: HTTP Error 404: Not Found
+TNT Sports 1 UK (SD)	http://37.49.224.5:80/stream/1/index.m3u8	HTTPError: HTTP Error 404: Not Found
+TNT Sports 2 UK (SD)	http://37.49.224.5:80/stream/2/index.m3u8	HTTPError: HTTP Error 404: Not Found
+TNT Sports 3 UK (SD)	http://37.49.224.5:80/stream/3/index.m3u8	HTTPError: HTTP Error 404: Not Found
+TNT Sports 4 UK (SD)	http://37.49.224.5:80/stream/4/index.m3u8	HTTPError: HTTP Error 404: Not Found

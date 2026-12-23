@@ -1,0 +1,23 @@
+#EXTM3U
+#EXTINF:-1 tvg-id="BBCOneLondonHD.uk" tvg-logo="" group-title="UK Regional" tvg-chno="637" channel-number="637",BBC One HD London (720p)
+https://vs-hls-push-uk-live.akamaized.net/x=4/i=urn:bbc:pips:service:bbc_one_hd/pc_hd_abr_v2.m3u8
+#EXTINF:-1 tvg-id="BBCScotland.uk" tvg-logo="" group-title="UK Regional" tvg-chno="638" channel-number="638",BBC Scotland HD (720p)
+https://vs-hls-pushb-uk-live.akamaized.net/x=3/i=urn:bbc:pips:service:bbc_scotland_hd/mobile_wifi_main_sd_abr_v2_akamai_hls_live_http.m3u8
+#EXTINF:-1 tvg-id="BBCAlba.uk" tvg-logo="" group-title="UK Regional" tvg-chno="639" channel-number="639",BBC ALBA (720p)
+https://vs-hls-pushb-uk-live.akamaized.net/x=3/i=urn:bbc:pips:service:bbc_alba/mobile_wifi_main_sd_abr_v2_akamai_hls_live_http.m3u8
+#EXTINF:-1 tvg-id="ITV1.uk@London" tvg-logo="" group-title="UK Regional" tvg-chno="640" channel-number="640",ITV1 London (Unspecified)
+http://85.237.89.70:9590/uk-s/ITV-1/index.m3u8
+#EXTINF:-1 tvg-id="ITV4.uk@SD" tvg-logo="" group-title="UK Regional" tvg-chno="641" channel-number="641",ITV4 (SD)
+http://85.237.89.70:9590/uk-s/ITV-4/index.m3u8
+#EXTINF:-1 tvg-id="TNTSports1.uk@SD" tvg-logo="" group-title="Sports" tvg-chno="642" channel-number="642",TNT Sports 1 UK (SD)
+http://37.49.224.5:80/stream/1/index.m3u8
+#EXTINF:-1 tvg-id="TNTSports2.uk@SD" tvg-logo="" group-title="Sports" tvg-chno="643" channel-number="643",TNT Sports 2 UK (SD)
+http://37.49.224.5:80/stream/2/index.m3u8
+#EXTINF:-1 tvg-id="TNTSports3.uk@SD" tvg-logo="" group-title="Sports" tvg-chno="644" channel-number="644",TNT Sports 3 UK (SD)
+http://37.49.224.5:80/stream/3/index.m3u8
+#EXTINF:-1 tvg-id="TNTSports4.uk@SD" tvg-logo="" group-title="Sports" tvg-chno="645" channel-number="645",TNT Sports 4 UK (SD)
+http://37.49.224.5:80/stream/4/index.m3u8
+#EXTINF:-1 tvg-id="PremierSports1.ie@SD" tvg-logo="" group-title="Sports" tvg-chno="646" channel-number="646",Premier Sports 1 (SD)
+http://edge02.cdn.omxx.net/live/en/uk/unit/premier_sports/index.m3u8
+#EXTINF:-1 tvg-id="PremierSports2.ie@SD" tvg-logo="" group-title="Sports" tvg-chno="647" channel-number="647",Premier Sports 2 HD (HD)
+http://edge02.cdn.omxx.net/live/en/uk/unit/premier_sports_2_hd/index.m3u8
