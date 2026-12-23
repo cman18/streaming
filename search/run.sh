@@ -2,9 +2,9 @@
 # Research run. search/pipeline.py runs the search in an isolated git worktree and
 # branch, dedupes what it finds, probes the streams and writes a report of proposed
 # additions. Nothing in the live playlist changes.
-# The search runs with the claude CLI, or with search/nvagent.py (a stdlib tool-calling
-# agent over the NVIDIA endpoint) when the CLI is absent, rate-limited or prose-only.
-# With no agent at all it copies the prompt bundle to the clipboard instead.
+# The search runs with search/nvagent.py (a stdlib tool-calling agent over the NVIDIA
+# endpoint); the claude CLI is never used. Without an NVIDIA_API key it copies the
+# prompt bundle to the clipboard instead.
 #
 # Usage: ./search/run.sh [channel01|channel02|...] [minutes]
 #        (default: channel01, 15 minutes)
@@ -19,7 +19,7 @@ case "$minutes" in
     ;;
 esac
 nvkey="${NVIDIA_API:-$(sed -n 's/.*nvapi-\([A-Za-z0-9_-]*\).*/nvapi-\1/p' "$root/.env" 2>/dev/null | head -1)}"
-if command -v python3 >/dev/null 2>&1 && { command -v claude >/dev/null 2>&1 || [ -n "$nvkey" ]; }; then
+if command -v python3 >/dev/null 2>&1 && [ -n "$nvkey" ]; then
   exec python3 "$root/search/pipeline.py" run "$channel" "$minutes"
 fi
 chfile="$root/search/channels/$channel.md"
@@ -32,4 +32,4 @@ out="/tmp/search-prompt-$$.md"
   sed "s/\*\*BUDGET:\*\* [0-9][0-9]* minutes/**BUDGET:** ${minutes} minutes/" > "$out"
 pbcopy < "$out"
 rm -f "$out"
-echo "no search agent (no claude, no NVIDIA_API in .env) — copied bundle to clipboard instead (${minutes} min): prompt.md + channels/$channel.md"
+echo "no search agent (no NVIDIA_API in .env) — copied bundle to clipboard instead (${minutes} min): prompt.md + channels/$channel.md"

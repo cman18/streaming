@@ -2,6 +2,19 @@
 
 Newest first. One entry per piece of work: what changed, why, and the commit ids. Details belong in the linked topic documents.
 
+## 2026-12-23: Search no longer uses claude
+
+At the owner's request, search rounds run only with the NVIDIA agent
+(`search/nvagent.py`). `search/pipeline.py` no longer calls the `claude` CLI
+(removed `run_claude` and its tool settings), `search/run.sh` needs only `python3`
+and an `NVIDIA_API` key, and the `RunSearchTests` now check that no subprocess is
+started. `search/stream-progress.py` is no longer used. The trigger was a
+`channel02` run on 2026-12-23 where `claude` exited 1 before making any search.
+
+`BudgetTests.test_deadline_stops_the_run_before_the_budget_is_spent` fails in a
+checkout without `.env` (no `NVIDIA_API` key); it failed the same way before this
+change.
+
 ## 2026-12-23: A second search agent — stdlib `nvagent` — and its first live run
 
 `claude` is session limited: it now exits 1 after a single turn, and sometimes

@@ -3,7 +3,7 @@
 
     python3 search/nvagent.py [channel] [minutes]        # standalone; default channel01, 15
 
-pipeline.py calls `run()` when `claude` is missing, rate-limited or answers in prose.
+pipeline.py calls `run()` for every search round; the claude CLI is not used.
 Five tools and no other way to reach the network: `web_search` (Bing, GitHub as
 fallback), `web_fetch`, `web_write`, `web_ledger` and `web_done`. The ledger and the
 staging playlist are written by the agent itself, so `probe()` downstream sees exactly

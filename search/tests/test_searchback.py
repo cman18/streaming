@@ -371,40 +371,21 @@ class NvllmTests(unittest.TestCase):
 
 
 class RunSearchTests(_Quiet):
-    """pipeline.run_search prefers the claude CLI and falls back to the NVIDIA agent."""
+    """pipeline.run_search uses only the NVIDIA agent, never the claude CLI."""
 
-    def setUp(self):
-        super().setUp()
-        self.calls = []
+    def test_search_goes_to_nvagent_only(self):
+        calls = []
 
-    def _dispatch(self, which, count):
         def run(wt, prompt, minutes):
-            self.calls.append(which)
-            return ("%s: %d searches" % (which, count), count)
-        return run
+            calls.append("nvagent")
+            return ("nvagent: 5 searches", 5)
 
-    def test_claude_is_used_when_it_searches(self):
-        with mock.patch.object(pipeline.shutil, "which", lambda name: "/usr/bin/claude"), \
-                mock.patch.object(pipeline, "run_claude", self._dispatch("claude", 12)), \
-                mock.patch.object(pipeline.nvagent, "run", self._dispatch("nvagent", 9)):
+        with mock.patch.object(pipeline.nvagent, "run", run), \
+                mock.patch.object(pipeline.subprocess, "Popen", side_effect=AssertionError("no subprocess")):
             status, searches = pipeline.run_search(".", "prompt", 20)
-        self.assertEqual((status, searches), ("claude: 12 searches", 12))
-        self.assertEqual(self.calls, ["claude"])
-
-    def test_claude_making_no_search_falls_back_to_nvagent(self):
-        with mock.patch.object(pipeline.shutil, "which", lambda name: "/usr/bin/claude"), \
-                mock.patch.object(pipeline, "run_claude", self._dispatch("claude", 0)), \
-                mock.patch.object(pipeline.nvagent, "run", self._dispatch("nvagent", 7)):
-            status, searches = pipeline.run_search(".", "prompt", 20)
-        self.assertEqual((status, searches), ("nvagent: 7 searches", 7))
-        self.assertEqual(self.calls, ["claude", "nvagent"])
-
-    def test_missing_claude_cli_goes_straight_to_nvagent(self):
-        with mock.patch.object(pipeline.shutil, "which", lambda name: None), \
-                mock.patch.object(pipeline.nvagent, "run", self._dispatch("nvagent", 5)):
-            status, searches = pipeline.run_search(".", "prompt", 20)
-        self.assertEqual(self.calls, ["nvagent"])
+        self.assertEqual(calls, ["nvagent"])
         self.assertEqual(searches, 5)
+        self.assertFalse(hasattr(pipeline, "run_claude"))
 
 
 if __name__ == "__main__":

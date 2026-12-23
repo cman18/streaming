@@ -4,10 +4,10 @@
     python3 search/pipeline.py run [channel01] [minutes]   # default: channel01, 15
 
 Runs in an isolated git worktree on a new branch `search/<channel>-<stamp>`:
-  1. the search runs — with the claude CLI when it is installed and still has session
-     left, otherwise with `search/nvagent.py`, a stdlib tool-calling agent that talks to
-     the NVIDIA endpoint; either way it may only write under search/, a post-run guard
-     reverts anything else, and it is killed when the budget plus a grace period is spent;
+  1. the search runs with `search/nvagent.py`, a stdlib tool-calling agent that talks to
+     the NVIDIA endpoint (the claude CLI is never used); it may only write under search/,
+     a post-run guard reverts anything else, and it stops when the budget plus a grace
+     period is spent;
   2. staged feeds are deduped against the playlists and probed with checker.py;
   3. feeds that are live and new are placed in us-main.m3u (in that worktree) by guide order:
      USA Network (tvg-chno 1-19), NBCSN (20-39), other sports (40-99), everything else at the end, with a report under search/runs/<run>/;
@@ -17,11 +17,9 @@ Runs in an isolated git worktree on a new branch `search/<channel>-<stamp>`:
 """
 import argparse
 import re
-import shutil
 import subprocess
 import sys
 import tempfile
-import threading
 import time
 from datetime import date, datetime
 from pathlib import Path
@@ -47,8 +45,6 @@ ANGLES = (
     "non-English searches and regional playlists that carry US or Canadian feeds",
     "IPTV aggregator and channel directory sites",
 )
-TOOLS = "WebSearch,WebFetch,Read,Write(search/**),Edit(search/**)"  # no Bash: it would bypass the path limit
-BLOCKED = "Bash"  # also block read-only shell commands, so old results cannot be dug out of git
 # Guide order for new feeds: USA Network first, then NBCSN, then the rest of the sports.
 # Each tier has its own tvg-chno range below the existing channels (which start at 100); a new
 # feed takes the next free number in its range and is inserted in file order, so the guide shows it
@@ -212,68 +208,11 @@ def build_prompt(wt, channel, minutes, staging, angle=None, short=None):
 
 
 def run_search(wt, prompt, minutes):
-    """Run one research round: the claude CLI when it works, otherwise the NVIDIA agent.
-
-    The claude CLI is session limited. When the limit is hit it exits 1 after a single
-    turn, and now and then it answers in prose instead of using its tools; either way the
-    round makes no web searches, so `nvagent.run` runs it instead.
+    """Run one research round with the NVIDIA agent (`search/nvagent.py`). Never uses claude.
 
     Returns (status, number of web searches made).
     """
-    if shutil.which("claude"):
-        status, searches = run_claude(wt, prompt, minutes)
-        if searches:
-            return status, searches
-        print("claude made no web search (%s); retrying with the NVIDIA agent" % status, flush=True)
     return nvagent.run(wt, prompt, minutes)
-
-
-def run_claude(wt, prompt, minutes):
-    """Run claude with live one-line-per-step progress; kill it when the time is spent.
-
-    Returns (status, number of web searches made).
-    """
-    limit = (minutes + GRACE_MINUTES) * 60
-    try:
-        claude = subprocess.Popen(["claude", "-p", prompt, "--allowedTools", TOOLS,
-                                   "--disallowedTools", BLOCKED,
-                                   "--output-format", "stream-json", "--verbose"],
-                                  cwd=wt, stdout=subprocess.PIPE)
-    except FileNotFoundError:
-        sys.exit("claude CLI not found on PATH")
-    render = subprocess.Popen([sys.executable, str(ROOT / "search/stream-progress.py")],
-                              stdin=subprocess.PIPE)
-    killed = threading.Event()
-
-    def kill():
-        killed.set()
-        claude.kill()
-
-    timer = threading.Timer(limit, kill)
-    timer.start()
-    searches = 0
-    try:
-        for line in claude.stdout:
-            searches += line.count(b'"name":"WebSearch"') + line.count(b'"name": "WebSearch"')
-            try:
-                render.stdin.write(line)
-                render.stdin.flush()
-            except BrokenPipeError:
-                pass
-        code = claude.wait()
-    finally:
-        timer.cancel()
-        try:
-            render.stdin.close()
-        except BrokenPipeError:
-            pass
-        try:
-            render.wait(timeout=30)
-        except subprocess.TimeoutExpired:
-            render.terminate()
-    if killed.is_set():
-        return f"killed after {minutes + GRACE_MINUTES} min (budget {minutes} + {GRACE_MINUTES} grace)", searches
-    return ("finished" if code == 0 else f"failed (claude exit {code})"), searches
 
 
 def revert_outside_search(wt):
