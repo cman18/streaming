@@ -13,6 +13,10 @@ https://cdnbarinas.tvzamora.com/usanetwork/index.m3u8
 https://tvsen7.aynaott.com/USA/index.m3u8
 #EXTINF:-1 tvg-id="USA.Network.HD.us2" tvg-logo="https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5d/USA_Network_2025_logo.svg/960px-USA_Network_2025_logo.svg.png" group-title="Sports" tvg-chno="4" channel-number="4",USA Network aynaott [Unspecified]
 http://tvsen7.aynaott.com/USA/index.m3u8
+#EXTINF:-1 tvg-id="USANetworkLatinAmerica.us@Panregional" tvg-logo="" group-title="Sports" tvg-chno="5" channel-number="5",USA Network Latin America (1080p)
+http://138.121.15.230:9002/USA/index.m3u8
+#EXTINF:-1 tvg-id="USANetwork.us@East" tvg-logo="" group-title="US/UK Regional" tvg-chno="6" channel-number="6",USA Network East (1080p)
+http://edge02.cdn.omxx.net/live/en/us/unit/usa_network/index.m3u8
 #EXTINF:-1 tvg-id="NBC.Sports.Now.us2" tvg-logo="https://i.imgur.com/EzNf2Yx.png" group-title="Sports" tvg-chno="20" channel-number="20",NBC Sports NOW (1080p)
 https://d4whmvwm0rdvi.cloudfront.net/10007/99993008/hls/master.m3u8?ads.xumo_channelId=99993008
 #EXTINF:-1 tvg-id="NBCSportsNOW.us@SD" tvg-logo="https://i.imgur.com/EzNf2Yx.png" group-title="Sports" tvg-chno="21" channel-number="21",NBC Sports NOW (720p)
@@ -223,6 +227,10 @@ http://stream.bottledesk.net/p/AAxBRQEBc2c/index.m3u8
 http://edge02.cdn.omxx.net/live/en/uk/unit/premier_sports/index.m3u8
 #EXTINF:-1 tvg-id="PremierSports2.ie@SD" tvg-logo="" group-title="Sports" tvg-chno="142" channel-number="142",Premier Sports 2 HD (HD)
 http://edge02.cdn.omxx.net/live/en/uk/unit/premier_sports_2_hd/index.m3u8
+#EXTINF:-1 tvg-id="SkySportUno.it@SD" tvg-logo="" group-title="Sports" tvg-chno="143" channel-number="143",Sky Sport Uno (1080p)
+http://edge01.cdn.omxx.net/live/it/it/unit/sky-sport-uno/index.m3u8
+#EXTINF:-1 tvg-id="SkySportTennis.it@SD" tvg-logo="" group-title="Sports" tvg-chno="144" channel-number="144",Sky Sport Tennis Italy [Unspecified]
+http://edge01.cdn.omxx.net/live/it/it/unit/sky-sport-tennis/index.m3u8
 #EXTINF:-1 tvg-id="Big.Ten.Network.HD.us2" tvg-logo="https://upload.wikimedia.org/wikipedia/en/thumb/3/39/Big_Ten_Network_Logo.svg/960px-Big_Ten_Network_Logo.svg.png" group-title="Undefined" tvg-chno="200" channel-number="200",Big Ten Network (720p)
 http://23.237.104.106:8080/USA_BTN/index.m3u8
 #EXTINF:-1 tvg-id="Fox.Business.HD.us2" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/8/8a/Fox_Business.svg/960px-Fox_Business.svg.png" group-title="Business" tvg-chno="201" channel-number="201",Fox Business Network (480p)

@@ -1,0 +1,30 @@
+USA Network HD (xiaowei202) (1080p)	http://216.31.255.235/hlsl/3/USA/USA.m3u8	RemoteDisconnected: Remote end closed connection without response
+Sky Sports 1 HD (720p)	http://23.237.4.162:8080/Skysports1/index.m3u8	RemoteDisconnected: Remote end closed connection without response
+Sky Sports 2 HD (720p)	http://23.237.4.162:8080/Skysports2/index.m3u8	RemoteDisconnected: Remote end closed connection without response
+Sky Sports 3 HD (720p)	http://23.237.4.162:8080/Skysports3/index.m3u8	RemoteDisconnected: Remote end closed connection without response
+Sky Sports 3 HD (1080p)	http://23.237.4.162:8080/SkySportsHD3/index.m3u8	RemoteDisconnected: Remote end closed connection without response
+Sky Sports 4 HD (720p)	http://23.237.4.162:8080/SkySports4/index.m3u8	RemoteDisconnected: Remote end closed connection without response
+Sky Sports 5 HD (720p)	http://23.237.4.162:8080/SkySports5/index.m3u8	RemoteDisconnected: Remote end closed connection without response
+Sky Sports F1 SD (xiaowei202) (SD)	http://78.56.221.9:7059/skyspf1	URLError: <urlopen error timed out>
+Sky Sports 1 (amirrabbi) (HD)	http://80.243.189.26:8081/sportshd/sky1/index.m3u8	URLError: <urlopen error timed out>
+Sky Sports Cricket (starlive proxy) (720p)	https://skytest.starlive.workers.dev/https://linear007-gb-dash1-prd-ak.cdn.skycdp.com/016a/Content/DASH_003_720_120/Live/channel(skysportscricket)/manifest_720-120.mpd	HTTPError: HTTP Error 404: Not Found
+Sky Sports Main Event (starlive proxy) (720p)	https://skytest.starlive.workers.dev/https://linear001-gb-dash1-prd-ll.cdn.skycdp.com/016a/Content/DASH_003_720_120/Live/channel(skysportsmainevent)/manifest_720.mpd	HTTPError: HTTP Error 404: Not Found
+Sky Sports Football (starlive proxy) (720p)	https://skytest.starlive.workers.dev/https://linear019-gb-dash1-prd-ak.cdn.skycdp.com/016a/Content/DASH_003_720_120/Live/channel(skysportsfootball)/manifest_720-120.mpd	HTTPError: HTTP Error 404: Not Found
+NBC East New York (fl61 moveonjoy) (1080p)	https://fl61.moveonjoy.com/NY_New_York_NBC/index.m3u8	URLError: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1144)>
+NBC Sports Bay Area (tvpass) (SD)	https://tvpass.org/live/nbc-sports-bay-area/sd	URLError: <urlopen error [Errno 8] nodename nor servname provided, or not known>
+NBC Sports Boston (tvpass) (SD)	https://tvpass.org/live/nbc-sports-boston/sd	URLError: <urlopen error [Errno 8] nodename nor servname provided, or not known>
+NBC Sports California (tvpass) (SD)	https://tvpass.org/live/nbc-sports-california/sd	URLError: <urlopen error [Errno 8] nodename nor servname provided, or not known>
+NBC Sports Philadelphia (tvpass) (SD)	https://tvpass.org/live/nbc-sports-philadelphia/sd	URLError: <urlopen error [Errno 8] nodename nor servname provided, or not known>
+Sky Sports Football (HD)	https://zzytv.ddns.net/stream/Sky-Sports-Football-HD.ts	URLError: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1144)>
+Sky Sports 1 MX (1080p)	http://45.228.234.9:8000/play/a06b/index.m3u8	HTTPError: HTTP Error 403: Forbidden
+Sky Sports 2 MX (1080p)	http://200.115.120.1:8000/play/ca82266/index.m3u8	HTTPError: HTTP Error 404: Not Found
+Sky Sports Cricket (Unspecified)	https://7nyaler.streamhostingcdn.top/stream/10/index.m3u8	HTTPError: HTTP Error 403: Forbidden
+Sky Sports Main Event (Unspecified)	https://7nyaler.streamhostingcdn.top/stream/19/index.m3u8	HTTPError: HTTP Error 403: Forbidden
+Sky Sports News (Unspecified)	https://7nyaler.streamhostingcdn.top/stream/38/index.m3u8	HTTPError: HTTP Error 403: Forbidden
+Sky Sports NFL (Unspecified)	https://7nyaler.streamhostingcdn.top/stream/12/index.m3u8	HTTPError: HTTP Error 403: Forbidden
+Sky Sports F1 HD (720p)	http://188.138.29.131/skysportsf1/index.m3u8	RemoteDisconnected: Remote end closed connection without response
+Sky Sports Golf HD (720p)	http://188.138.29.131/skygolf/index.m3u8	RemoteDisconnected: Remote end closed connection without response
+USA Network East [Unspecified]	https://ft.fbcdntv247.cfd/memfs/594edb0c-896e-4853-b97b-26c3a4f05156_output_0.m3u8	URLError: <urlopen error [Errno 8] nodename nor servname provided, or not known>
+NBC WNBC New York [Unspecified]	https://ft.fbcdntv247.cfd/memfs/0f866e96-e1b8-481d-bd6d-64949cb9f34d_output_0.m3u8	URLError: <urlopen error [Errno 8] nodename nor servname provided, or not known>
+Sky Sports News [Unspecified]	http://92.118.39.47:8081/skyarena/index.m3u8	URLError: <urlopen error [Errno 61] Connection refused>
+Sky Sports F1 [Unspecified]	https://cdn.stmify.com/out/v1/SKY_SPORTS_F1/index.m3u8	HTTPError: HTTP Error 403: Forbidden
