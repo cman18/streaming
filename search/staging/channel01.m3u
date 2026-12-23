@@ -1,5 +1,0 @@
-#EXTM3U
-#EXTINF:-1 tvg-id="NBC.(WNBC).New.York,.NY.us" tvg-logo="https://github.com/tv-logo/tv-logos/blob/main/countries/united-states/nbc-logo-flat-us.png?raw=true" group-title="US/UK Regional" tvg-chno="635" channel-number="635",NBC East (fl1 moveonjoy) [Unspecified]
-http://fl1.moveonjoy.com/NBC_EAST/index.m3u8
-#EXTINF:-1 tvg-id="Golf.Channel.USA.us" tvg-logo="http://schedulesdirect-api20141201-logos.s3.dualstack.us-east-1.amazonaws.com/stationLogos/s14899_dark_360w_270h.png" group-title="US/UK Regional" tvg-chno="636" channel-number="636",Golf Channel (fl2 moveonjoy) [Unspecified]
-http://fl2.moveonjoy.com/GOLF_CHANNEL/index.m3u8
