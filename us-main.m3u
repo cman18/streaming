@@ -1018,3 +1018,7 @@ http://38.250.174.39:8199/play/a01k/index.m3u8
 https://hwlive.streamingmediahosting.com/14215-live/0_obd393sh/playlist.m3u8
 #EXTINF:-1 tvg-id="Placid.us@EastHD" tvg-logo="https://static.wikitide.net/indietvwiki/0/03/Placid_(2026).svg" group-title="Animation" tvg-chno="597" channel-number="597",Placid (1080p) [Not 24/7]
 https://toy.vcdn.fyi/placid/index.m3u8
+#EXTINF:-1 tvg-id="KNSDDT1.us@SD" tvg-logo="" group-title="News" tvg-chno="598" channel-number="598",NBC 7 San Diego (KNSD) (1080p)
+https://nbculocallive.akamaized.net/hls/live/2037098/sandiego/stream1/master.m3u8
+#EXTINF:-1 tvg-id="WTVJ-DT1.us@SD" tvg-logo="" group-title="News" tvg-chno="599" channel-number="599",NBC 6 Miami (WTVJ) (1080p)
+https://nbculocallive.akamaized.net/hls/live/2037498/miami/stream1/master.m3u8
