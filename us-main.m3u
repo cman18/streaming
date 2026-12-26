@@ -5,7 +5,7 @@
 # Total Channels: 494
 # Priority: Third-Party, Free, Legal (FTA)
 # --- RED BULL & FIFA+ (Freecasthub) ---
-#EXTINF:-1 tvg-id="USANetwork.us@East" tvg-logo="https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5d/USA_Network_2025_logo.svg/960px-USA_Network_2025_logo.svg.png" group-title="Sports" tvg-chno="1" channel-number="1",USA Network East (720p)
+#EXTINF:-1 tvg-id="USA.Network.HD.us2" tvg-logo="https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5d/USA_Network_2025_logo.svg/960px-USA_Network_2025_logo.svg.png" group-title="Sports" tvg-chno="1" channel-number="1",USA Network East (720p)
 http://4.30.180.36:8420/usa/index.m3u8?token=test
 #EXTINF:-1 tvg-id="USANetworkLatinAmerica.us@Panregional" tvg-logo="https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5d/USA_Network_2025_logo.svg/960px-USA_Network_2025_logo.svg.png" group-title="Sports" tvg-chno="2" channel-number="2",USA Network Latin America (1080p)
 https://cdnbarinas.tvzamora.com/usanetwork/index.m3u8
@@ -15,7 +15,7 @@ https://tvsen7.aynaott.com/USA/index.m3u8
 http://tvsen7.aynaott.com/USA/index.m3u8
 #EXTINF:-1 tvg-id="USANetworkLatinAmerica.us@Panregional" tvg-logo="" group-title="Sports" tvg-chno="5" channel-number="5",USA Network Latin America (1080p)
 http://138.121.15.230:9002/USA/index.m3u8
-#EXTINF:-1 tvg-id="USANetwork.us@East" tvg-logo="" group-title="US/UK Regional" tvg-chno="6" channel-number="6",USA Network East (1080p)
+#EXTINF:-1 tvg-id="USA.Network.HD.us2" tvg-logo="" group-title="US/UK Regional" tvg-chno="6" channel-number="6",USA Network East (1080p)
 http://edge02.cdn.omxx.net/live/en/us/unit/usa_network/index.m3u8
 #EXTINF:-1 tvg-id="NBC.Sports.Now.us2" tvg-logo="https://i.imgur.com/EzNf2Yx.png" group-title="Sports" tvg-chno="20" channel-number="20",NBC Sports NOW (1080p)
 https://d4whmvwm0rdvi.cloudfront.net/10007/99993008/hls/master.m3u8?ads.xumo_channelId=99993008

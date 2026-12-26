@@ -2,6 +2,18 @@
 
 Newest first. One entry per piece of work: what changed, why, and the commit ids. Details belong in the linked topic documents.
 
+## 2026-12-26: Guide id for USA Network channels 1 and 6
+
+Owner-approved: `USANetwork.us@East` (no listings) changed to
+`USA.Network.HD.us2` (TX guide, East; Pacific has its own id). Streams and order
+unchanged. Commit: "Fix USA Network guide id".
+
+## 2026-12-26: AGENTS.md reformatted
+
+At the owner's request: grouped rules (numbers unchanged), a production files
+table, "Working rules" moved up beside them, and the outdated search test count
+removed. Not committed.
+
 ## 2026-12-23: Search no longer uses claude
 
 At the owner's request, search rounds run only with the NVIDIA agent
