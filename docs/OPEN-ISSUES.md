@@ -19,3 +19,5 @@ Outstanding work and known limitations. Remove an item when it is done and recor
 | `Newsmax.TV.HD.us2` serves two streams | decision needed | 720p and HD share one tvg-id; consider per-channel ids. |
 | Entries without tvg-id | known gap | 10 empty in the Houston playlist (see `USA-FEED-TRACKING.md`). |
 | Player URL after rename | decision needed | Players load `https://raw.githubusercontent.com/cman18/streaming/main/us-filtered-houston.m3u`. After the rename that URL returns 404 once pushed. Options: keep a copy at the old name, or tell every player to switch to `.../main/us-main.m3u`. |
+| Reelhouse shows a shared guide id on one channel only | fix pending in Reelhouse | Seen 2026-12-26: channel 3 had listings, channel 4 with the same `USA.Network.HD.us2` did not. Cause inferred (one channel per id); the app code has not been checked. Channels 1, 3, 4 and 6 share the id. |
+| USA Network Latin America has no guide listings | known gap | Channels 2 and 5 (`USANetworkLatinAmerica.us@Panregional`). |
