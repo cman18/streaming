@@ -2,7 +2,7 @@
 #==================================================================================
 # IPTV Aggregator & M3U Generator Output
 # Source: Freecasthub & iptv-org
-# Total Channels: 494
+# Total Channels: 515
 # Priority: Third-Party, Free, Legal (FTA)
 # --- RED BULL & FIFA+ (Freecasthub) ---
 #EXTINF:-1 tvg-id="USA.Network.HD.us2" tvg-logo="https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5d/USA_Network_2025_logo.svg/960px-USA_Network_2025_logo.svg.png" group-title="Sports" tvg-chno="1" channel-number="1",USA Network East (720p)
